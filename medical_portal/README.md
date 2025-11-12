@@ -210,14 +210,13 @@ LGPL-3.0 - Ver archivo LICENSE para más detalles
 
 ## 👥 Autores
 
-- **IMAC Salta** - Desarrollo inicial
-- **Equipo de Desarrollo** - Mantenimiento y mejoras
+- **Miguel Triggiano** - Desarrollo inicial
 
 ## 📞 Soporte
 
-- Email: soporte@imacsalta.com
-- Teléfono: 0387-1234567
-- Web: https://www.imacsalta.com
+- Email: mtg@grupoorange.ar
+- Teléfono: 0387-4640626
+- Web: https://www.softrigx.com
 
 ## 🙏 Agradecimientos
 
@@ -227,6 +226,6 @@ LGPL-3.0 - Ver archivo LICENSE para más detalles
 
 ---
 
-**Última actualización**: Noviembre 2024
+**Última actualización**: Noviembre 2025
 **Versión**: 19.0.1.0.0
 **Compatible con**: Odoo 19 Enterprise.

@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+        <!-- Template de bienvenida para pacientes -->
+        <record id="mail_template_patient_welcome" model="mail.template">
+            <field name="name">Portal Médico - Bienvenida Paciente</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Bienvenido al Portal de Pacientes - IMAC Salta</field>
+            <field name="email_from">{{ (object.company_id.email or user.email or 'noreply@imacsalta.com') }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="body_html" type="html">
+<![CDATA[
+<div style="font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">¡Bienvenido al Portal de Pacientes!</h1>
+        </div>
+        
+        <!-- Body -->
+        <div style="padding: 30px;">
+            <p style="font-size: 18px; color: #333; margin-bottom: 20px;">
+                Hola <strong>${object.name}</strong>,
+            </p>
+            
+            <p style="font-size: 16px; color: #666; line-height: 1.6;">
+                Su cuenta en el Portal de Pacientes de IMAC Salta ha sido creada exitosamente.
+                Ahora puede acceder a sus estudios médicos de manera segura y conveniente.
+            </p>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="color: #333; margin-top: 0;">Sus datos de acceso:</h3>
+                <p style="margin: 10px 0;"><strong>Usuario:</strong> ${object.email}</p>
+                <p style="margin: 10px 0;"><strong>DNI:</strong> ${object.dni or 'Por configurar'}</p>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="${object.signup_url}" style="display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 50px; font-size: 18px; font-weight: bold;">
+                    Activar Mi Cuenta
+                </a>
+            </div>
+            
+            <div style="background: #e8f5e9; padding: 15px; border-left: 4px solid #4caf50; margin: 20px 0;">
+                <h4 style="color: #2e7d32; margin-top: 0;">Con su cuenta podrá:</h4>
+                <ul style="color: #666; margin: 10px 0;">
+                    <li>Ver todos sus estudios médicos</li>
+                    <li>Autorizar a médicos para que accedan a sus estudios</li>
+                    <li>Mantener un historial de accesos</li>
+                    <li>Actualizar su información personal</li>
+                </ul>
+            </div>
+            
+            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+            
+            <p style="font-size: 14px; color: #999; text-align: center;">
+                Si no solicitó esta cuenta, ignore este mensaje.<br>
+                Para soporte: <a href="mailto:soporte@imacsalta.com" style="color: #667eea;">soporte@imacsalta.com</a>
+            </p>
+        </div>
+        
+        <!-- Footer -->
+        <div style="background: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #e9ecef;">
+            <p style="margin: 0; color: #666; font-size: 14px;">
+                © 2024 IMAC Salta - Portal Médico<br>
+                <small>Este es un mensaje automático, por favor no responda a este correo.</small>
+            </p>
+        </div>
+    </div>
+</div>
+]]>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+        
+        <!-- Template de bienvenida para médicos -->
+        <record id="mail_template_doctor_welcome" model="mail.template">
+            <field name="name">Portal Médico - Bienvenida Médico</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Registro en Portal Médico - IMAC Salta</field>
+            <field name="email_from">{{ (object.company_id.email or user.email or 'noreply@imacsalta.com') }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="body_html" type="html">
+<![CDATA[
+<div style="font-family: Arial, sans-serif; margin: 0; padding: 20px; background: #f5f5f5;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); padding: 30px; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">Bienvenido al Portal Médico</h1>
+        </div>
+        
+        <!-- Body -->
+        <div style="padding: 30px;">
+            <p style="font-size: 18px; color: #333; margin-bottom: 20px;">
+                Estimado/a Dr. <strong>${object.name}</strong>,
+            </p>
+            
+            <p style="font-size: 16px; color: #666; line-height: 1.6;">
+                Su solicitud de registro en el Portal Médico de IMAC Salta ha sido recibida.
+                Un administrador revisará y aprobará su cuenta en las próximas 24-48 horas.
+            </p>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="color: #333; margin-top: 0;">Información registrada:</h3>
+                <p style="margin: 10px 0;"><strong>Nombre:</strong> ${object.name}</p>
+                <p style="margin: 10px 0;"><strong>DNI:</strong> ${object.dni}</p>
+                <p style="margin: 10px 0;"><strong>Email:</strong> ${object.email}</p>
+            </div>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="${object.signup_url}" style="display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); color: white; text-decoration: none; border-radius: 50px; font-size: 18px; font-weight: bold;">
+                    Activar Mi Cuenta
+                </a>
+            </div>
+            
+            <div style="background: #e3f2fd; padding: 15px; border-left: 4px solid #2196f3; margin: 20px 0;">
+                <h4 style="color: #1565c0; margin-top: 0;">Una vez aprobada su cuenta podrá:</h4>
+                <ul style="color: #666; margin: 10px 0;">
+                    <li>Acceder a estudios de pacientes que lo autoricen</li>
+                    <li>Gestionar su lista de pacientes</li>
+                    <li>Ver historial de accesos</li>
+                    <li>Consultar estadísticas de uso</li>
+                </ul>
+            </div>
+            
+            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+            
+            <p style="font-size: 14px; color: #999; text-align: center;">
+                Para consultas sobre su registro: <a href="mailto:soporte@imacsalta.com" style="color: #11998e;">soporte@imacsalta.com</a>
+            </p>
+        </div>
+        
+        <!-- Footer -->
+        <div style="background: #f8f9fa; padding: 20px; text-align: center; border-top: 1px solid #e9ecef;">
+            <p style="margin: 0; color: #666; font-size: 14px;">
+                © 2024 IMAC Salta - Portal Médico<br>
+                <small>Información confidencial - No compartir</small>
+            </p>
+        </div>
+    </div>
+</div>
+]]>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+        
+        <!-- Template de autorización para médicos -->
+        <record id="mail_template_doctor_authorized" model="mail.template">
+            <field name="name">Portal Médico - Médico Autorizado</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Nueva autorización de paciente</field>
+            <field name="email_from">{{ (object.company_id.email or user.email or 'noreply@imacsalta.com') }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="body_html" type="html">
+<![CDATA[
+<div style="font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; padding: 30px;">
+        <h2 style="color: #333;">Nueva Autorización de Paciente</h2>
+        
+        <p style="font-size: 16px; color: #666;">
+            Un paciente le ha autorizado acceso a sus estudios médicos.
+        </p>
+        
+        <div style="background: #e8f5e9; padding: 15px; border-radius: 8px; margin: 20px 0;">
+            <p style="margin: 5px 0;"><strong>Paciente:</strong> ${ctx.get('patient_name', 'Paciente')}</p>
+            <p style="margin: 5px 0;"><strong>Fecha:</strong> ${ctx.get('date', 'Hoy')}</p>
+        </div>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="${ctx.get('portal_url', '/my/doctor/patients')}" style="display: inline-block; padding: 12px 25px; background: #4caf50; color: white; text-decoration: none; border-radius: 5px;">
+                Ver Mis Pacientes
+            </a>
+        </div>
+        
+        <p style="font-size: 14px; color: #999; text-align: center;">
+            © 2024 IMAC Salta - Portal Médico
+        </p>
+    </div>
+</div>
+]]>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        
+        <!-- Template de magic link para pacientes -->
+        <record id="mail_template_patient_magic_link" model="mail.template">
+            <field name="name">Portal Médico - Magic Link Paciente</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Su enlace de acceso - Portal de Pacientes</field>
+            <field name="email_from">{{ (object.company_id.email or user.email or 'noreply@imacsalta.com') }}</field>
+            <field name="email_to">{{ object.email }}</field>
+            <field name="body_html" type="html">
+<![CDATA[
+<div style="font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 10px; padding: 30px;">
+        <h2 style="color: #667eea; text-align: center;">Enlace de Acceso Rápido</h2>
+        
+        <p style="font-size: 16px; color: #666; text-align: center;">
+            Hola <strong>${object.name}</strong>,<br>
+            Haga clic en el botón para acceder a su portal de paciente:
+        </p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="${object.signup_url}" style="display: inline-block; padding: 15px 40px; background: #667eea; color: white; text-decoration: none; border-radius: 50px; font-size: 18px; font-weight: bold;">
+                Acceder al Portal
+            </a>
+        </div>
+        
+        <div style="background: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 20px 0;">
+            <p style="margin: 0; color: #856404;">
+                <strong>⚠️ Importante:</strong> Este enlace es válido por 24 horas y es de un solo uso.
+            </p>
+        </div>
+        
+        <p style="font-size: 14px; color: #999; text-align: center;">
+            Si no solicitó este enlace, ignore este mensaje.<br>
+            © 2024 IMAC Salta - Portal Médico
+        </p>
+    </div>
+</div>
+]]>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+        
+        <!-- Template de notificación al admin sobre nuevo médico -->
+        <record id="mail_template_doctor_pending_approval" model="mail.template">
+            <field name="name">Portal Médico - Médico Pendiente Aprobación</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+            <field name="subject">Nuevo médico pendiente de aprobación</field>
+            <field name="email_from">{{ (object.company_id.email or user.email or 'noreply@imacsalta.com') }}</field>
+            <field name="body_html" type="html">
+<![CDATA[
+<div style="font-family: Arial, sans-serif; padding: 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border: 1px solid #ddd; padding: 20px;">
+        <h3 style="color: #ff9800;">⚠️ Médico Pendiente de Aprobación</h3>
+        
+        <p>Un nuevo médico se ha registrado y requiere aprobación:</p>
+        
+        <ul>
+            <li><strong>Nombre:</strong> ${object.name}</li>
+            <li><strong>DNI:</strong> ${object.dni}</li>
+            <li><strong>Email:</strong> ${object.email}</li>
+            <li><strong>Teléfono:</strong> ${object.phone or 'No proporcionado'}</li>
+            <li><strong>Fecha registro:</strong> ${object.create_date}</li>
+        </ul>
+        
+        <p>Por favor, revise y apruebe el registro desde el panel de administración.</p>
+        
+        <a href="/web" style="display: inline-block; margin-top: 15px; padding: 10px 20px; background: #ff9800; color: white; text-decoration: none; border-radius: 5px;">
+            Ir al Panel de Administración
+        </a>
+    </div>
+</div>
+]]>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+</odoo>

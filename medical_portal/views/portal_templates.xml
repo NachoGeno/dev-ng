@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Template base para el portal médico -->
+    <template id="medical_portal_layout" name="Medical Portal Layout" inherit_id="website.layout">
+        <xpath expr="//head" position="inside">
+            <link rel="stylesheet" href="/medical_portal/static/src/css/portal.css"/>
+            <script type="text/javascript" src="/medical_portal/static/src/js/portal.js"/>
+        </xpath>
+    </template>
+    
+    <!-- Agregar elementos al menú portal -->
+    <template id="portal_my_home_medical" name="Portal My Home Medical" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <!-- Card para Pacientes -->
+            <t t-if="request.env.user.partner_id.is_patient">
+                <div class="col-lg-4 col-md-6 col-12 o_portal_doc_col">
+                    <div class="o_portal_doc card">
+                        <div class="card-body">
+                            <span class="h2 d-block text-center">
+                                <i class="fa fa-heartbeat text-primary"/>
+                            </span>
+                            <h5 class="card-title text-center mt-2">
+                                <a href="/my/patient/dashboard" class="text-decoration-none">
+                                    Portal de Paciente
+                                </a>
+                            </h5>
+                            <p class="card-text text-center text-muted">
+                                Acceda a sus estudios médicos y gestione autorizaciones
+                            </p>
+                            <div class="text-center mt-3">
+                                <a href="/my/patient/studies" class="btn btn-primary btn-sm">
+                                    <i class="fa fa-file-medical"/> Ver Estudios
+                                </a>
+                                <a href="/my/patient/doctors" class="btn btn-secondary btn-sm">
+                                    <i class="fa fa-user-md"/> Médicos
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            
+            <!-- Card para Médicos -->
+            <t t-if="request.env.user.partner_id.is_doctor">
+                <div class="col-lg-4 col-md-6 col-12 o_portal_doc_col">
+                    <div class="o_portal_doc card">
+                        <div class="card-body">
+                            <span class="h2 d-block text-center">
+                                <i class="fa fa-stethoscope text-success"/>
+                            </span>
+                            <h5 class="card-title text-center mt-2">
+                                <a href="/my/doctor/dashboard" class="text-decoration-none">
+                                    Portal de Médico
+                                </a>
+                            </h5>
+                            <p class="card-text text-center text-muted">
+                                Acceda a estudios de pacientes autorizados
+                            </p>
+                            <div class="text-center mt-3">
+                                <a href="/my/doctor/patients" class="btn btn-success btn-sm">
+                                    <i class="fa fa-users"/> Mis Pacientes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            
+            <!-- Card para Consulta Pública -->
+            <div class="col-lg-4 col-md-6 col-12 o_portal_doc_col">
+                <div class="o_portal_doc card">
+                    <div class="card-body">
+                        <span class="h2 d-block text-center">
+                            <i class="fa fa-search text-info"/>
+                        </span>
+                        <h5 class="card-title text-center mt-2">
+                            <a href="/my/studies" class="text-decoration-none">
+                                Consulta de Estudios
+                            </a>
+                        </h5>
+                        <p class="card-text text-center text-muted">
+                            Acceda a sus estudios con DNI y código
+                        </p>
+                        <div class="text-center mt-3">
+                            <a href="/my/studies" class="btn btn-info btn-sm">
+                                <i class="fa fa-sign-in"/> Acceder
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+    
+    <!-- Breadcrumb personalizado para el portal médico -->
+    <template id="portal_breadcrumb_medical" name="Medical Portal Breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="/my/home">
+                <i class="fa fa-home"/> Mi Portal
+            </a>
+        </li>
+        <t t-if="page_name == 'patient_dashboard'">
+            <li class="breadcrumb-item active">Portal Paciente</li>
+        </t>
+        <t t-elif="page_name == 'patient_studies'">
+            <li class="breadcrumb-item">
+                <a href="/my/patient/dashboard">Portal Paciente</a>
+            </li>
+            <li class="breadcrumb-item active">Mis Estudios</li>
+        </t>
+        <t t-elif="page_name == 'patient_doctors'">
+            <li class="breadcrumb-item">
+                <a href="/my/patient/dashboard">Portal Paciente</a>
+            </li>
+            <li class="breadcrumb-item active">Médicos Autorizados</li>
+        </t>
+        <t t-elif="page_name == 'doctor_dashboard'">
+            <li class="breadcrumb-item active">Portal Médico</li>
+        </t>
+        <t t-elif="page_name == 'doctor_patients'">
+            <li class="breadcrumb-item">
+                <a href="/my/doctor/dashboard">Portal Médico</a>
+            </li>
+            <li class="breadcrumb-item active">Mis Pacientes</li>
+        </t>
+    </template>
+    
+    <!-- Notificaciones comunes -->
+    <template id="portal_notifications" name="Portal Notifications">
+        <t t-if="error">
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa fa-exclamation-circle"/> <t t-esc="error"/>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+            </div>
+        </t>
+        <t t-if="success">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fa fa-check-circle"/> <t t-esc="success"/>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Footer personalizado -->
+    <template id="portal_footer_medical" name="Medical Portal Footer" inherit_id="website.footer_custom" priority="30">
+        <xpath expr="//div[@id='footer']" position="inside">
+            <div class="container mt-3 mb-3 text-center text-muted">
+                <small>
+                    <i class="fa fa-hospital-o"/> Portal Médico - IMAC Salta | 
+                    <i class="fa fa-lock"/> Información protegida por secreto médico
+                </small>
+            </div>
+        </xpath>
+    </template>
+</odoo>

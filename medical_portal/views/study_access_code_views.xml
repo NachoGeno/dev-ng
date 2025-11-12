@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Form de Código de Acceso -->
+    <record id="view_study_access_code_form" model="ir.ui.view">
+        <field name="name">medical.study.access.code.form</field>
+        <field name="model">medical.study.access.code</field>
+        <field name="arch" type="xml">
+            <form string="Código de Acceso a Estudios">
+                <header>
+                    <button name="action_view_logs" type="object" string="Ver Logs" class="btn-primary" icon="fa-history"/>
+                    <button name="action_reset_usage" type="object" string="Reiniciar Contador" class="btn-secondary" icon="fa-refresh" confirm="¿Está seguro de reiniciar el contador de uso?"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-history">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="usage_count"/>
+                                </span>
+                                <span class="o_stat_text">Usos</span>
+                            </div>
+                        </button>
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-check-circle">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="success_count"/>
+                                </span>
+                                <span class="o_stat_text">Exitosos</span>
+                            </div>
+                        </button>
+                        <button name="action_view_logs" type="object" class="oe_stat_button" icon="fa-exclamation-circle">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="error_count"/>
+                                </span>
+                                <span class="o_stat_text">Fallidos</span>
+                            </div>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Inactivo" bg_color="bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="Expirado" bg_color="bg-warning" invisible="not valid_to or valid_to >= context_today().strftime('%Y-%m-%d')"/>
+                    
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Nombre del código..."/>
+                        </h1>
+                        <label for="code" class="oe_edit_only"/>
+                        <h2>
+                            <field name="code" placeholder="CODIGO123"/>
+                        </h2>
+                        <field name="validity_status" widget="badge" invisible="not validity_status"/>
+                    </div>
+                    
+                    <group>
+                        <group string="Configuración">
+                            <field name="active"/>
+                            <field name="sequence"/>
+                            <field name="max_usage" help="0 = sin límite"/>
+                            <field name="is_valid" invisible="1"/>
+                        </group>
+                        <group string="Validez">
+                            <field name="valid_from"/>
+                            <field name="valid_to"/>
+                            <field name="last_used" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Descripción">
+                        <field name="description" nolabel="1" placeholder="Descripción del propósito y uso del código..."/>
+                    </group>
+                    
+                    <notebook invisible="not id">
+                        <page string="Estadísticas" name="stats">
+                            <group>
+                                <group string="Uso General">
+                                    <field name="usage_count" readonly="1"/>
+                                    <field name="success_count" readonly="1"/>
+                                    <field name="error_count" readonly="1"/>
+                                    <field name="last_used" readonly="1"/>
+                                </group>
+                                <group string="Información">
+                                    <field name="create_uid" readonly="1" string="Creado por"/>
+                                    <field name="create_date" readonly="1" string="Fecha de Creación"/>
+                                    <field name="write_uid" readonly="1" string="Última Modificación por"/>
+                                    <field name="write_date" readonly="1" string="Fecha Última Modificación"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Vista Tree de Códigos de Acceso -->
+    <record id="view_study_access_code_tree" model="ir.ui.view">
+        <field name="name">medical.study.access.code.tree</field>
+        <field name="model">medical.study.access.code</field>
+        <field name="arch" type="xml">
+            <list string="Códigos de Acceso" 
+                  decoration-danger="not active" 
+                  decoration-warning="valid_to and valid_to &lt; context_today().strftime('%Y-%m-%d')"
+                  decoration-success="is_valid">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
+                <field name="usage_count"/>
+                <field name="max_usage"/>
+                <field name="last_used"/>
+                <field name="is_valid" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vista Kanban de Códigos de Acceso -->
+    <record id="view_study_access_code_kanban" model="ir.ui.view">
+        <field name="name">medical.study.access.code.kanban</field>
+        <field name="model">medical.study.access.code</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+                <field name="is_valid"/>
+                <field name="validity_status"/>
+                <field name="usage_count"/>
+                <field name="max_usage"/>
+                <field name="last_used"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title">
+                                        <field name="name"/>
+                                    </strong>
+                                    <span class="o_kanban_record_subtitle text-muted">
+                                        Código: <field name="code"/>
+                                    </span>
+                                </div>
+                                <div class="o_dropdown_kanban dropdown" groups="base.group_user">
+                                    <a class="dropdown-toggle o-no-caret btn" role="button" data-toggle="dropdown" href="#" aria-label="Dropdown menu" title="Dropdown menu">
+                                        <span class="fa fa-ellipsis-v"/>
+                                    </a>
+                                    <div class="dropdown-menu" role="menu">
+                                        <a t-if="widget.editable" role="menuitem" type="edit" class="dropdown-item">Editar</a>
+                                        <a t-if="widget.deletable" role="menuitem" type="delete" class="dropdown-item">Eliminar</a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="o_kanban_record_body">
+                                <div class="text-muted">
+                                    <t t-if="record.is_valid.raw_value">
+                                        <span class="badge badge-success">Válido</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge badge-danger">Inválido</span>
+                                    </t>
+                                    <t t-if="!record.active.raw_value">
+                                        <span class="badge badge-secondary">Inactivo</span>
+                                    </t>
+                                </div>
+                                
+                                <div class="mt-2">
+                                    <i class="fa fa-bar-chart"/> Usos: 
+                                    <field name="usage_count"/>
+                                    <t t-if="record.max_usage.raw_value > 0">
+                                        / <field name="max_usage"/>
+                                    </t>
+                                </div>
+                                
+                                <div t-if="record.last_used.raw_value" class="text-muted">
+                                    <i class="fa fa-clock-o"/> Último uso: 
+                                    <field name="last_used" widget="datetime"/>
+                                </div>
+                                
+                                <div t-if="record.valid_to.raw_value" class="text-muted">
+                                    <i class="fa fa-calendar"/> Válido hasta: 
+                                    <field name="valid_to"/>
+                                </div>
+                            </div>
+                            
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <field name="validity_status" widget="badge"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    
+    <!-- Vista Search de Códigos de Acceso -->
+    <record id="view_study_access_code_search" model="ir.ui.view">
+        <field name="name">medical.study.access.code.search</field>
+        <field name="model">medical.study.access.code</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Códigos">
+                <field name="name"/>
+                <field name="code"/>
+                <separator/>
+                <filter string="Activos" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Inactivos" name="inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Válidos" name="valid" domain="[('is_valid', '=', True)]"/>
+                <filter string="Expirados" name="expired" domain="[('valid_to', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Con Límite" name="with_limit" domain="[('max_usage', '>', 0)]"/>
+                <filter string="Sin Límite" name="no_limit" domain="[('max_usage', '=', 0)]"/>
+                <separator/>
+                <filter string="Usados Hoy" name="used_today" domain="[('last_used', '>=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Nunca Usados" name="never_used" domain="[('usage_count', '=', 0)]"/>
+                <separator/>
+                <group string="Agrupar Por">
+                    <filter string="Estado" name="group_active" context="{'group_by': 'active'}"/>
+                    <filter string="Fecha de Creación" name="group_create" context="{'group_by': 'create_date:month'}"/>
+                    <filter string="Último Uso" name="group_last_used" context="{'group_by': 'last_used:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Acción para Códigos de Acceso -->
+    <record id="action_study_access_codes" model="ir.actions.act_window">
+        <field name="name">Códigos de Acceso</field>
+        <field name="res_model">medical.study.access.code</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_study_access_code_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un nuevo código de acceso
+            </p>
+            <p>
+                Los códigos de acceso permiten a los pacientes consultar sus estudios 
+                sin necesidad de crear una cuenta en el portal.
+            </p>
+            <p>
+                Puede configurar la validez, límites de uso y realizar seguimiento 
+                del uso de cada código.
+            </p>
+        </field>
+    </record>
+</odoo>

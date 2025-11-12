@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulario público de consulta de estudios (replica index.html de Flask) -->
+    <template id="public_studies_form" name="Public Studies Form">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Consulta de Estudios</t>
+            
+            <div id="wrap" class="oe_structure">
+                <!-- Background similar al portal Flask -->
+                <div class="medical_portal_public_bg">
+                    <div class="container py-5">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-6 col-md-8">
+                                <div class="card shadow-lg medical_card">
+                                    <div class="card-body p-5">
+                                        <!-- Logo y título -->
+                                        <div class="text-center mb-4">
+                                            <img src="/medical_portal/static/description/logo-imac.png" 
+                                                 alt="IMAC Logo" 
+                                                 class="img-fluid mb-3" 
+                                                 style="max-height: 80px;"/>
+                                            <h2 class="text-primary fw-bold">
+                                                <i class="fa fa-file-medical-o"/> Consulta de Estudios
+                                            </h2>
+                                            <p class="text-muted">
+                                                Ingrese su DNI y código de estudio para acceder
+                                            </p>
+                                        </div>
+                                        
+                                        <!-- Notificaciones -->
+                                        <t t-call="medical_portal.portal_notifications"/>
+                                        
+                                        <!-- Formulario -->
+                                        <form method="post" action="/my/studies/view" class="medical_form">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            
+                                            <!-- Campo DNI -->
+                                            <div class="mb-4">
+                                                <label for="dni" class="form-label fs-5">
+                                                    <i class="fa fa-id-card"/> DNI del Paciente
+                                                </label>
+                                                <input type="text" 
+                                                       id="dni" 
+                                                       name="dni" 
+                                                       class="form-control form-control-lg medical_input" 
+                                                       placeholder="Ej: 12345678"
+                                                       required="required"
+                                                       maxlength="8"
+                                                       pattern="[0-9]{7,8}"
+                                                       title="Ingrese entre 7 y 8 dígitos numéricos"
+                                                       t-att-value="dni"
+                                                       autocomplete="off"/>
+                                                <div class="form-text">
+                                                    Ingrese su DNI sin puntos ni espacios
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- Campo Código -->
+                                            <div class="mb-4">
+                                                <label for="code" class="form-label fs-5">
+                                                    <i class="fa fa-key"/> Código de Estudio
+                                                </label>
+                                                <input type="text" 
+                                                       id="code" 
+                                                       name="code" 
+                                                       class="form-control form-control-lg medical_input" 
+                                                       placeholder="Ej: 1234"
+                                                       required="required"
+                                                       t-att-value="code"
+                                                       autocomplete="off"/>
+                                                <div class="form-text">
+                                                    Ingrese el código proporcionado por el centro médico
+                                                </div>
+                                                <!-- Validación AJAX del código -->
+                                                <div id="code-validation-feedback" class="mt-2"/>
+                                            </div>
+                                            
+                                            <!-- Botón submit -->
+                                            <div class="d-grid gap-2">
+                                                <button type="submit" 
+                                                        class="btn btn-primary btn-lg medical_submit_btn">
+                                                    <i class="fa fa-search"/> Ver Estudios
+                                                </button>
+                                            </div>
+                                        </form>
+                                        
+                                        <!-- Enlaces adicionales -->
+                                        <div class="text-center mt-4 pt-3 border-top">
+                                            <p class="text-muted mb-2">¿Es paciente registrado?</p>
+                                            <a href="/web/login" class="btn btn-outline-primary btn-sm me-2">
+                                                <i class="fa fa-sign-in"/> Iniciar Sesión
+                                            </a>
+                                            <a href="/medical/register/patient" class="btn btn-outline-success btn-sm">
+                                                <i class="fa fa-user-plus"/> Registrarse
+                                            </a>
+                                        </div>
+                                        
+                                        <!-- Información de contacto -->
+                                        <div class="text-center mt-3">
+                                            <small class="text-muted">
+                                                <i class="fa fa-phone"/> Soporte: 0387-1234567 | 
+                                                <i class="fa fa-envelope"/> soporte@imacsalta.com
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- JavaScript para validación en tiempo real -->
+            <script>
+                $(document).ready(function() {
+                    // Validación en tiempo real del código
+                    $('#code').on('blur', function() {
+                        var code = $(this).val();
+                        if (code) {
+                            $.ajax({
+                                url: '/my/studies/validate-code',
+                                type: 'POST',
+                                dataType: 'json',
+                                contentType: 'application/json',
+                                data: JSON.stringify({
+                                    'jsonrpc': '2.0',
+                                    'method': 'call',
+                                    'params': {'code': code},
+                                    'id': null
+                                }),
+                                success: function(response) {
+                                    var result = response.result;
+                                    var feedback = $('#code-validation-feedback');
+                                    
+                                    if (result.valid) {
+                                        feedback.html('<small class="text-success"><i class="fa fa-check-circle"/> ' + result.message + '</small>');
+                                    } else {
+                                        feedback.html('<small class="text-danger"><i class="fa fa-exclamation-circle"/> ' + result.message + '</small>');
+                                    }
+                                }
+                            });
+                        }
+                    });
+                    
+                    // Solo números en DNI
+                    $('#dni').on('input', function() {
+                        this.value = this.value.replace(/[^0-9]/g, '');
+                    });
+                });
+            </script>
+        </t>
+    </template>
+    
+    <!-- Template para visualización con iframe (experimental) -->
+    <template id="study_viewer_iframe" name="Study Viewer Iframe">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Visualizador de Estudios</t>
+            
+            <div id="wrap" class="oe_structure">
+                <div class="container-fluid p-0">
+                    <div class="row g-0">
+                        <div class="col-12">
+                            <!-- Barra de herramientas -->
+                            <div class="bg-dark text-white p-3">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h5 class="mb-0">
+                                            <i class="fa fa-file-medical"/> Estudios de DNI: <t t-esc="dni"/>
+                                        </h5>
+                                    </div>
+                                    <div class="col-auto">
+                                        <a t-att-href="pacs_url" target="_blank" class="btn btn-primary">
+                                            <i class="fa fa-external-link"/> Abrir en Nueva Ventana
+                                        </a>
+                                        <a href="/my/studies" class="btn btn-secondary">
+                                            <i class="fa fa-arrow-left"/> Volver
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Iframe -->
+                            <div style="height: calc(100vh - 120px);">
+                                <iframe t-att-src="pacs_url" 
+                                        style="width: 100%; height: 100%; border: none;"
+                                        sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+                                        allowfullscreen="true">
+                                    <p>Su navegador no soporta iframes. 
+                                       <a t-att-href="pacs_url" target="_blank">Haga clic aquí para abrir el visor.</a>
+                                    </p>
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Template de prueba para comparar iframe vs redirect -->
+    <template id="test_viewer" name="Test Viewer" groups="base.group_system">
+        <t t-call="website.layout">
+            <t t-set="additional_title">Test Visualizador</t>
+            
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <div class="alert alert-warning">
+                        <i class="fa fa-flask"/> <strong>Modo de Prueba</strong> - Solo visible para administradores
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Probar Métodos de Visualización</h4>
+                        </div>
+                        <div class="card-body">
+                            <form method="get" action="/my/studies/test">
+                                <div class="mb-3">
+                                    <label class="form-label">DNI de Prueba:</label>
+                                    <input type="text" name="dni" class="form-control" t-att-value="dni"/>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Método de Visualización:</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="redirect" 
+                                               t-att-checked="viewer_type == 'redirect'"/>
+                                        <label class="form-check-label">
+                                            Redirección Externa (Método Flask Original)
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="iframe"
+                                               t-att-checked="viewer_type == 'iframe'"/>
+                                        <label class="form-check-label">
+                                            Iframe Embebido (Experimental)
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-play"/> Probar
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

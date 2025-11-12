@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Template base para el portal médico - COMENTADO POR ERROR DE XPATH -->
+    <!--
+    <template id="portal_layout_medical" name="Portal Medical Layout" inherit_id="portal.portal_layout">
+        <xpath expr="//ol[contains(@class,'o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'studies'" class="breadcrumb-item active">Mis Estudios</li>
+            <li t-if="page_name == 'patient_portal'" class="breadcrumb-item active">Portal Paciente</li>
+            <li t-if="page_name == 'doctor_portal'" class="breadcrumb-item active">Portal Médico</li>
+        </xpath>
+    </template>
+    -->
+
+    <!-- Template para consulta pública de estudios -->
+    <template id="portal_studies_public" name="Consulta Pública de Estudios">
+        <t t-call="website.layout">
+            <t t-set="title">Portal Médico - Consulta de Estudios</t>
+
+            <div id="wrap">
+                <div class="container mt-5 mb-5">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8 col-md-10">
+                            <div class="card shadow-lg">
+                                <div class="card-header bg-primary text-white">
+                                    <h3 class="mb-0">
+                                        <i class="fa fa-stethoscope mr-2"></i>
+                                        Consulta de Estudios Médicos
+                                    </h3>
+                                </div>
+                                <div class="card-body">
+                                    <p class="lead">Ingrese su DNI y código de acceso para consultar sus estudios médicos.</p>
+
+                                    <form method="post" action="/my/studies" class="mt-4">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="dni" class="font-weight-bold">DNI:</label>
+                                                    <input type="text"
+                                                           class="form-control"
+                                                           id="dni"
+                                                           name="dni"
+                                                           placeholder="Ej: 12345678"
+                                                           t-att-value="dni or ''"
+                                                           required="required"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="access_code" class="font-weight-bold">Código de Acceso:</label>
+                                                    <input type="text"
+                                                           class="form-control"
+                                                           id="access_code"
+                                                           name="access_code"
+                                                           placeholder="Ej: 1234"
+                                                           t-att-value="access_code or ''"
+                                                           required="required"/>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="text-center">
+                                            <button type="submit" class="btn btn-primary btn-lg">
+                                                <i class="fa fa-search mr-2"></i>
+                                                Consultar Estudios
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    <!-- Mostrar errores si existen -->
+                                    <t t-if="error">
+                                        <div class="alert alert-danger mt-3" role="alert">
+                                            <i class="fa fa-exclamation-triangle mr-2"></i>
+                                            <t t-esc="error"/>
+                                        </div>
+                                    </t>
+
+                                    <!-- Mostrar estudios si existen -->
+                                    <t t-if="studies">
+                                        <div class="mt-4">
+                                            <h4>Estudios Encontrados:</h4>
+                                            <div class="alert alert-success">
+                                                <p><strong>Paciente:</strong> <t t-esc="patient_name"/></p>
+                                                <p><strong>DNI:</strong> <t t-esc="dni"/></p>
+                                                <p class="mb-0">Se encontraron estudios médicos. La integración PACS está pendiente de configuración.</p>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div> <!-- .card-body -->
+                            </div> <!-- .card -->
+                        </div> <!-- .col -->
+                    </div> <!-- .row -->
+                </div> <!-- .container -->
+            </div> <!-- #wrap -->
+
+        </t>
+    </template>
+
+    <!-- Template para registro de pacientes -->
+    <template id="portal_patient_register" name="Registro de Pacientes">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card mt-4">
+                            <div class="card-header bg-success text-white">
+                                <h3 class="mb-0">
+                                    <i class="fa fa-user-plus mr-2"></i>
+                                    Registro de Paciente
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="lead">Complete el formulario para registrarse como paciente.</p>
+
+                                <form method="post" action="/medical/register/patient">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="name">Nombre Completo *</label>
+                                                <input type="text" class="form-control" id="name" name="name" required="required"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="dni">DNI *</label>
+                                                <input type="text" class="form-control" id="dni" name="dni" required="required"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="email">Email *</label>
+                                                <input type="email" class="form-control" id="email" name="email" required="required"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="phone">Teléfono</label>
+                                                <input type="text" class="form-control" id="phone" name="phone"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-center">
+                                        <button type="submit" class="btn btn-success btn-lg">
+                                            <i class="fa fa-save mr-2"></i>
+                                            Registrarse
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <t t-if="success">
+                                    <div class="alert alert-success mt-3">
+                                        ¡Registro exitoso! Ya puede acceder al portal.
+                                    </div>
+                                </t>
+
+                                <t t-if="error">
+                                    <div class="alert alert-danger mt-3">
+                                        <t t-esc="error"/>
+                                    </div>
+                                </t>
+                            </div> <!-- .card-body -->
+                        </div> <!-- .card -->
+                    </div> <!-- .col -->
+                </div> <!-- .row -->
+            </div> <!-- .container -->
+        </t>
+    </template>
+
+    <!-- Template para registro de médicos -->
+    <template id="portal_doctor_register" name="Registro de Médicos">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card mt-4">
+                            <div class="card-header bg-info text-white">
+                                <h3 class="mb-0">
+                                    <i class="fa fa-user-md mr-2"></i>
+                                    Registro de Médico
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="lead">Complete el formulario para registrarse como médico.</p>
+
+                                <form method="post" action="/medical/register/doctor">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="name">Nombre Completo *</label>
+                                                <input type="text" class="form-control" id="name" name="name" required="required"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="dni">DNI *</label>
+                                                <input type="text" class="form-control" id="dni" name="dni" required="required"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="email">Email *</label>
+                                                <input type="email" class="form-control" id="email" name="email" required="required"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="phone">Teléfono</label>
+                                                <input type="text" class="form-control" id="phone" name="phone"/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="specialty">Especialidad</label>
+                                        <input type="text" class="form-control" id="specialty" name="specialty" placeholder="Ej: Cardiología, Traumatología, etc."/>
+                                    </div>
+
+                                    <div class="text-center">
+                                        <button type="submit" class="btn btn-info btn-lg">
+                                            <i class="fa fa-save mr-2"></i>
+                                            Registrarse
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <t t-if="success">
+                                    <div class="alert alert-success mt-3">
+                                        ¡Registro exitoso! Ya puede acceder al portal.
+                                    </div>
+                                </t>
+
+                                <t t-if="error">
+                                    <div class="alert alert-danger mt-3">
+                                        <t t-esc="error"/>
+                                    </div>
+                                </t>
+                            </div> <!-- .card-body -->
+                        </div> <!-- .card -->
+                    </div> <!-- .col -->
+                </div> <!-- .row -->
+            </div> <!-- .container -->
+        </t>
+    </template>
+</odoo>

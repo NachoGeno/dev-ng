@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Tree de Logs de Acceso -->
+    <record id="view_study_access_log_tree" model="ir.ui.view">
+        <field name="name">medical.study.access.log.tree</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <list string="Logs de Acceso" 
+                  decoration-success="success" 
+                  decoration-danger="not success"
+                  default_order="create_date desc"
+                  create="false">
+                <field name="create_date" string="Fecha/Hora"/>
+                <field name="log_type"/>
+                <field name="partner_id"/>
+                <field name="user_type"/>
+                <field name="dni"/>
+                <field name="access_code"/>
+                <field name="success_icon" string="Estado"/>
+                <field name="ip_address"/>
+                <field name="response_time" avg="Promedio"/>
+                <field name="error_message"/>
+                <field name="success" invisible="1"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vista Form de Logs de Acceso -->
+    <record id="view_study_access_log_form" model="ir.ui.view">
+        <field name="name">medical.study.access.log.form</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <form string="Log de Acceso" create="false" edit="false">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_partner" type="object" class="oe_stat_button" icon="fa-user" invisible="not partner_id">
+                            <field name="partner_id" string="Ver Usuario"/>
+                        </button>
+                    </div>
+                    
+                    <widget name="web_ribbon" title="Exitoso" bg_color="bg-success" invisible="not success"/>
+                    <widget name="web_ribbon" title="Fallido" bg_color="bg-danger" invisible="success"/>
+                    
+                    <div class="oe_title">
+                        <h1>
+                            <field name="display_name"/>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Información General">
+                            <field name="create_date" string="Fecha/Hora"/>
+                            <field name="log_type"/>
+                            <field name="partner_id"/>
+                            <field name="user_type"/>
+                            <field name="dni"/>
+                            <field name="access_code"/>
+                        </group>
+                        <group string="Estado">
+                            <field name="success"/>
+                            <field name="error_message" invisible="success"/>
+                            <field name="response_time" invisible="not response_time"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Información Técnica">
+                        <group>
+                            <field name="ip_address"/>
+                            <field name="referrer"/>
+                            <field name="pacs_token" invisible="not pacs_token"/>
+                            <field name="pacs_url" invisible="not pacs_url" widget="url"/>
+                        </group>
+                        <group>
+                            <field name="user_agent" invisible="not user_agent"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Descripción" invisible="not description">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                    
+                    <group string="Metadata" invisible="not metadata">
+                        <field name="metadata" nolabel="1" widget="ace" options="{'mode': 'json'}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Vista Graph de Logs -->
+    <record id="view_study_access_log_graph" model="ir.ui.view">
+        <field name="name">medical.study.access.log.graph</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <graph string="Análisis de Accesos" type="line">
+                <field name="create_date" interval="day"/>
+                <field name="log_type"/>
+            </graph>
+        </field>
+    </record>
+    
+    <!-- Vista Pivot de Logs -->
+    <record id="view_study_access_log_pivot" model="ir.ui.view">
+        <field name="name">medical.study.access.log.pivot</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Análisis de Accesos">
+                <field name="create_date" interval="month" type="row"/>
+                <field name="log_type" type="col"/>
+                <field name="success" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <!-- Vista Search de Logs -->
+    <record id="view_study_access_log_search" model="ir.ui.view">
+        <field name="name">medical.study.access.log.search</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Logs">
+                <field name="partner_id"/>
+                <field name="dni"/>
+                <field name="access_code"/>
+                <field name="ip_address"/>
+                <separator/>
+                <filter string="Exitosos" name="success" domain="[('success', '=', True)]"/>
+                <filter string="Fallidos" name="failed" domain="[('success', '=', False)]"/>
+                <separator/>
+                <filter string="Acceso Público" name="public" domain="[('log_type', '=', 'public_access')]"/>
+                <filter string="Acceso Paciente" name="patient" domain="[('log_type', '=', 'patient_access')]"/>
+                <filter string="Acceso Médico" name="doctor" domain="[('log_type', '=', 'doctor_access')]"/>
+                <filter string="Autorizaciones" name="auth" domain="[('log_type', '=', 'authorization')]"/>
+                <filter string="Revocaciones" name="revoke" domain="[('log_type', '=', 'revocation')]"/>
+                <separator/>
+                <filter string="Hoy" name="today" domain="[('create_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Última Semana" name="week" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Último Mes" name="month" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group string="Agrupar Por">
+                    <filter string="Fecha" name="group_by_date" context="{'group_by': 'create_date:day'}"/>
+                    <filter string="Tipo de Log" name="group_by_type" context="{'group_by': 'log_type'}"/>
+                    <filter string="Usuario" name="group_by_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="DNI" name="group_by_dni" context="{'group_by': 'dni'}"/>
+                    <filter string="Código" name="group_by_code" context="{'group_by': 'access_code'}"/>
+                    <filter string="Estado" name="group_by_success" context="{'group_by': 'success'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Acción para Logs de Acceso -->
+    <record id="action_study_access_logs" model="ir.actions.act_window">
+        <field name="name">Logs de Acceso</field>
+        <field name="res_model">medical.study.access.log</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_study_access_log_search"/>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay logs de acceso registrados
+            </p>
+            <p>
+                Los logs se generan automáticamente cuando los usuarios acceden a los estudios médicos
+                a través del portal público o autenticado.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Acción Server para limpiar logs antiguos -->
+    <record id="action_server_cleanup_old_logs" model="ir.actions.server">
+        <field name="name">Limpiar Logs Antiguos</field>
+        <field name="model_id" ref="model_medical_study_access_log"/>
+        <field name="state">code</field>
+        <field name="code">
+            result = model.cleanup_old_logs(days=90)
+            action = {
+                'type': 'ir.actions.client',
+                'tag': 'display_notification',
+                'params': {
+                    'title': 'Limpieza de Logs',
+                    'message': result['message'],
+                    'type': 'success',
+                }
+            }
+        </field>
+    </record>
+    
+    <!-- Cron para limpiar logs antiguos -->
+    <record id="ir_cron_cleanup_medical_logs" model="ir.cron">
+        <field name="name">Medical Portal: Limpiar Logs Antiguos</field>
+        <field name="model_id" ref="model_medical_study_access_log"/>
+        <field name="state">code</field>
+        <field name="code">model.cleanup_old_logs(days=90)</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">weeks</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

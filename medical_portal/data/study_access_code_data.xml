@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Código de acceso inicial -->
+    <record id="study_access_code_default" model="medical.study.access.code">
+        <field name="name">Código General de Acceso</field>
+        <field name="code">1234</field>
+        <field name="active">True</field>
+        <field name="sequence">10</field>
+        <field name="description">Código de acceso general para todos los pacientes. Este es el código inicial del sistema.</field>
+        <field name="max_usage">0</field>
+    </record>
+    
+    <!-- Código de prueba (desactivado por defecto) -->
+    <record id="study_access_code_test" model="medical.study.access.code">
+        <field name="name">Código de Prueba</field>
+        <field name="code">TEST2024</field>
+        <field name="active">False</field>
+        <field name="sequence">20</field>
+        <field name="description">Código de prueba para desarrollo y testing. Activar solo cuando sea necesario.</field>
+        <field name="max_usage">0</field>
+    </record>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+        <!-- Configuración PACS -->
+        <record id="config_pacs_base_url" model="ir.config_parameter">
+            <field name="key">medical_portal.pacs_base_url</field>
+            <field name="value">https://pacsph.imacsalta.com:777/portal</field>
+        </record>
+        
+        <record id="config_pacs_username" model="ir.config_parameter">
+            <field name="key">medical_portal.pacs_username</field>
+            <field name="value">pegasus</field>
+        </record>
+        
+        <record id="config_pacs_password" model="ir.config_parameter">
+            <field name="key">medical_portal.pacs_password</field>
+            <field name="value">pegasus1</field>
+        </record>
+        
+        <record id="config_pacs_timeout" model="ir.config_parameter">
+            <field name="key">medical_portal.pacs_timeout</field>
+            <field name="value">10</field>
+        </record>
+        
+        <record id="config_pacs_service_path" model="ir.config_parameter">
+            <field name="key">medical_portal.pacs_service_path</field>
+            <field name="value">/CSPublicQueryService/CSPublicQueryService.svc/json/EncryptQSSecure</field>
+        </record>
+        
+        <record id="config_pacs_enable_logging" model="ir.config_parameter">
+            <field name="key">medical_portal.pacs_enable_logging</field>
+            <field name="value">True</field>
+        </record>
+        
+        <!-- Configuración Portal -->
+        <record id="config_portal_patient_signup_enabled" model="ir.config_parameter">
+            <field name="key">medical_portal.patient_signup_enabled</field>
+            <field name="value">True</field>
+        </record>
+        
+        <record id="config_portal_doctor_signup_enabled" model="ir.config_parameter">
+            <field name="key">medical_portal.doctor_signup_enabled</field>
+            <field name="value">True</field>
+        </record>
+        
+        <record id="config_portal_magic_link_expiration" model="ir.config_parameter">
+            <field name="key">medical_portal.magic_link_expiration_hours</field>
+            <field name="value">24</field>
+        </record>
+        
+        <record id="config_portal_max_login_attempts" model="ir.config_parameter">
+            <field name="key">medical_portal.max_login_attempts</field>
+            <field name="value">5</field>
+        </record>
+        
+        <!-- Configuración de Logs -->
+        <record id="config_log_retention_days" model="ir.config_parameter">
+            <field name="key">medical_portal.log_retention_days</field>
+            <field name="value">90</field>
+        </record>
+        
+        <record id="config_log_cleanup_enabled" model="ir.config_parameter">
+            <field name="key">medical_portal.log_cleanup_enabled</field>
+            <field name="value">False</field>
+        </record>
+</odoo>

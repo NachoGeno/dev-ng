@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú Principal -->
+    <menuitem id="menu_medical_portal_root" 
+              name="Portal Médico" 
+              sequence="50"/>
+    
+    <!-- Acción para ver Partners como Pacientes -->
+    <record id="action_view_patients_basic" model="ir.actions.act_window">
+        <field name="name">Pacientes</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_patient', '=', True)]</field>
+        <field name="context">{'default_is_patient': True}</field>
+    </record>
+    
+    <!-- Acción para ver Partners como Médicos -->
+    <record id="action_view_doctors_basic" model="ir.actions.act_window">
+        <field name="name">Médicos</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_doctor', '=', True)]</field>
+        <field name="context">{'default_is_doctor': True}</field>
+    </record>
+    
+    <!-- Acción para Códigos de Acceso -->
+    <record id="action_view_codes_basic" model="ir.actions.act_window">
+        <field name="name">Códigos de Acceso</field>
+        <field name="res_model">medical.study.access.code</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+    <!-- Acción para Logs -->
+    <record id="action_view_logs_basic" model="ir.actions.act_window">
+        <field name="name">Logs de Acceso</field>
+        <field name="res_model">medical.study.access.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+    <!-- Submenús -->
+    <menuitem id="menu_patients_basic" 
+              name="Pacientes" 
+              parent="menu_medical_portal_root" 
+              action="action_view_patients_basic" 
+              sequence="10"/>
+              
+    <menuitem id="menu_doctors_basic" 
+              name="Médicos" 
+              parent="menu_medical_portal_root" 
+              action="action_view_doctors_basic" 
+              sequence="20"/>
+              
+    <menuitem id="menu_codes_basic" 
+              name="Códigos de Acceso" 
+              parent="menu_medical_portal_root" 
+              action="action_view_codes_basic" 
+              sequence="30"/>
+              
+    <menuitem id="menu_logs_basic" 
+              name="Logs de Acceso" 
+              parent="menu_medical_portal_root" 
+              action="action_view_logs_basic" 
+              sequence="40"/>
+</odoo>

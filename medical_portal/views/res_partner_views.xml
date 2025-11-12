@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista Form de Partner extendida -->
+    <record id="view_partner_form_medical" model="ir.ui.view">
+        <field name="name">res.partner.form.medical</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- Agregar notebook tab para información médica -->
+            <notebook position="inside">
+                <page string="Portal Médico" name="medical_portal" groups="base.group_user">
+                    <group>
+                        <group string="Identificación">
+                            <field name="dni"/>
+                            <field name="birthdate"/>
+                            <field name="gender"/>
+                        </group>
+                        <group string="Tipo de Usuario">
+                            <field name="is_patient"/>
+                            <field name="is_doctor"/>
+                            <field name="portal_user_id" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Accesos y Autorizaciones" invisible="not is_patient and not is_doctor">
+                        <group invisible="not is_patient">
+                            <field name="patient_access_count" readonly="1"/>
+                            <field name="last_study_access" readonly="1"/>
+                            <field name="authorized_doctor_ids" widget="many2many_tags">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="email"/>
+                                    <field name="phone"/>
+                                </list>
+                            </field>
+                        </group>
+                        <group invisible="not is_doctor">
+                            <field name="authorized_patient_ids" widget="many2many_tags" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="dni"/>
+                                    <field name="email"/>
+                                </list>
+                            </field>
+                        </group>
+                    </group>
+                    
+                    <group invisible="not is_patient">
+                        <button name="action_view_access_logs" 
+                                type="object" 
+                                string="Ver Historial de Accesos" 
+                                class="btn-sm btn-secondary"
+                                icon="fa-history"/>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    
+    <!-- Vista List de Pacientes -->
+    <record id="view_medical_patients_list" model="ir.ui.view">
+        <field name="name">medical.patients.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Pacientes" decoration-info="patient_access_count > 0">
+                <field name="name"/>
+                <field name="dni"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="birthdate"/>
+                <field name="patient_access_count" string="Accesos"/>
+                <field name="last_study_access"/>
+                <field name="authorized_doctor_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vista Tree de Médicos -->
+    <record id="view_doctor_tree" model="ir.ui.view">
+        <field name="name">medical.doctor.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Médicos">
+                <field name="name"/>
+                <field name="dni"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="authorized_patient_ids" widget="many2many_tags"/>
+                <field name="create_date" string="Fecha Registro"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vista Search para Pacientes -->
+    <record id="view_patient_search" model="ir.ui.view">
+        <field name="name">medical.patient.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="dni"/>
+                <field name="email"/>
+                <filter string="Con DNI" name="with_dni" domain="[('dni', '!=', False)]"/>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Vista Search para Médicos -->
+    <record id="view_doctor_search" model="ir.ui.view">
+        <field name="name">medical.doctor.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="dni"/>
+                <field name="email"/>
+            </search>
+        </field>
+    </record>
+    
+    <!-- Acción para Pacientes -->
+    <record id="action_medical_patients" model="ir.actions.act_window">
+        <field name="name">Pacientes</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_patient', '=', True)]</field>
+        <field name="context">{'default_is_patient': True}</field>
+    </record>
+    
+    <!-- Acción para Médicos -->
+    <record id="action_medical_doctors" model="ir.actions.act_window">
+        <field name="name">Médicos</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_doctor', '=', True)]</field>
+        <field name="context">{'default_is_doctor': True}</field>
+    </record>
+</odoo>

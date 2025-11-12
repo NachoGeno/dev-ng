@@ -1,0 +1,522 @@
+/* CSS para el Portal Médico */
+
+/* Estilos para el portal principal */
+.medical-portal-header {
+    background: linear-gradient(135deg, #007cba 0%, #0056b3 100%);
+    color: white;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+
+.medical-portal-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.medical-portal-card:hover {
+    transform: translateY(-5px);
+}
+
+.medical-portal-form .form-control {
+    border-radius: 10px;
+    border: 2px solid #e9ecef;
+    transition: border-color 0.3s ease;
+}
+
+.medical-portal-form .form-control:focus {
+    border-color: #007cba;
+    box-shadow: 0 0 0 0.2rem rgba(0, 124, 186, 0.25);
+}
+
+.medical-portal-btn {
+    border-radius: 25px;
+    padding: 12px 30px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s ease;
+}
+
+.medical-portal-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 124, 186, 0.4);
+}
+
+/* Animaciones */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.medical-portal-animate {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Iconos médicos */
+.medical-icon {
+    color: #007cba;
+    font-size: 1.2em;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .medical-portal-header h1 {
+        font-size: 2rem;
+    }
+    
+    .medical-portal-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* ========================================
+   Variables y Configuración General
+   ======================================== */
+:root {
+    --medical-primary: #667eea;
+    --medical-secondary: #764ba2;
+    --medical-success: #4caf50;
+    --medical-info: #2196f3;
+    --medical-warning: #ff9800;
+    --medical-danger: #f44336;
+    --medical-font-size-base: 16px;
+    --medical-font-size-large: 18px;
+    --medical-font-size-xlarge: 20px;
+}
+
+/* ========================================
+   Estilos para Adultos Mayores
+   ======================================== */
+.medical_portal_public_bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.medical_portal_public_bg::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('/medical_portal/static/description/pattern.png') repeat;
+    opacity: 0.1;
+}
+
+/* Tarjetas principales */
+.medical_card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.medical_card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Formularios accesibles */
+.medical_form .form-label {
+    font-size: var(--medical-font-size-large);
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.medical_input {
+    font-size: var(--medical-font-size-large) !important;
+    padding: 15px !important;
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 10px !important;
+    transition: all 0.3s ease;
+}
+
+.medical_input:focus {
+    border-color: var(--medical-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25) !important;
+}
+
+.medical_submit_btn {
+    font-size: var(--medical-font-size-xlarge) !important;
+    padding: 15px 30px !important;
+    border-radius: 50px !important;
+    background: linear-gradient(135deg, var(--medical-primary) 0%, var(--medical-secondary) 100%) !important;
+    border: none !important;
+    transition: all 0.3s ease;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.medical_submit_btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3) !important;
+}
+
+/* ========================================
+   Dashboard de Paciente
+   ======================================== */
+.patient-dashboard-card {
+    border-radius: 10px;
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+}
+
+.patient-dashboard-card:hover {
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border-color: var(--medical-primary);
+}
+
+.patient-stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.patient-stat-item {
+    text-align: center;
+    padding: 10px;
+}
+
+.patient-stat-number {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: var(--medical-primary);
+}
+
+.patient-stat-label {
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ========================================
+   Dashboard de Médico
+   ======================================== */
+.doctor-dashboard-card {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+}
+
+.doctor-patient-card {
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.doctor-patient-card:hover {
+    border-color: #38ef7d;
+    background: #f0fff4;
+    transform: translateX(10px);
+}
+
+/* ========================================
+   Listas y Tablas
+   ======================================== */
+.medical-table {
+    font-size: var(--medical-font-size-base);
+}
+
+.medical-table th {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-weight: 600;
+    padding: 15px;
+    border: none;
+}
+
+.medical-table td {
+    padding: 12px;
+    vertical-align: middle;
+}
+
+.medical-table tbody tr:hover {
+    background: #f5f7ff;
+}
+
+/* ========================================
+   Badges y Etiquetas
+   ======================================== */
+.badge-medical-primary {
+    background: var(--medical-primary);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.badge-medical-success {
+    background: var(--medical-success);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+/* ========================================
+   Alertas Personalizadas
+   ======================================== */
+.alert-medical {
+    border-radius: 10px;
+    padding: 20px;
+    font-size: var(--medical-font-size-base);
+    border: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.alert-medical-info {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    color: #0d47a1;
+}
+
+.alert-medical-success {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    color: #1b5e20;
+}
+
+.alert-medical-warning {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+    color: #e65100;
+}
+
+/* ========================================
+   Botones Personalizados
+   ======================================== */
+.btn-medical-primary {
+    background: linear-gradient(135deg, var(--medical-primary) 0%, var(--medical-secondary) 100%);
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-medical-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    color: white;
+}
+
+.btn-medical-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    border: none;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-medical-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(56, 239, 125, 0.3);
+    color: white;
+}
+
+/* ========================================
+   Iconos y Animaciones
+   ======================================== */
+.medical-icon-large {
+    font-size: 4rem;
+    color: var(--medical-primary);
+    margin-bottom: 20px;
+}
+
+.medical-icon-pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.medical-loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--medical-primary);
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   Responsive Design
+   ======================================== */
+@media (max-width: 768px) {
+    :root {
+        --medical-font-size-base: 18px;
+        --medical-font-size-large: 20px;
+        --medical-font-size-xlarge: 22px;
+    }
+    
+    .medical_card {
+        margin: 10px;
+    }
+    
+    .patient-stats {
+        flex-direction: column;
+    }
+    
+    .medical-table {
+        font-size: 14px;
+    }
+    
+    .medical-table th, .medical-table td {
+        padding: 8px;
+    }
+}
+
+/* ========================================
+   Mejoras de Accesibilidad
+   ======================================== */
+.medical-high-contrast {
+    background: white !important;
+    color: black !important;
+    border: 3px solid black !important;
+}
+
+.medical-focus-visible:focus-visible {
+    outline: 3px solid var(--medical-warning);
+    outline-offset: 2px;
+}
+
+/* Enlaces grandes para touch */
+.medical-touch-target {
+    min-height: 48px;
+    min-width: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ========================================
+   Estados y Feedback Visual
+   ======================================== */
+.medical-success-state {
+    border-left: 5px solid var(--medical-success);
+    background: #e8f5e9;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.medical-error-state {
+    border-left: 5px solid var(--medical-danger);
+    background: #ffebee;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+.medical-info-state {
+    border-left: 5px solid var(--medical-info);
+    background: #e3f2fd;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+/* ========================================
+   Breadcrumbs Personalizados
+   ======================================== */
+.medical-breadcrumb {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.medical-breadcrumb .breadcrumb-item {
+    font-size: var(--medical-font-size-base);
+}
+
+.medical-breadcrumb .breadcrumb-item.active {
+    color: var(--medical-primary);
+    font-weight: 600;
+}
+
+/* ========================================
+   Tooltips y Ayuda
+   ======================================== */
+.medical-tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+}
+
+.medical-tooltip .medical-tooltiptext {
+    visibility: hidden;
+    width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 10px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -125px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 14px;
+}
+
+.medical-tooltip:hover .medical-tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* ========================================
+   Print Styles
+   ======================================== */
+@media print {
+    .medical-no-print {
+        display: none !important;
+    }
+    
+    .medical_card {
+        page-break-inside: avoid;
+    }
+    
+    body {
+        font-size: 12pt;
+    }
+}

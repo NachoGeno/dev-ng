@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dashboard del Paciente -->
+    <template id="patient_dashboard" name="Patient Dashboard">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <!-- Notificaciones -->
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <!-- Header con información del paciente -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h3 class="mb-0">
+                                    <i class="fa fa-user-circle text-primary"/> 
+                                    Bienvenido, <t t-esc="partner.name"/>
+                                </h3>
+                                <p class="text-muted mb-0 mt-2">
+                                    <i class="fa fa-id-card"/> DNI: 
+                                    <t t-if="partner.dni">
+                                        <strong><t t-esc="partner.dni"/></strong>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="text-warning">No configurado</span>
+                                    </t>
+                                    <span class="ms-3">
+                                        <i class="fa fa-calendar"/> Último acceso: 
+                                        <t t-if="last_access">
+                                            <t t-esc="last_access" t-options='{"widget": "datetime", "format": "dd/MM/yyyy HH:mm"}'/>
+                                        </t>
+                                        <t t-else="">Nunca</t>
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="/my/patient/profile" class="btn btn-outline-primary">
+                                    <i class="fa fa-edit"/> Editar Perfil
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Cards de acciones rápidas -->
+                <div class="row mb-4">
+                    <!-- Card Ver Estudios -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-primary">
+                            <div class="card-body text-center">
+                                <i class="fa fa-file-medical fa-3x text-primary mb-3"/>
+                                <h5 class="card-title">Mis Estudios</h5>
+                                <p class="card-text text-muted">
+                                    Acceda a todos sus estudios médicos
+                                </p>
+                                <t t-if="has_dni">
+                                    <a href="/my/patient/studies?action=view" class="btn btn-primary">
+                                        <i class="fa fa-eye"/> Ver Estudios
+                                    </a>
+                                </t>
+                                <t t-else="">
+                                    <button class="btn btn-secondary" disabled="disabled">
+                                        <i class="fa fa-lock"/> Configure su DNI
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Médicos Autorizados -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-success">
+                            <div class="card-body text-center">
+                                <i class="fa fa-user-md fa-3x text-success mb-3"/>
+                                <h5 class="card-title">Médicos Autorizados</h5>
+                                <p class="card-text text-muted">
+                                    <span class="badge bg-success fs-6">
+                                        <t t-esc="len(partner.authorized_doctor_ids)"/> médicos
+                                    </span>
+                                </p>
+                                <a href="/my/patient/doctors" class="btn btn-success">
+                                    <i class="fa fa-users"/> Gestionar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Historial -->
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100 border-info">
+                            <div class="card-body text-center">
+                                <i class="fa fa-history fa-3x text-info mb-3"/>
+                                <h5 class="card-title">Historial de Accesos</h5>
+                                <p class="card-text text-muted">
+                                    <span class="badge bg-info fs-6">
+                                        <t t-esc="access_count"/> accesos
+                                    </span>
+                                </p>
+                                <a href="/my/patient/access-logs" class="btn btn-info">
+                                    <i class="fa fa-list"/> Ver Historial
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Información importante -->
+                <div class="alert alert-info">
+                    <h5><i class="fa fa-info-circle"/> Información Importante</h5>
+                    <ul class="mb-0">
+                        <li>Sus estudios médicos están protegidos y solo usted puede autorizar su acceso</li>
+                        <li>Puede autorizar a médicos específicos para que vean sus estudios</li>
+                        <li>Revise regularmente su historial de accesos para mayor seguridad</li>
+                        <li>Para soporte técnico, contacte a soporte@imacsalta.com</li>
+                    </ul>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Vista de Estudios del Paciente -->
+    <template id="patient_studies" name="Patient Studies">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-file-medical"/> Mis Estudios Médicos
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="can_view_studies">
+                            <div class="text-center py-5">
+                                <i class="fa fa-file-medical fa-5x text-primary mb-4"/>
+                                <h5>Acceder al Portal de Estudios</h5>
+                                <p class="text-muted mb-4">
+                                    Haga clic en el botón para visualizar todos sus estudios médicos
+                                </p>
+                                <form method="post" action="/my/patient/studies">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="action" value="view"/>
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fa fa-external-link"/> Ver Todos Mis Estudios
+                                    </button>
+                                </form>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="alert alert-warning text-center">
+                                <i class="fa fa-exclamation-triangle fa-3x mb-3"/>
+                                <h5>DNI No Configurado</h5>
+                                <p>
+                                    Para acceder a sus estudios, debe configurar su DNI en su perfil.
+                                </p>
+                                <a href="/my/patient/profile" class="btn btn-primary">
+                                    <i class="fa fa-user"/> Configurar DNI
+                                </a>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+                
+                <!-- Médicos con acceso -->
+                <div class="card mt-4 shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fa fa-user-md"/> Médicos con Acceso a Mis Estudios
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="authorized_doctors">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Médico</th>
+                                            <th>Email</th>
+                                            <th>Teléfono</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="authorized_doctors" t-as="doctor">
+                                            <tr>
+                                                <td>
+                                                    <i class="fa fa-user-md text-success"/> 
+                                                    <t t-esc="doctor.name"/>
+                                                </td>
+                                                <td><t t-esc="doctor.email or '-'"/></td>
+                                                <td><t t-esc="doctor.phone or '-'"/></td>
+                                                <td>
+                                                    <form method="post" action="/my/patient/revoke-doctor" class="d-inline">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="doctor_id" t-att-value="doctor.id"/>
+                                                        <button type="submit" class="btn btn-sm btn-danger"
+                                                                onclick="return confirm('¿Está seguro de revocar el acceso a este médico?');">
+                                                            <i class="fa fa-times"/> Revocar
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted text-center py-3">
+                                <i class="fa fa-info-circle"/> No ha autorizado a ningún médico aún
+                            </p>
+                        </t>
+                        <div class="text-center mt-3">
+                            <a href="/my/patient/doctors" class="btn btn-success">
+                                <i class="fa fa-plus"/> Autorizar Nuevo Médico
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Gestión de Médicos -->
+    <template id="patient_doctors" name="Patient Doctors Management">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <!-- Médicos Autorizados -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fa fa-check-circle"/> Médicos Autorizados
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="authorized_doctors">
+                            <div class="row">
+                                <t t-foreach="authorized_doctors" t-as="doctor">
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="card-title">
+                                                    <i class="fa fa-user-md"/> <t t-esc="doctor.name"/>
+                                                </h6>
+                                                <p class="card-text small text-muted">
+                                                    <i class="fa fa-envelope"/> <t t-esc="doctor.email or 'Sin email'"/><br/>
+                                                    <i class="fa fa-phone"/> <t t-esc="doctor.phone or 'Sin teléfono'"/>
+                                                </p>
+                                                <form method="post" action="/my/patient/revoke-doctor">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <input type="hidden" name="doctor_id" t-att-value="doctor.id"/>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fa fa-times"/> Revocar Acceso
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <p class="text-center text-muted py-4">
+                                <i class="fa fa-info-circle fa-2x"/><br/>
+                                No ha autorizado a ningún médico para ver sus estudios
+                            </p>
+                        </t>
+                    </div>
+                </div>
+                
+                <!-- Autorizar Nuevo Médico -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fa fa-plus-circle"/> Autorizar Nuevo Médico
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Búsqueda de médicos -->
+                        <div class="mb-4">
+                            <label class="form-label">Buscar médico por nombre:</label>
+                            <div class="input-group">
+                                <input type="text" id="doctor-search" class="form-control" 
+                                       placeholder="Escriba el nombre del médico..."/>
+                                <button class="btn btn-outline-secondary" type="button" id="search-btn">
+                                    <i class="fa fa-search"/> Buscar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Resultados de búsqueda -->
+                        <div id="doctor-search-results">
+                            <t t-if="available_doctors">
+                                <div class="row">
+                                    <t t-foreach="available_doctors[:6]" t-as="doctor">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6 class="card-title">
+                                                        <i class="fa fa-user-md"/> <t t-esc="doctor.name"/>
+                                                    </h6>
+                                                    <p class="card-text small text-muted">
+                                                        <i class="fa fa-envelope"/> <t t-esc="doctor.email or 'Sin email'"/><br/>
+                                                        <i class="fa fa-phone"/> <t t-esc="doctor.phone or 'Sin teléfono'"/>
+                                                    </p>
+                                                    <form method="post" action="/my/patient/authorize-doctor">
+                                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                        <input type="hidden" name="doctor_id" t-att-value="doctor.id"/>
+                                                        <button type="submit" class="btn btn-sm btn-success">
+                                                            <i class="fa fa-check"/> Autorizar
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- JavaScript para búsqueda de médicos -->
+            <script>
+                $(document).ready(function() {
+                    $('#search-btn').click(function() {
+                        searchDoctors();
+                    });
+                    
+                    $('#doctor-search').keyup(function(e) {
+                        if (e.keyCode === 13) {
+                            searchDoctors();
+                        }
+                    });
+                    
+                    function searchDoctors() {
+                        var query = $('#doctor-search').val();
+                        
+                        $.ajax({
+                            url: '/my/patient/doctor-search',
+                            type: 'POST',
+                            dataType: 'json',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                'jsonrpc': '2.0',
+                                'method': 'call',
+                                'params': {'query': query},
+                                'id': null
+                            }),
+                            success: function(response) {
+                                var result = response.result;
+                                if (result.success &amp;&amp; result.doctors.length > 0) {
+                                    var html = '<div class="row">';
+                                    $.each(result.doctors, function(i, doctor) {
+                                        html += '<div class="col-md-6 mb-3">';
+                                        html += '<div class="card"><div class="card-body">';
+                                        html += '<h6 class="card-title"><i class="fa fa-user-md"/> ' + doctor.name + '</h6>';
+                                        html += '<p class="card-text small text-muted">';
+                                        html += '<i class="fa fa-envelope"/> ' + (doctor.email || 'Sin email') + '<br/>';
+                                        html += '<i class="fa fa-phone"/> ' + (doctor.phone || 'Sin teléfono');
+                                        html += '</p>';
+                                        html += '<form method="post" action="/my/patient/authorize-doctor">';
+                                        html += '<input type="hidden" name="csrf_token" value="' + $('[name=csrf_token]').val() + '"/>';
+                                        html += '<input type="hidden" name="doctor_id" value="' + doctor.id + '"/>';
+                                        html += '<button type="submit" class="btn btn-sm btn-success">';
+                                        html += '<i class="fa fa-check"/> Autorizar</button>';
+                                        html += '</form></div></div></div>';
+                                    });
+                                    html += '</div>';
+                                    $('#doctor-search-results').html(html);
+                                } else {
+                                    $('#doctor-search-results').html('<p class="text-center text-muted">No se encontraron médicos</p>');
+                                }
+                            }
+                        });
+                    }
+                });
+            </script>
+        </t>
+    </template>
+    
+    <!-- Perfil del Paciente -->
+    <template id="patient_profile" name="Patient Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-user"/> Mi Perfil
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="/my/patient/profile/save">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <div class="row">
+                                <!-- Información Personal -->
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">Información Personal</h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Nombre Completo</label>
+                                        <input type="text" name="name" class="form-control" 
+                                               t-att-value="partner.name" required="required"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">DNI</label>
+                                        <t t-if="partner.dni">
+                                            <input type="text" class="form-control" 
+                                                   t-att-value="partner.dni" readonly="readonly"/>
+                                            <small class="form-text text-muted">
+                                                El DNI no puede ser modificado
+                                            </small>
+                                        </t>
+                                        <t t-else="">
+                                            <input type="text" name="dni" class="form-control" 
+                                                   placeholder="Ingrese su DNI" maxlength="8" pattern="[0-9]{7,8}"/>
+                                            <small class="form-text text-warning">
+                                                <i class="fa fa-exclamation-triangle"/> DNI requerido para acceder a estudios
+                                            </small>
+                                        </t>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Fecha de Nacimiento</label>
+                                        <input type="date" name="birthdate" class="form-control" 
+                                               t-att-value="partner.birthdate"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Género</label>
+                                        <select name="gender" class="form-select">
+                                            <option value="">-- Seleccione --</option>
+                                            <option value="male" t-att-selected="partner.gender == 'male'">Masculino</option>
+                                            <option value="female" t-att-selected="partner.gender == 'female'">Femenino</option>
+                                            <option value="other" t-att-selected="partner.gender == 'other'">Otro</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <!-- Información de Contacto -->
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">Información de Contacto</h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control" 
+                                               t-att-value="partner.email"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Teléfono</label>
+                                        <input type="tel" name="phone" class="form-control" 
+                                               t-att-value="partner.phone"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Celular</label>
+                                        <input type="tel" name="mobile" class="form-control" 
+                                               t-att-value="partner.mobile"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Dirección</label>
+                                        <input type="text" name="street" class="form-control" 
+                                               t-att-value="partner.street" placeholder="Calle y número"/>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-8 mb-3">
+                                            <label class="form-label">Ciudad</label>
+                                            <input type="text" name="city" class="form-control" 
+                                                   t-att-value="partner.city"/>
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">CP</label>
+                                            <input type="text" name="zip" class="form-control" 
+                                                   t-att-value="partner.zip"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <hr/>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save"/> Guardar Cambios
+                                </button>
+                                <a href="/my/patient/dashboard" class="btn btn-secondary">
+                                    <i class="fa fa-times"/> Cancelar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Historial de Accesos -->
+    <template id="patient_access_logs" name="Patient Access Logs">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-history"/> Historial de Accesos
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="access_logs">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha/Hora</th>
+                                            <th>Tipo</th>
+                                            <th>Estado</th>
+                                            <th>Descripción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="access_logs" t-as="log">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="log.create_date" t-options='{"widget": "datetime", "format": "dd/MM/yyyy HH:mm"}'/>
+                                                </td>
+                                                <td>
+                                                    <t t-if="log.log_type == 'patient_access'">
+                                                        <span class="badge bg-primary">Acceso a Estudios</span>
+                                                    </t>
+                                                    <t t-elif="log.log_type == 'authorization'">
+                                                        <span class="badge bg-success">Autorización</span>
+                                                    </t>
+                                                    <t t-elif="log.log_type == 'revocation'">
+                                                        <span class="badge bg-warning">Revocación</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-secondary"><t t-esc="log.log_type"/></span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-if="log.success">
+                                                        <i class="fa fa-check-circle text-success"/> Exitoso
+                                                    </t>
+                                                    <t t-else="">
+                                                        <i class="fa fa-times-circle text-danger"/> Fallido
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="log.description or log.error_message or '-'"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <p class="text-center text-muted py-4">
+                                <i class="fa fa-info-circle fa-2x"/><br/>
+                                No hay registros de acceso
+                            </p>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

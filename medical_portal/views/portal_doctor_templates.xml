@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dashboard del Médico -->
+    <template id="doctor_dashboard" name="Doctor Dashboard">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <!-- Notificaciones -->
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <!-- Header con información del médico -->
+                <div class="card mb-4 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h3 class="mb-0">
+                                    <i class="fa fa-stethoscope text-success"/> 
+                                    Bienvenido, <t t-esc="partner.name"/>
+                                </h3>
+                                <p class="text-muted mb-0 mt-2">
+                                    <i class="fa fa-id-card"/> DNI: 
+                                    <strong><t t-esc="partner.dni or 'No configurado'"/></strong>
+                                    <span class="ms-3">
+                                        <i class="fa fa-users"/> Pacientes: 
+                                        <strong><t t-esc="patient_count"/></strong>
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <a href="/my/doctor/profile" class="btn btn-outline-success">
+                                    <i class="fa fa-edit"/> Editar Perfil
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Estadísticas -->
+                <t t-if="statistics">
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h4 class="text-primary"><t t-esc="statistics.get('total_patients', 0)"/></h4>
+                                    <p class="text-muted mb-0">Pacientes Totales</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h4 class="text-success"><t t-esc="statistics.get('recent_accesses', 0)"/></h4>
+                                    <p class="text-muted mb-0">Accesos (30 días)</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h4 class="text-info"><t t-esc="statistics.get('unique_patients_accessed', 0)"/></h4>
+                                    <p class="text-muted mb-0">Pacientes Únicos</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h4 class="text-warning">
+                                        <t t-if="statistics.get('last_access')">
+                                            <t t-esc="statistics['last_access']" t-options='{"widget": "datetime", "format": "dd/MM"}'/>
+                                        </t>
+                                        <t t-else="">-</t>
+                                    </h4>
+                                    <p class="text-muted mb-0">Último Acceso</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                
+                <!-- Acciones rápidas -->
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 border-success">
+                            <div class="card-body text-center">
+                                <i class="fa fa-users fa-3x text-success mb-3"/>
+                                <h5 class="card-title">Mis Pacientes</h5>
+                                <p class="card-text text-muted">
+                                    Gestione y acceda a estudios de sus pacientes autorizados
+                                </p>
+                                <a href="/my/doctor/patients" class="btn btn-success">
+                                    <i class="fa fa-list"/> Ver Pacientes
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100 border-info">
+                            <div class="card-body text-center">
+                                <i class="fa fa-history fa-3x text-info mb-3"/>
+                                <h5 class="card-title">Historial de Accesos</h5>
+                                <p class="card-text text-muted">
+                                    Revise su historial de acceso a estudios
+                                </p>
+                                <a href="/my/doctor/access-logs" class="btn btn-info">
+                                    <i class="fa fa-clock-o"/> Ver Historial
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pacientes recientes -->
+                <t t-if="recent_patients">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="fa fa-clock-o"/> Pacientes Recientes</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group">
+                                <t t-foreach="recent_patients" t-as="patient">
+                                    <a t-att-href="'/my/doctor/patient/%s' % patient.id" class="list-group-item list-group-item-action">
+                                        <div class="d-flex w-100 justify-content-between">
+                                            <h6 class="mb-1"><t t-esc="patient.name"/></h6>
+                                            <small>DNI: <t t-esc="patient.dni or '-'"/></small>
+                                        </div>
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Lista de Pacientes del Médico -->
+    <template id="doctor_patients" name="Doctor Patients">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                <h4 class="mb-0">
+                                    <i class="fa fa-users"/> Mis Pacientes Autorizados
+                                </h4>
+                            </div>
+                            <div class="col-auto">
+                                <span class="badge bg-light text-dark">
+                                    Total: <t t-esc="total_patients"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Búsqueda -->
+                        <div class="mb-4">
+                            <form method="get" action="/my/doctor/patients" class="row g-3">
+                                <div class="col-md-10">
+                                    <input type="text" name="search" class="form-control" 
+                                           t-att-value="search"
+                                           placeholder="Buscar por nombre o DNI..."/>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fa fa-search"/> Buscar
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Lista de pacientes -->
+                        <t t-if="patients">
+                            <div class="row">
+                                <t t-foreach="patients" t-as="patient">
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5 class="card-title">
+                                                    <i class="fa fa-user"/> <t t-esc="patient.name"/>
+                                                </h5>
+                                                <p class="card-text">
+                                                    <small class="text-muted">
+                                                        <i class="fa fa-id-card"/> DNI: <t t-esc="patient.dni or 'No configurado'"/><br/>
+                                                        <i class="fa fa-envelope"/> <t t-esc="patient.email or 'Sin email'"/><br/>
+                                                        <i class="fa fa-phone"/> <t t-esc="patient.phone or patient.mobile or 'Sin teléfono'"/>
+                                                    </small>
+                                                </p>
+                                                <div class="btn-group" role="group">
+                                                    <a t-att-href="'/my/doctor/patient/%s' % patient.id" 
+                                                       class="btn btn-sm btn-outline-primary">
+                                                        <i class="fa fa-eye"/> Ver Detalle
+                                                    </a>
+                                                    <t t-if="patient.dni">
+                                                        <a t-att-href="'/my/doctor/patient/%s/studies' % patient.id" 
+                                                           class="btn btn-sm btn-success">
+                                                            <i class="fa fa-file-medical"/> Ver Estudios
+                                                        </a>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="text-center py-5">
+                                <i class="fa fa-users fa-3x text-muted mb-3"/>
+                                <h5>No tiene pacientes autorizados</h5>
+                                <p class="text-muted">
+                                    Los pacientes deben autorizarlo desde su portal para que pueda ver sus estudios
+                                </p>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Detalle del Paciente -->
+    <template id="doctor_patient_detail" name="Doctor Patient Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-user"/> Información del Paciente
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><t t-esc="patient.name"/></h5>
+                                <p>
+                                    <strong>DNI:</strong> <t t-esc="patient.dni or 'No configurado'"/><br/>
+                                    <strong>Email:</strong> <t t-esc="patient.email or '-'"/><br/>
+                                    <strong>Teléfono:</strong> <t t-esc="patient.phone or patient.mobile or '-'"/><br/>
+                                    <t t-if="patient.birthdate">
+                                        <strong>Fecha de Nacimiento:</strong> 
+                                        <t t-esc="patient.birthdate" t-options='{"widget": "date"}'/>
+                                        <br/>
+                                    </t>
+                                    <t t-if="patient.gender">
+                                        <strong>Género:</strong> 
+                                        <t t-if="patient.gender == 'male'">Masculino</t>
+                                        <t t-elif="patient.gender == 'female'">Femenino</t>
+                                        <t t-else="">Otro</t>
+                                    </t>
+                                </p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <t t-if="can_view_studies">
+                                    <a t-att-href="'/my/doctor/patient/%s/studies' % patient.id" 
+                                       class="btn btn-success btn-lg">
+                                        <i class="fa fa-file-medical"/> Ver Estudios del Paciente
+                                    </a>
+                                </t>
+                                <t t-else="">
+                                    <button class="btn btn-secondary btn-lg" disabled="disabled">
+                                        <i class="fa fa-lock"/> DNI no configurado
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Historial de accesos -->
+                <t t-if="access_logs">
+                    <div class="card shadow-sm">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fa fa-history"/> Historial de Accesos a este Paciente
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha/Hora</th>
+                                            <th>Estado</th>
+                                            <th>Tiempo Respuesta</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="access_logs" t-as="log">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="log.create_date" t-options='{"widget": "datetime", "format": "dd/MM/yyyy HH:mm"}'/>
+                                                </td>
+                                                <td>
+                                                    <t t-if="log.success">
+                                                        <span class="badge bg-success">Exitoso</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-danger">Fallido</span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-if="log.response_time">
+                                                        <t t-esc="'%.2f' % log.response_time"/> ms
+                                                    </t>
+                                                    <t t-else="">-</t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                
+                <div class="mt-3">
+                    <a href="/my/doctor/patients" class="btn btn-secondary">
+                        <i class="fa fa-arrow-left"/> Volver a Mis Pacientes
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Perfil del Médico -->
+    <template id="doctor_profile" name="Doctor Profile">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <t t-call="medical_portal.portal_notifications"/>
+                
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-user-md"/> Mi Perfil Médico
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" action="/my/doctor/profile/save">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">Información Personal</h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Nombre Completo</label>
+                                        <input type="text" name="name" class="form-control" 
+                                               t-att-value="partner.name" required="required"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">DNI</label>
+                                        <input type="text" class="form-control" 
+                                               t-att-value="partner.dni" readonly="readonly"/>
+                                        <small class="form-text text-muted">
+                                            El DNI no puede ser modificado
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <h5 class="mb-3">Información de Contacto</h5>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control" 
+                                               t-att-value="partner.email" required="required"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Teléfono</label>
+                                        <input type="tel" name="phone" class="form-control" 
+                                               t-att-value="partner.phone"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Celular</label>
+                                        <input type="tel" name="mobile" class="form-control" 
+                                               t-att-value="partner.mobile"/>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <hr/>
+                            
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa fa-save"/> Guardar Cambios
+                                </button>
+                                <a href="/my/doctor/dashboard" class="btn btn-secondary">
+                                    <i class="fa fa-times"/> Cancelar
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    <!-- Historial de Accesos del Médico -->
+    <template id="doctor_access_logs" name="Doctor Access Logs">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="medical_portal.portal_breadcrumb_medical"/>
+            
+            <div class="container">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-history"/> Mi Historial de Accesos
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <t t-if="access_logs">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha/Hora</th>
+                                            <th>Tipo</th>
+                                            <th>Paciente (DNI)</th>
+                                            <th>Estado</th>
+                                            <th>Descripción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="access_logs" t-as="log">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="log.create_date" t-options='{"widget": "datetime", "format": "dd/MM/yyyy HH:mm"}'/>
+                                                </td>
+                                                <td>
+                                                    <t t-if="log.log_type == 'doctor_access'">
+                                                        <span class="badge bg-primary">Acceso Estudios</span>
+                                                    </t>
+                                                    <t t-elif="log.log_type == 'authorization'">
+                                                        <span class="badge bg-success">Autorización</span>
+                                                    </t>
+                                                    <t t-elif="log.log_type == 'revocation'">
+                                                        <span class="badge bg-warning">Revocación</span>
+                                                    </t>
+                                                </td>
+                                                <td><t t-esc="log.dni"/></td>
+                                                <td>
+                                                    <t t-if="log.success">
+                                                        <i class="fa fa-check-circle text-success"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <i class="fa fa-times-circle text-danger"/>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="log.description or '-'"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <p class="text-center text-muted py-4">
+                                <i class="fa fa-info-circle fa-2x"/><br/>
+                                No hay registros de acceso
+                            </p>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

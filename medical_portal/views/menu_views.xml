@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú Principal -->
+    <menuitem id="menu_medical_portal_root" 
+              name="Portal Médico" 
+              web_icon="medical_portal,static/description/icon.png"
+              sequence="50"/>
+    
+    <!-- Menú de Gestión -->
+    <menuitem id="menu_medical_management" 
+              name="Gestión" 
+              parent="menu_medical_portal_root" 
+              sequence="10"/>
+    
+    <!-- Submenu Pacientes -->
+    <menuitem id="menu_medical_patients" 
+              name="Pacientes" 
+              parent="menu_medical_management" 
+              action="action_medical_patients" 
+              sequence="10"/>
+    
+    <!-- Submenu Médicos -->
+    <menuitem id="menu_medical_doctors" 
+              name="Médicos" 
+              parent="menu_medical_management" 
+              action="action_medical_doctors" 
+              sequence="20"/>
+    
+    <!-- Menú de Configuración -->
+    <menuitem id="menu_medical_configuration" 
+              name="Configuración" 
+              parent="menu_medical_portal_root" 
+              sequence="20"
+              groups="base.group_system"/>
+    
+    <!-- Submenu Códigos de Acceso -->
+    <menuitem id="menu_study_access_codes" 
+              name="Códigos de Acceso" 
+              parent="menu_medical_configuration" 
+              action="action_study_access_codes" 
+              sequence="10"/>
+    
+    <!-- Menú de Reportes -->
+    <menuitem id="menu_medical_reports" 
+              name="Reportes" 
+              parent="menu_medical_portal_root" 
+              sequence="30"/>
+    
+    <!-- Submenu Logs de Acceso -->
+    <menuitem id="menu_study_access_logs" 
+              name="Logs de Acceso" 
+              parent="menu_medical_reports" 
+              action="action_study_access_logs" 
+              sequence="10"/>
+    
+    <!-- Configuración PACS en Settings -->
+    <record id="res_config_settings_view_form_medical_portal" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.medical.portal</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Portal Médico" string="Portal Médico" name="medical_portal">
+                    <block title="Configuración PACS" name="pacs_settings">
+                        <setting string="URL Base del PACS" help="URL base del servidor PACS Philips Vue Motion">
+                            <field name="medical_pacs_base_url" placeholder="https://pacsph.imacsalta.com:777/portal"/>
+                        </setting>
+                        <setting string="Usuario PACS" help="Usuario para autenticación en el PACS">
+                            <field name="medical_pacs_username" placeholder="pegasus"/>
+                        </setting>
+                        <setting string="Contraseña PACS" help="Contraseña para autenticación en el PACS">
+                            <field name="medical_pacs_password" password="True"/>
+                        </setting>
+                        <setting string="Timeout" help="Tiempo máximo de espera para conexión con PACS (segundos)">
+                            <field name="medical_pacs_timeout" placeholder="10"/>
+                        </setting>
+                        <setting string="Habilitar Logging" help="Registrar todas las comunicaciones con el PACS">
+                            <field name="medical_pacs_enable_logging"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

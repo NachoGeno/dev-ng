@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Agregar menú "Ver Mi Estudio" al website -->
+    <template id="website_menu_medical" name="Website Menu Medical" inherit_id="website.layout">
+        <xpath expr="//ul[contains(@class,'navbar-nav')]" position="inside">
+            <li class="nav-item">
+                <a href="/my/studies" class="oe_unremovable btn btn-success btn_cta">
+                    <i class="fa fa-file-medical-o me-1"></i>
+                    Ver Mi Estudio
+                </a>
+            </li>
+        </xpath>
+    </template>
+</odoo>

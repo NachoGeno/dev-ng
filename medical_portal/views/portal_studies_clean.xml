@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Template limpio para Portal de Estudios -->
+    <template id="portal_studies_clean" name="Portal de Estudios - Hospital Privado">
+        <t t-call="website.layout">
+            <t t-set="title">Portal Médico - Consulta de Estudios</t>
+            <t t-set="no_footer" t-value="True"/>
+            
+            <div id="wrap" class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8 col-md-10">
+                            <!-- Alertas -->
+                            <t t-if="error">
+                                <div class="alert alert-danger" role="alert">
+                                    <i class="fa fa-exclamation-triangle me-2"></i>
+                                    <t t-esc="error"/>
+                                </div>
+                            </t>
+
+                            <!-- Formulario principal -->
+                            <div class="card shadow-lg border-0" style="border-radius: 15px; overflow: hidden;">
+                                <div class="card-body p-5">
+                                    <!-- Header dentro de la tarjeta -->
+                                    <div class="text-center mb-5">
+                                        <h1 class="display-4">
+                                            <i class="fa fa-hospital-o me-3"></i>
+                                            Hospital Privado de Salta
+                                        </h1>
+                                        <p class="lead">Complete los datos para ver sus estudios</p>
+                                    </div>
+
+                                    <form method="post" action="/my/studies">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label for="dni" class="form-label fw-bold">
+                                                    <i class="fa fa-id-card me-2"></i>DNI:
+                                                </label>
+                                                <input type="text" 
+                                                       class="form-control form-control-lg" 
+                                                       id="dni" 
+                                                       name="dni" 
+                                                       placeholder="Ej: 12345678" 
+                                                       required="required"/>
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label for="access_code" class="form-label fw-bold">
+                                                    <i class="fa fa-key me-2"></i>Código de Acceso:
+                                                </label>
+                                                <input type="text" 
+                                                       class="form-control form-control-lg" 
+                                                       id="access_code" 
+                                                       name="access_code" 
+                                                       placeholder="Ej: 1234" 
+                                                       required="required"/>
+                                            </div>
+                                        </div>
+
+                                        <div class="text-center mt-4">
+                                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                                <i class="fa fa-search me-2"></i>
+                                                Consultar Estudios
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_study_access_code_user,medical.study.access.code.user,model_medical_study_access_code,base.group_user,1,0,0,0
+access_medical_study_access_code_manager,medical.study.access.code.manager,model_medical_study_access_code,base.group_system,1,1,1,1
+access_medical_study_access_log_user,medical.study.access.log.user,model_medical_study_access_log,base.group_user,1,0,0,0
+access_medical_study_access_log_manager,medical.study.access.log.manager,model_medical_study_access_log,base.group_system,1,1,1,1
+access_medical_study_access_log_portal,medical.study.access.log.portal,model_medical_study_access_log,base.group_portal,1,0,0,0
+access_medical_study_access_code_portal,medical.study.access.code.portal,model_medical_study_access_code,base.group_portal,1,0,0,0
+access_pacs_connector_all,pacs.connector.all,model_pacs_connector,,1,1,1,1

@@ -229,3 +229,5 @@ LGPL-3.0 - Ver archivo LICENSE para más detalles
 **Última actualización**: Noviembre 2025
 **Versión**: 19.0.1.0.0
 **Compatible con**: Odoo 19 Enterprise.
+
+

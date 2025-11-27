@@ -49,7 +49,10 @@ Seguridad:
     ],
     
     'data': [
-        # Security - debe ir primero
+        # Datos iniciales - deben ir antes de security
+        'data/study_access_code_data.xml',
+        
+        # Security - debe ir después de los datos
         'security/ir.model.access.csv',
         
         # Menú básico

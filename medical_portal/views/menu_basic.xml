@@ -3,7 +3,8 @@
     <!-- Menú Principal -->
     <menuitem id="menu_medical_portal_root" 
               name="Portal Médico" 
-              sequence="50"/>
+              sequence="50"
+              web_icon="medical_portal,static/description/icon.png"/>
     
     <!-- Acción para ver Partners como Pacientes -->
     <record id="action_view_patients_basic" model="ir.actions.act_window">
@@ -23,20 +24,101 @@
         <field name="context">{'default_is_doctor': True}</field>
     </record>
     
-    <!-- Acción para Códigos de Acceso -->
-    <record id="action_view_codes_basic" model="ir.actions.act_window">
-        <field name="name">Códigos de Acceso</field>
-        <field name="res_model">medical.study.access.code</field>
-        <field name="view_mode">list,form</field>
+    <!-- Vista simple para logs del portal -->
+    <record id="view_portal_logs_tree" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.tree</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list string="Logs del Portal" 
+                  decoration-danger="not success" 
+                  decoration-success="success"
+                  create="false" 
+                  edit="false" 
+                  delete="false"
+                  default_order="create_date desc">
+                <field name="create_date" string="Fecha/Hora"/>
+                <field name="dni" string="DNI"/>
+                <field name="partner_id" string="Usuario" optional="show"/>
+                <field name="ip_address" string="IP Pública"/>
+                <field name="description" string="Navegador y Ubicación"/>
+                <field name="success" string="✓" widget="boolean"/>
+            </list>
+        </field>
     </record>
     
-    <!-- Acción para Logs -->
-    <record id="action_view_logs_basic" model="ir.actions.act_window">
-        <field name="name">Logs de Acceso</field>
+    <!-- Vista formulario simplificada (solo lectura) -->
+    <record id="view_portal_logs_form" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.form</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Detalle del Log" create="false" edit="false" delete="false">
+                <sheet>
+                    <group>
+                        <group string="Información del Acceso">
+                            <field name="create_date" string="Fecha/Hora" readonly="1"/>
+                            <field name="dni" string="DNI" readonly="1"/>
+                            <field name="access_code" string="Código Usado" readonly="1"/>
+                            <field name="success" string="Exitoso" readonly="1"/>
+                        </group>
+                        <group string="Usuario">
+                            <field name="partner_id" string="Usuario Registrado" readonly="1"/>
+                            <field name="log_type" string="Tipo" readonly="1" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Información Técnica">
+                        <field name="ip_address" string="IP Pública" readonly="1"/>
+                        <field name="description" string="Navegador y Ubicación" readonly="1"/>
+                    </group>
+                    <group string="Detalles Técnicos (User Agent Completo)" invisible="1">
+                        <field name="user_agent" string="User Agent Completo" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Vista de búsqueda simplificada -->
+    <record id="view_portal_logs_search" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.search</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Logs">
+                <field name="dni" string="DNI"/>
+                <field name="partner_id" string="Usuario"/>
+                <field name="ip_address" string="IP"/>
+                <separator/>
+                <filter string="Exitosos" name="success" domain="[('success', '=', True)]"/>
+                <filter string="Fallidos" name="failed" domain="[('success', '=', False)]"/>
+                <separator/>
+                <filter string="Hoy" name="today" domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Esta Semana" name="week" domain="[('create_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter string="Este Mes" name="month" domain="[('create_date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d 00:00:00'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción para Logs del Portal -->
+    <record id="action_medical_portal_logs" model="ir.actions.act_window">
+        <field name="name">Logs del Portal</field>
         <field name="res_model">medical.study.access.log</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_portal_logs_tree"/>
+        <field name="search_view_id" ref="view_portal_logs_search"/>
+        <field name="domain">[('log_type', '=', 'public_access')]</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                No hay logs de acceso registrados
+            </p>
+            <p>
+                Los accesos al portal /my/studies se registrarán aquí automáticamente.
+            </p>
+        </field>
     </record>
-    
+
     <!-- Submenús -->
     <menuitem id="menu_patients_basic" 
               name="Pacientes" 
@@ -50,15 +132,66 @@
               action="action_view_doctors_basic" 
               sequence="20"/>
               
-    <menuitem id="menu_codes_basic" 
-              name="Códigos de Acceso" 
-              parent="menu_medical_portal_root" 
-              action="action_view_codes_basic" 
-              sequence="30"/>
-              
-    <menuitem id="menu_logs_basic" 
+    <menuitem id="menu_logs_simple" 
               name="Logs de Acceso" 
               parent="menu_medical_portal_root" 
-              action="action_view_logs_basic" 
-              sequence="40"/>
+              action="action_medical_portal_logs" 
+              sequence="30"/>
+    
+    <!-- Vista de lista para Portal Rápido -->
+    <record id="view_portal_rapido_list" model="ir.ui.view">
+        <field name="name">portal.rapido.config.list</field>
+        <field name="model">ir.config_parameter</field>
+        <field name="arch" type="xml">
+            <list string="Configuración Portal Rápido" create="false" delete="false" edit="true">
+                <field name="key" column_invisible="1"/>
+                <field name="value" string="Código de Acceso del Portal"/>
+            </list>
+        </field>
+    </record>
+    
+    <!-- Vista de formulario para Portal Rápido -->
+    <record id="view_portal_rapido_form" model="ir.ui.view">
+        <field name="name">portal.rapido.config.form</field>
+        <field name="model">ir.config_parameter</field>
+        <field name="priority">1000</field>
+        <field name="arch" type="xml">
+            <form string="Configuración Portal Rápido" create="false" delete="false">
+                <sheet>
+                    <group>
+                        <field name="key" invisible="1" readonly="1"/>
+                        <field name="value" string="Código de estudio" placeholder="Ej: 1234"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <!-- Acción Portal Rápido - solo muestra parámetros relevantes -->
+    <record id="action_portal_rapido_simple" model="ir.actions.act_window">
+        <field name="name">Portal Rápido</field>
+        <field name="res_model">ir.config_parameter</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+                                      (0, 0, {'view_mode': 'list', 'view_id': ref('view_portal_rapido_list')}),
+                                      (0, 0, {'view_mode': 'form', 'view_id': ref('view_portal_rapido_form')})]"/>
+        <field name="domain">[('key', 'in', ['medical_portal.access_code', 'medical_portal.background_image'])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configuración del Portal Rápido
+            </p>
+            <p>
+                Haz clic en una línea para editar el valor:<br/>
+                <b>medical_portal.access_code</b>: Código de acceso<br/>
+                <b>medical_portal.background_image</b>: Imagen de fondo (base64)
+            </p>
+        </field>
+    </record>
+    
+    <!-- Menú Portal Rápido -->
+    <menuitem id="menu_portal_rapido" 
+              name="Portal Rápido" 
+              parent="menu_medical_portal_root" 
+              action="action_portal_rapido_simple"
+              sequence="5"/>
 </odoo>

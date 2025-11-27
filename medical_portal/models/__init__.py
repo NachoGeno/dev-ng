@@ -3,3 +3,4 @@ from . import res_partner
 from . import medical_study_access_code
 from . import medical_study_access_log
 from . import pacs_connector
+from . import portal_config

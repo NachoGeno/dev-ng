@@ -19,4 +19,10 @@
         <field name="description">Código de prueba para desarrollo y testing. Activar solo cuando sea necesario.</field>
         <field name="max_usage">0</field>
     </record>
+    
+    <!-- Parámetro de sistema para código simple -->
+    <record id="medical_portal_access_code_param" model="ir.config_parameter">
+        <field name="key">medical_portal.access_code</field>
+        <field name="value">1234</field>
+    </record>
 </odoo>

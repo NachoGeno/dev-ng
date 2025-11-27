@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Acción simple para Portal Rápido - solo muestra los parámetros relevantes -->
+    <record id="action_portal_rapido_simple" model="ir.actions.act_window">
+        <field name="name">Portal Rápido - Configuración</field>
+        <field name="res_model">ir.config_parameter</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('key', 'in', ['medical_portal.access_code', 'medical_portal.background_image', 'medical_portal.background_image_filename'])]</field>
+        <field name="context">{'default_key': 'medical_portal.access_code'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configuración del Portal Rápido
+            </p>
+            <p>
+                Aquí puedes configurar:
+                <ul>
+                    <li><b>medical_portal.access_code</b>: Código de acceso para el portal</li>
+                    <li><b>medical_portal.background_image</b>: Imagen de fondo (en base64)</li>
+                </ul>
+            </p>
+        </field>
+    </record>
+</odoo>

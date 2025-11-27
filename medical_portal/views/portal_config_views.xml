@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de formulario para configuración del Portal Rápido -->
+    <record id="view_portal_rapido_config_form" model="ir.ui.view">
+        <field name="name">portal.rapido.config.form</field>
+        <field name="model">portal.rapido.config</field>
+        <field name="arch" type="xml">
+            <form string="Configuración del Portal Rápido">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <i class="fa fa-cog me-2"></i>
+                            Portal Rápido - Configuración
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Código de Acceso">
+                            <field name="access_code" 
+                                   placeholder="Ej: 1234" 
+                                   required="1"
+                                   class="oe_inline"
+                                   style="font-size: 18px; font-weight: bold;"/>
+                            <div class="text-muted">
+                                Este código es requerido para que los pacientes puedan ver sus estudios.
+                            </div>
+                        </group>
+                        
+                        <group string="Imagen de Fondo del Portal">
+                            <field name="background_image" 
+                                   widget="image" 
+                                   class="oe_avatar"
+                                   options="{'size': [300, 200]}"/>
+                            <field name="background_image_filename" invisible="1"/>
+                            <div class="text-muted">
+                                Sube una imagen que se mostrará como fondo en el portal de estudios.
+                                <br/>
+                                Recomendado: 1920x1080px, formato JPG o PNG.
+                            </div>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Vista Previa">
+                            <group>
+                                <div class="alert alert-info" role="alert">
+                                    <i class="fa fa-info-circle me-2"></i>
+                                    <strong>Vista Previa:</strong> Los cambios se aplicarán al portal público 
+                                    <a href="/my/studies" target="_blank">
+                                        <i class="fa fa-external-link"></i> /my/studies
+                                    </a>
+                                </div>
+                                
+                                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 10px;">
+                                    <h4>Código Actual:</h4>
+                                    <div style="font-size: 24px; font-weight: bold; color: #007bff;">
+                                        <field name="access_code" readonly="1" nolabel="1"/>
+                                    </div>
+                                    
+                                    <hr/>
+                                    
+                                    <h4>Imagen de Fondo:</h4>
+                                    <field name="background_image" 
+                                           widget="image" 
+                                           readonly="1"
+                                           nolabel="1"
+                                           options="{'size': [400, 250]}"/>
+                                </div>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <footer>
+                    <button string="Guardar Configuración" 
+                            name="save_config" 
+                            type="object" 
+                            class="btn-primary"/>
+                    <button string="Cancelar" 
+                            class="btn-secondary" 
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción para abrir la configuración -->
+    <record id="action_portal_rapido_config" model="ir.actions.act_window">
+        <field name="name">Portal Rápido</field>
+        <field name="res_model">portal.rapido.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{}</field>
+    </record>
+
+    <!-- Menú en Portal Médico -->
+    <menuitem id="menu_portal_rapido_config" 
+              name="Portal Rápido" 
+              parent="menu_medical_portal_root" 
+              action="action_portal_rapido_config" 
+              sequence="5"/>
+</odoo>

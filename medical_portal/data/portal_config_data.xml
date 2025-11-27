@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Registro explícito del modelo para evitar errores de carga -->
+        <record id="model_portal_rapido_config" model="ir.model">
+            <field name="name">portal.rapido.config</field>
+            <field name="model">portal.rapido.config</field>
+            <field name="info">Configuración del Portal Rápido</field>
+            <field name="transient">True</field>
+        </record>
+    </data>
+</odoo>

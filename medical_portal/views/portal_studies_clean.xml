@@ -6,7 +6,37 @@
             <t t-set="title">Portal Médico - Consulta de Estudios</t>
             <t t-set="no_footer" t-value="True"/>
             
-            <div id="wrap" class="min-vh-100 d-flex align-items-center" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+            <!-- Obtener imagen de fondo desde configuración -->
+            <t t-set="background_image" t-value="request.env['ir.config_parameter'].sudo().get_param('medical_portal.background_image', False)"/>
+            
+            <!-- Estilos dinámicos para el fondo -->
+            <t t-if="background_image">
+                <style>
+                    #portal_studies_wrap {
+                        background-image: url('data:image/jpeg;base64,<t t-esc="background_image"/>');
+                        background-size: cover;
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        background-attachment: fixed;
+                    }
+                    #portal_studies_wrap::before {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0, 0, 0, 0.3);
+                        z-index: 1;
+                    }
+                    #portal_studies_wrap .container {
+                        position: relative;
+                        z-index: 2;
+                    }
+                </style>
+            </t>
+            
+            <div id="portal_studies_wrap" class="min-vh-100 d-flex align-items-center" t-attf-style="#{'' if background_image else 'background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);'}">
                 <div class="container">
                     <div class="row justify-content-center">
                         <div class="col-lg-8 col-md-10">

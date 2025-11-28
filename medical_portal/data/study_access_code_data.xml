@@ -25,4 +25,10 @@
         <field name="key">medical_portal.access_code</field>
         <field name="value">1234</field>
     </record>
+    
+    <!-- Parámetro de sistema para imagen de fondo -->
+    <record id="medical_portal_background_image_param" model="ir.config_parameter">
+        <field name="key">medical_portal.background_image</field>
+        <field name="value"></field>
+    </record>
 </odoo>

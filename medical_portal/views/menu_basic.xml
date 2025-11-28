@@ -175,15 +175,14 @@
         <field name="view_ids" eval="[(5, 0, 0),
                                       (0, 0, {'view_mode': 'list', 'view_id': ref('view_portal_rapido_list')}),
                                       (0, 0, {'view_mode': 'form', 'view_id': ref('view_portal_rapido_form')})]"/>
-        <field name="domain">[('key', 'in', ['medical_portal.access_code', 'medical_portal.background_image'])]</field>
+        <field name="domain">[('key', '=', 'medical_portal.access_code')]</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Configuración del Portal Rápido
             </p>
             <p>
-                Haz clic en una línea para editar el valor:<br/>
-                <b>medical_portal.access_code</b>: Código de acceso<br/>
-                <b>medical_portal.background_image</b>: Imagen de fondo (base64)
+                Aquí puedes cambiar el código de acceso que los pacientes usan para ver sus estudios.<br/>
+                Haz clic en la línea para editar el código.
             </p>
         </field>
     </record>

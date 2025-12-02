@@ -121,65 +121,130 @@ class QRGenerator(models.TransientModel):
             company_logo = IrConfigParameter.get_param('medical_qr.company_logo', False)
             instructions = IrConfigParameter.get_param('medical_qr.instructions', '')
             
-            # Posiciones según formato
+            # Posiciones según formato - QR mucho más grande y mejor distribución
             if self.paper_format == 'A4':
                 logo_y = height - 80
-                qr_y = height - 300
-                text_y = 200
-                qr_size = 150
+                title_y = height - 130
+                qr_y = height - 450  # Más abajo para QR más grande
+                instructions_y = qr_y - 250  # Más espacio para texto
+                qr_size = 250  # QR mucho más grande (doble)
+                logo_size = (120, 60)
+                max_text_width = 400  # Ancho máximo del texto
             elif self.paper_format == 'A5':
                 logo_y = height - 60
-                qr_y = height - 220
-                text_y = 120
-                qr_size = 120
+                title_y = height - 100
+                qr_y = height - 320
+                instructions_y = qr_y - 200
+                qr_size = 200  # QR más grande
+                logo_size = (100, 50)
+                max_text_width = 300
             else:  # A6
-                logo_y = height - 40
-                qr_y = height - 150
-                text_y = 80
-                qr_size = 80
+                qr_size = 140
+                logo_size = (120, 60)
+
+                logo_y = height - 50
+                title_y = logo_y - 35
+                qr_y = title_y - qr_size - 20
+                instructions_y = qr_y - 30
+
+                if instructions_y < 80:
+                    instructions_y = 80
+
+                max_text_width = width - 30
             
-            # Logo de la empresa (si existe)
+            # Logo centrado
             if company_logo:
                 try:
                     logo_data = base64.b64decode(company_logo)
                     logo_image = ImageReader(io.BytesIO(logo_data))
-                    p.drawImage(logo_image, 50, logo_y, width=100, height=50, preserveAspectRatio=True)
+                    logo_x = (width - logo_size[0]) / 2  # Centrar logo
+                    p.drawImage(logo_image, logo_x, logo_y, width=logo_size[0], height=logo_size[1], preserveAspectRatio=True)
                 except:
                     pass
             
-            # Título
-            p.setFont("Helvetica-Bold", 16 if self.paper_format == 'A4' else 12)
+            # Título centrado
+            if self.paper_format == 'A4':
+                p.setFont("Helvetica-Bold", 16)
+            elif self.paper_format == 'A5':
+                p.setFont("Helvetica-Bold", 12)
+            else:  # A6
+                p.setFont("Helvetica-Bold", 11)  # Fuente más grande para A6
+            
             title_text = "Portal de Estudios Médicos"
             text_width = p.stringWidth(title_text)
-            p.drawString((width - text_width) / 2, logo_y - 20, title_text)
+            p.drawString((width - text_width) / 2, title_y, title_text)
             
-            # Código QR
+            # Código QR centrado
             if qr_image_data:
                 qr_data = base64.b64decode(qr_image_data)
                 qr_image = ImageReader(io.BytesIO(qr_data))
                 qr_x = (width - qr_size) / 2
                 p.drawImage(qr_image, qr_x, qr_y, width=qr_size, height=qr_size)
             
-            # URL debajo del QR
-            p.setFont("Helvetica", 8 if self.paper_format == 'A6' else 10)
-            url_width = p.stringWidth(url)
-            p.drawString((width - url_width) / 2, qr_y - 20, url)
+            # Información justo debajo del QR
+            if self.paper_format == 'A4':
+                p.setFont("Helvetica-Bold", 14)
+            elif self.paper_format == 'A5':
+                p.setFont("Helvetica-Bold", 12)
+            else:  # A6
+                p.setFont("Helvetica-Bold", 11)  # Fuente optimizada para A6
+                
+            info_title = "Información:"
+            title_width = p.stringWidth(info_title)
+            p.drawString((width - title_width) / 2, instructions_y, info_title)
             
-            # Instrucciones (simplificadas para PDF)
+            # Configurar fuente y espaciado para el texto
+            if self.paper_format == 'A4':
+                p.setFont("Helvetica", 12)
+                line_spacing = 18
+            elif self.paper_format == 'A5':
+                p.setFont("Helvetica", 10)
+                line_spacing = 16
+            else:  # A6
+                p.setFont("Helvetica", 9)  # Fuente optimizada para A6
+                line_spacing = 12  # Espaciado más compacto para que quepa
+            
+            # Usar instrucciones de la configuración o texto por defecto
             if instructions:
-                p.setFont("Helvetica", 10 if self.paper_format == 'A4' else 8)
-                # Texto simplificado para PDF
-                simple_text = [
-                    "Instrucciones:",
+                # Limpiar HTML y obtener texto limpio
+                import re
+                clean_text = re.sub('<[^<]+?>', '', instructions).strip()
+                
+                # Dividir texto en palabras para ajustar líneas
+                words = clean_text.split()
+                lines = []
+                current_line = ""
+                
+                for word in words:
+                    test_line = current_line + (" " if current_line else "") + word
+                    if p.stringWidth(test_line) <= max_text_width:
+                        current_line = test_line
+                    else:
+                        if current_line:
+                            lines.append(current_line)
+                        current_line = word
+                
+                if current_line:
+                    lines.append(current_line)
+                    
+            else:
+                # Texto por defecto si no hay configuración
+                lines = [
                     "1. Escanee el código QR con su teléfono",
-                    "2. Complete los datos solicitados",
+                    "2. Complete los datos solicitados", 
                     "3. Acceda a sus estudios médicos"
                 ]
-                
-                y_pos = text_y
-                for line in simple_text:
-                    p.drawString(50, y_pos, line)
-                    y_pos -= 15
+            
+            # Dibujar las líneas centradas
+            if self.paper_format == 'A6':
+                y_pos = instructions_y - 15
+            else:
+                y_pos = instructions_y - 35
+            for line in lines:
+                if line.strip():  # Solo procesar líneas no vacías
+                    line_width = p.stringWidth(line)
+                    p.drawString((width - line_width) / 2, y_pos, line)
+                    y_pos -= line_spacing
             
             p.showPage()
             p.save()
@@ -247,11 +312,11 @@ class QRGenerator(models.TransientModel):
             'name': 'Generar QR Genérico',
             'res_model': 'medical.qr.generator',
             'view_mode': 'form',
-            'view_id': self.env.ref('medical_portal.view_qr_generator_form').id,
+            'view_id': self.env.ref('medical_portal.view_qr_generator_generic_form').id,
             'target': 'new',
             'context': {'default_qr_type': 'generic'}
         }
-    
+
     def open_qr_personalized(self):
         """Abrir formulario para QR personalizado"""
         return {
@@ -259,11 +324,11 @@ class QRGenerator(models.TransientModel):
             'name': 'Generar QR Personalizado',
             'res_model': 'medical.qr.generator',
             'view_mode': 'form',
-            'view_id': self.env.ref('medical_portal.view_qr_generator_form').id,
+            'view_id': self.env.ref('medical_portal.view_qr_generator_personalized_form').id,
             'target': 'new',
             'context': {'default_qr_type': 'personalized'}
         }
-    
+
     def open_qr_config(self):
         """Abrir configuración QR"""
         return {

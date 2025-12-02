@@ -80,6 +80,9 @@ Seguridad:
             'medical_portal/static/src/css/portal.css',
             # 'medical_portal/static/src/js/portal.js',  # Temporalmente deshabilitado
         ],
+        'web.assets_backend': [
+            'medical_portal/static/src/css/qr_views.css',
+        ],
     },
     
     'demo': [],

@@ -1,0 +1,59 @@
+/* Ocultar completamente el breadcrumb y elementos de navegación en vistas QR */
+.o_form_view .o_control_panel {
+    display: none !important;
+}
+
+.o_form_view .o_cp_top {
+    display: none !important;
+}
+
+.o_form_view .breadcrumb {
+    display: none !important;
+}
+
+.o_form_view .o_cp_buttons {
+    display: none !important;
+}
+
+.o_form_view .o_form_statusbar {
+    display: none !important;
+}
+
+/* Ajustar el contenido para que no tenga padding superior */
+.o_form_view .o_content {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+/* Ocultar botones de acción del formulario */
+.o_form_view .o_form_button_edit,
+.o_form_view .o_form_button_create,
+.o_form_view .o_form_button_save,
+.o_form_view .o_form_button_cancel {
+    display: none !important;
+}
+
+/* Centrar correctamente el título del generador QR */
+.o_form_view .oe_title,
+.o_form_view .text-center {
+    width: 100% !important;
+    text-align: center !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.o_form_view .oe_title h1,
+.o_form_view .text-center h1 {
+    width: 100% !important;
+    text-align: center !important;
+    margin: 0 !important;
+}
+
+.o_form_view .oe_title p,
+.o_form_view .text-center p {
+    width: 100% !important;
+    text-align: center !important;
+    margin: 10px 0 0 0 !important;
+}

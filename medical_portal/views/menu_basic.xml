@@ -193,4 +193,11 @@
               parent="menu_medical_portal_root" 
               action="action_portal_rapido_simple"
               sequence="5"/>
+    
+    <!-- Menú QR -->
+    <menuitem id="menu_qr_generator" 
+              name="QR" 
+              parent="menu_medical_portal_root" 
+              action="action_qr_main"
+              sequence="6"/>
 </odoo>

@@ -6,6 +6,10 @@
             <t t-set="title">Portal Médico - Consulta de Estudios</t>
             <t t-set="no_footer" t-value="True"/>
             
+            <!-- Variables del contexto - método directo -->
+            <t t-set="qr_access_code" t-value="request.params.get('access_code', '')"/>
+            <t t-set="qr_dni" t-value="request.params.get('dni', '')"/>
+            
             <!-- Obtener imagen de fondo desde configuración -->
             <t t-set="background_image" t-value="request.env['ir.config_parameter'].sudo().get_param('medical_portal.background_image', False)"/>
             
@@ -58,11 +62,27 @@
                                             Hospital Privado de Salta
                                         </h1>
                                         <p class="lead">Complete los datos para ver sus estudios</p>
+                                        
+                                        <!-- DEBUG: Mostrar valores recibidos -->
+                                        <div class="alert alert-warning" t-if="qr_access_code">
+                                            <strong>DEBUG:</strong> Código recibido: <span t-esc="qr_access_code"/>
+                                        </div>
+                                        
+                                        <!-- DEBUG 2: Mostrar si existe la variable -->
+                                        <div class="alert alert-secondary">
+                                            <strong>DEBUG 2:</strong> 
+                                            Variable existe: <span t-if="qr_access_code">SÍ</span><span t-if="not qr_access_code">NO</span>
+                                            | Valor: '<span t-esc="qr_access_code or 'VACIO'"/>'
+                                        </div>
                                     </div>
 
                                     <form method="post" action="/my/studies">
+                                        <!-- Campo oculto para código de acceso si viene por QR -->
+                                        <input type="hidden" name="access_code" t-att-value="qr_access_code" t-if="qr_access_code"/>
+                                        
                                         <div class="row">
-                                            <div class="col-md-6 mb-3">
+                                            <!-- Campo DNI - ancho completo si viene por QR -->
+                                            <div class="mb-3" t-att-class="'col-md-12' if qr_access_code else 'col-md-6'">
                                                 <label for="dni" class="form-label fw-bold">
                                                     <i class="fa fa-id-card me-2"></i>DNI:
                                                 </label>
@@ -71,10 +91,12 @@
                                                        id="dni" 
                                                        name="dni" 
                                                        placeholder="Ej: 12345678" 
+                                                       t-att-value="qr_dni or ''"
                                                        required="required"/>
                                             </div>
 
-                                            <div class="col-md-6 mb-3">
+                                            <!-- Campo Código de Acceso - solo si NO viene por QR -->
+                                            <div class="col-md-6 mb-3" t-if="not qr_access_code">
                                                 <label for="access_code" class="form-label fw-bold">
                                                     <i class="fa fa-key me-2"></i>Código de Acceso:
                                                 </label>
@@ -85,6 +107,13 @@
                                                        placeholder="Ej: 1234" 
                                                        required="required"/>
                                             </div>
+                                        </div>
+                                        
+                                        <!-- Mensaje informativo si viene por QR -->
+                                        <div class="alert alert-info text-center" role="alert" t-if="qr_access_code">
+                                            <i class="fa fa-qrcode me-2"></i>
+                                            <strong>Acceso por código QR</strong><br/>
+                                            Solo necesita ingresar su DNI para acceder a sus estudios.
                                         </div>
 
                                         <div class="text-center mt-4">

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de configuración QR -->
+    <record id="view_qr_config_form" model="ir.ui.view">
+        <field name="name">medical.qr.config.form</field>
+        <field name="model">medical.qr.config</field>
+        <field name="arch" type="xml">
+            <form string="Configuración QR">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <i class="fa fa-qrcode me-2"></i>
+                            Configuración del Generador QR
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Portal">
+                            <field name="portal_url" placeholder="https://imacsalta.com/my/studies"/>
+                        </group>
+                        
+                        <group string="PDF">
+                            <field name="paper_format"/>
+                            <field name="company_logo" widget="image" class="oe_avatar" options="{'size': [150, 100]}"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Instrucciones para el Paciente">
+                        <field name="instructions" widget="html" nolabel="1"/>
+                    </group>
+                </sheet>
+                
+                <footer>
+                    <button string="Guardar Configuración" 
+                            name="save_config" 
+                            type="object" 
+                            class="btn-primary"/>
+                    <button string="Cancelar" 
+                            class="btn-secondary" 
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista del generador QR -->
+    <record id="view_qr_generator_form" model="ir.ui.view">
+        <field name="name">medical.qr.generator.form</field>
+        <field name="model">medical.qr.generator</field>
+        <field name="arch" type="xml">
+            <form string="Generar Código QR">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <i class="fa fa-qrcode me-2"></i>
+                            Generador de Códigos QR
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group string="Tipo de QR">
+                            <field name="qr_type" widget="radio"/>
+                            <field name="patient_dni" 
+                                   invisible="qr_type == 'generic'"
+                                   required="qr_type == 'personalized'"
+                                   placeholder="Ej: 12345678"/>
+                        </group>
+                        
+                        <group string="Formato">
+                            <field name="paper_format"/>
+                        </group>
+                    </group>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <h4><i class="fa fa-info-circle"></i> Información</h4>
+                        <div invisible="qr_type != 'generic'">
+                            <strong>QR Genérico:</strong> El código QR llevará al portal con el código de estudio pre-completado. 
+                            El paciente solo necesitará ingresar su DNI.
+                        </div>
+                        <div invisible="qr_type != 'personalized'">
+                            <strong>QR Personalizado:</strong> El código QR llevará directamente al estudio del paciente 
+                            sin necesidad de completar datos adicionales.
+                        </div>
+                    </div>
+                </sheet>
+                
+                <footer>
+                    <button string="🔗 Generar QR y Descargar PDF" 
+                            name="generate_qr_pdf" 
+                            type="object" 
+                            class="btn-primary"/>
+                    <button string="Cancelar" 
+                            class="btn-secondary" 
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista principal del menú QR -->
+    <record id="view_qr_main_form" model="ir.ui.view">
+        <field name="name">qr.main.dashboard</field>
+        <field name="model">medical.qr.generator</field>
+        <field name="arch" type="xml">
+            <form string="Generador QR - Portal Médico" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title text-center mb-4">
+                        <h1>
+                            <i class="fa fa-qrcode me-3" style="font-size: 2em; color: #007bff;"></i>
+                            Generador de Códigos QR
+                        </h1>
+                        <p class="lead">Genere códigos QR para acceso rápido al portal de estudios</p>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fa fa-link fa-3x mb-3" style="color: #28a745;"></i>
+                                    <h4>QR Genérico</h4>
+                                    <p>Código QR que lleva al portal con el código de estudio pre-completado. 
+                                    El paciente solo ingresa su DNI.</p>
+                                    <button name="open_qr_generic" 
+                                            type="object" 
+                                            class="btn btn-success btn-lg">
+                                        <i class="fa fa-plus me-2"></i>Crear QR Genérico
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fa fa-user fa-3x mb-3" style="color: #dc3545;"></i>
+                                    <h4>QR Personalizado</h4>
+                                    <p>Código QR personalizado con DNI específico. 
+                                    Acceso directo sin completar datos adicionales.</p>
+                                    <button name="open_qr_personalized" 
+                                            type="object" 
+                                            class="btn btn-danger btn-lg">
+                                        <i class="fa fa-user-plus me-2"></i>Crear QR Personalizado
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4"/>
+                    
+                    <div class="text-center">
+                        <button name="open_qr_config" 
+                                type="object" 
+                                class="btn btn-secondary">
+                            <i class="fa fa-cog me-2"></i>Configuración
+                        </button>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acciones -->
+    
+    <!-- Acción principal del menú QR -->
+    <record id="action_qr_main" model="ir.actions.act_window">
+        <field name="name">Generador QR</field>
+        <field name="res_model">medical.qr.generator</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_qr_main_form"/>
+        <field name="target">current</field>
+    </record>
+    
+    <!-- Acción para configuración -->
+    <record id="action_qr_config" model="ir.actions.act_window">
+        <field name="name">Configuración QR</field>
+        <field name="res_model">medical.qr.config</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    
+    <!-- Acción para QR genérico -->
+    <record id="action_qr_generator_generic" model="ir.actions.act_window">
+        <field name="name">Generar QR Genérico</field>
+        <field name="res_model">medical.qr.generator</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_qr_generator_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_qr_type': 'generic'}</field>
+    </record>
+    
+    <!-- Acción para QR personalizado -->
+    <record id="action_qr_generator_personalized" model="ir.actions.act_window">
+        <field name="name">Generar QR Personalizado</field>
+        <field name="res_model">medical.qr.generator</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_qr_generator_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_qr_type': 'personalized'}</field>
+    </record>
+</odoo>

@@ -142,13 +142,26 @@ class QRGenerator(models.TransientModel):
                 qr_size = 140
                 logo_size = (120, 60)
 
-                logo_y = height - 50
-                title_y = logo_y - 35
-                qr_y = title_y - qr_size - 20
-                instructions_y = qr_y - 30
+                # Margen superior profesional ~12 mm
+                top_margin = 34
 
-                if instructions_y < 80:
-                    instructions_y = 80
+                # Centrado perfecto del QR (eje X & Y)
+                qr_y = (height - qr_size) / 2
+                qr_x = (width - qr_size) / 2
+
+                # Título centrado arriba del QR
+                title_y = qr_y + qr_size + 20
+
+                # Logo centrado arriba del título
+                logo_y = title_y + 40
+                logo_x = (width - logo_size[0]) / 2
+
+                # Información centrada debajo del QR
+                instructions_y = qr_y - 40
+
+                # Límite inferior seguro
+                if instructions_y < 60:
+                    instructions_y = 60
 
                 max_text_width = width - 30
             
@@ -178,7 +191,6 @@ class QRGenerator(models.TransientModel):
             if qr_image_data:
                 qr_data = base64.b64decode(qr_image_data)
                 qr_image = ImageReader(io.BytesIO(qr_data))
-                qr_x = (width - qr_size) / 2
                 p.drawImage(qr_image, qr_x, qr_y, width=qr_size, height=qr_size)
             
             # Información justo debajo del QR
@@ -237,7 +249,7 @@ class QRGenerator(models.TransientModel):
             
             # Dibujar las líneas centradas
             if self.paper_format == 'A6':
-                y_pos = instructions_y - 15
+                y_pos = instructions_y - 20
             else:
                 y_pos = instructions_y - 35
             for line in lines:

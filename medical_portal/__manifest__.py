@@ -48,6 +48,11 @@ Seguridad:
         'auth_signup',   # Sistema de registro
     ],
     
+    # Dependencias externas de Python
+    'external_dependencies': {
+        'python': ['qrcode', 'reportlab'],
+    },
+    
     'data': [
         # Datos iniciales - deben ir antes de security
         'data/study_access_code_data.xml',
@@ -55,12 +60,16 @@ Seguridad:
         # Security - debe ir después de los datos
         'security/ir.model.access.csv',
         
+        # Vistas QR (deben ir antes del menú)
+        'views/qr_views.xml',
+        
         # Menú básico
         'views/menu_basic.xml',
         
         # Templates del portal
         'views/portal_templates_basic.xml',
         'views/portal_studies_clean.xml',
+        'views/portal_studies_qr_simple.xml',
         
         # Menú del website
         'views/website_menu.xml',
@@ -69,7 +78,10 @@ Seguridad:
     'assets': {
         'web.assets_frontend': [
             'medical_portal/static/src/css/portal.css',
-            'medical_portal/static/src/js/portal.js',
+            # 'medical_portal/static/src/js/portal.js',  # Temporalmente deshabilitado
+        ],
+        'web.assets_backend': [
+            'medical_portal/static/src/css/qr_views.css',
         ],
     },
     

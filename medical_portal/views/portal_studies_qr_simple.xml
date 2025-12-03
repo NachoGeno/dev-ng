@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Template simplificado para QR genérico -->
+    <template id="portal_studies_qr_simple" name="Portal QR - Solo DNI">
+        <t t-call="website.layout">
+            <t t-set="title">Portal Médico - Acceso QR</t>
+            <t t-set="no_footer" t-value="True"/>
+            
+            <!-- Obtener imagen de fondo desde configuración -->
+            <t t-set="background_image" t-value="request.env['ir.config_parameter'].sudo().get_param('medical_portal.background_image', False)"/>
+            
+            <!-- Estilos dinámicos para el fondo -->
+            <t t-if="background_image">
+                <style>
+                    #portal_qr_wrap {
+                        background-image: url('data:image/jpeg;base64,<t t-esc="background_image"/>');
+                        background-size: cover;
+                        background-position: center;
+                        background-repeat: no-repeat;
+                        background-attachment: fixed;
+                    }
+                    #portal_qr_wrap::before {
+                        content: '';
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0, 0, 0, 0.3);
+                        z-index: 1;
+                    }
+                    #portal_qr_wrap .container {
+                        position: relative;
+                        z-index: 2;
+                    }
+                </style>
+            </t>
+            
+            <div id="portal_qr_wrap" class="min-vh-100 d-flex align-items-center" t-attf-style="#{'' if background_image else 'background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);'}">
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-6 col-md-8">
+                            <!-- Alertas -->
+                            <t t-if="error">
+                                <div class="alert alert-danger" role="alert">
+                                    <i class="fa fa-exclamation-triangle me-2"></i>
+                                    <t t-esc="error"/>
+                                </div>
+                            </t>
+
+                            <!-- Formulario QR simplificado -->
+                            <div class="card shadow-lg border-0" style="border-radius: 15px; overflow: hidden;">
+                                <div class="card-body p-5">
+                                    <!-- Header -->
+                                    <div class="text-center mb-4">
+                                        <h1 class="display-5">
+                                            <i class="fa fa-qrcode me-3 text-primary"></i>
+                                            Acceso QR
+                                        </h1>
+                                    </div>
+
+                                    <form method="post" action="/my/studies/qr">
+                                        <!-- Campo oculto con código de acceso -->
+                                        <input type="hidden" name="access_code" t-att-value="access_code"/>
+                                        
+                                        <!-- Campo DNI centrado -->
+                                        <div class="mb-4">
+                                            <label for="dni" class="form-label fw-bold text-center d-block">
+                                                <i class="fa fa-id-card me-2"></i>Ingrese su DNI:
+                                            </label>
+                                            <input type="text" 
+                                                   class="form-control form-control-lg text-center" 
+                                                   id="dni" 
+                                                   name="dni" 
+                                                   placeholder="Ej: 12345678" 
+                                                   style="font-size: 1.5rem; letter-spacing: 2px;"
+                                                   required="required"
+                                                   autofocus="autofocus"/>
+                                        </div>
+
+                                        <div class="text-center">
+                                            <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                                                <i class="fa fa-search me-2"></i>
+                                                Acceder a mis Estudios
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

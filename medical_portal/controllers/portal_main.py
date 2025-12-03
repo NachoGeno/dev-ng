@@ -170,63 +170,113 @@ class MedicalPortalMain(http.Controller):
     def portal_studies(self, **kw):
         """Portal principal para consulta de estudios médicos"""
         
+        # Obtener parámetros de la URL (para QR)
+        dni_from_url = kw.get('dni', '').strip()
+        access_code_from_url = kw.get('access_code', '').strip()
+        
+        _logger.info(f"🔍 Parámetros URL - DNI: '{dni_from_url}', Código: '{access_code_from_url}'")
+        
+        # Si viene DNI y código por URL (QR personalizado), procesar automáticamente
+        if dni_from_url and access_code_from_url:
+            _logger.info(f"🔗 Acceso directo por QR - DNI: {dni_from_url}, Código: {access_code_from_url}")
+            return self._process_study_access(dni_from_url, access_code_from_url)
+        
         # Si es POST, procesar el formulario
         if request.httprequest.method == 'POST':
             dni = kw.get('dni', '').strip()
             access_code = kw.get('access_code', '').strip()
             
-            _logger.info(f"Redirección a PACS - DNI: {dni}, Código: {access_code}")
-            
-            # Validar solo que los campos no estén vacíos
-            if not dni or not access_code:
-                return self._render_form_with_error("Por favor complete todos los campos")
-            
-            try:
-                # Validar código primero
-                system_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code', '1234')
-                if access_code != system_code:
-                    # Código inválido - registrar fallo
-                    self._create_simple_log(dni, access_code, False)
-                    return self._render_form_with_error("⚠️ Código de estudio inválido.")
-                
-                # Obtener token directamente de Philips
-                url_token = self._get_pacs_token_from_philips(dni, access_code)
-                
-                if url_token:
-                    # Éxito - registrar acceso exitoso
-                    self._create_simple_log(dni, access_code, True)
-                    
-                    # Usar token encriptado obtenido de Philips
-                    pacs_base_url = "https://pacsph.imacsalta.com:777"
-                    pacs_redirect_url = f"{pacs_base_url}/portal/?urlToken={url_token}"
-                    
-                    _logger.info(f"Redirigiendo a PACS: {pacs_redirect_url}")
-                    
-                    # Redireccionar directamente al PACS
-                    from werkzeug.utils import redirect
-                    return redirect(pacs_redirect_url)
-                else:
-                    # Error al obtener token de Philips - registrar fallo
-                    self._create_simple_log(dni, access_code, False)
-                    return self._render_form_with_error("❌ No se pudo generar el enlace al estudio.")
-                
-            except Exception as e:
-                _logger.error(f"Error en redirección: {str(e)}")
-                # Registrar fallo por excepción
-                self._create_simple_log(dni, access_code, False)
-                return self._render_form_with_error("Error interno del sistema")
+            _logger.info(f"📝 Formulario enviado - DNI: {dni}, Código: {access_code}")
+            return self._process_study_access(dni, access_code)
         
         # Si es GET, mostrar formulario usando template limpio
-        return request.render('medical_portal.portal_studies_clean', {
+        # Pre-llenar campos si vienen por URL (QR genérico)
+        context = {
             'error': None,
-            'success': None
+            'success': None,
+            'default_access_code': access_code_from_url,  # Pre-llenar código si viene por QR
+            'default_dni': dni_from_url  # Pre-llenar DNI si viene por QR
+        }
+        
+        # Log para debug
+        if access_code_from_url:
+            _logger.info(f"🔗 QR Genérico detectado - Pre-llenando código: {access_code_from_url}")
+        
+        _logger.info(f"📋 Contexto enviado al template: {context}")
+        
+        return request.render('medical_portal.portal_studies_clean', context)
+    
+    @http.route('/my/studies/qr', type='http', auth='public', methods=['GET', 'POST'], website=True, csrf=False)
+    def portal_studies_qr(self, **kw):
+        """Página específica para acceso por QR genérico"""
+        
+        # Obtener código de acceso de la URL
+        access_code_from_url = kw.get('access_code', '').strip()
+        
+        _logger.info(f"🔗 Acceso QR genérico - Código: '{access_code_from_url}'")
+        
+        # Si es POST, procesar con el código pre-llenado
+        if request.httprequest.method == 'POST':
+            dni = kw.get('dni', '').strip()
+            access_code = access_code_from_url  # Usar código de la URL
+            
+            _logger.info(f"📝 QR Genérico - DNI: {dni}, Código: {access_code}")
+            return self._process_study_access(dni, access_code)
+        
+        # Si es GET, mostrar formulario simplificado
+        return request.render('medical_portal.portal_studies_qr_simple', {
+            'access_code': access_code_from_url,
+            'error': None
         })
     
-    def _render_form_with_error(self, error_message):
+    def _process_study_access(self, dni, access_code):
+        """Procesar acceso a estudios (desde formulario o QR)"""
+        # Validar solo que los campos no estén vacíos
+        if not dni or not access_code:
+            return self._render_form_with_error("Por favor complete todos los campos", dni, access_code)
+        
+        try:
+            # Validar código primero
+            system_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code', '1234')
+            if access_code != system_code:
+                # Código inválido - registrar fallo
+                self._create_simple_log(dni, access_code, False)
+                return self._render_form_with_error("⚠️ Código de estudio inválido.", dni, access_code)
+            
+            # Obtener token directamente de Philips
+            url_token = self._get_pacs_token_from_philips(dni, access_code)
+            
+            if url_token:
+                # Éxito - registrar acceso exitoso
+                self._create_simple_log(dni, access_code, True)
+                
+                # Usar token encriptado obtenido de Philips
+                pacs_base_url = "https://pacsph.imacsalta.com:777"
+                pacs_redirect_url = f"{pacs_base_url}/portal/?urlToken={url_token}"
+                
+                _logger.info(f"🚀 Redirigiendo a PACS: {pacs_redirect_url}")
+                
+                # Redireccionar directamente al PACS
+                from werkzeug.utils import redirect
+                return redirect(pacs_redirect_url)
+            else:
+                # Error al obtener token de Philips - registrar fallo
+                self._create_simple_log(dni, access_code, False)
+                return self._render_form_with_error("❌ No se pudo generar el enlace al estudio.", dni, access_code)
+            
+        except Exception as e:
+            _logger.error(f"Error en redirección: {str(e)}")
+            # Registrar fallo por excepción
+            self._create_simple_log(dni, access_code, False)
+            return self._render_form_with_error("Error interno del sistema", dni, access_code)
+    
+    def _render_form_with_error(self, error_message, dni='', access_code=''):
         """Renderizar formulario con mensaje de error usando template limpio"""
         return request.render('medical_portal.portal_studies_clean', {
             'error': error_message,
-            'success': None
+            'success': None,
+            'default_access_code': access_code,
+            'default_dni': dni
         })
     
     @http.route('/medical/register/patient', type='http', auth='public', website=True)

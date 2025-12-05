@@ -34,6 +34,13 @@ class QRGenerator(models.TransientModel):
         ('A6', 'A6 (105 x 148 mm)')
     ], string='Formato de Papel', required=True)
     
+    # URL generada (campo computado)
+    generated_url = fields.Char(
+        string='URL Generada',
+        compute='_compute_generated_url',
+        help='URL que será codificada en el QR'
+    )
+    
     @api.model
     def default_get(self, fields_list):
         """Cargar formato por defecto desde configuración"""
@@ -45,9 +52,21 @@ class QRGenerator(models.TransientModel):
         
         return res
     
-    @api.onchange('qr_type')
-    def _onchange_qr_type(self):
-        """Limpiar DNI cuando se cambia a genérico"""
+    @api.depends('qr_type', 'patient_dni')
+    def _compute_generated_url(self):
+        """Computar URL generada según el tipo de QR"""
+        for record in self:
+            try:
+                if record.qr_type == 'personalized' and not record.patient_dni:
+                    record.generated_url = "Ingrese el DNI para generar la URL"
+                else:
+                    record.generated_url = record._build_url()
+            except Exception as e:
+                record.generated_url = f"Error: {str(e)}"
+    
+    @api.onchange('qr_type', 'patient_dni')
+    def _onchange_qr_fields(self):
+        """Limpiar DNI cuando se cambia a genérico y recalcular URL"""
         if self.qr_type == 'generic':
             self.patient_dni = False
     
@@ -116,10 +135,13 @@ class QRGenerator(models.TransientModel):
             # Crear PDF
             p = canvas.Canvas(buffer, pagesize=page_size)
             
+            # Inicializar parámetros por defecto si no existen
+            self.env['medical.qr.config']._init_default_params()
+            
             # Obtener configuración
             IrConfigParameter = self.env['ir.config_parameter'].sudo()
             company_logo = IrConfigParameter.get_param('medical_qr.company_logo', False)
-            instructions = IrConfigParameter.get_param('medical_qr.instructions', '')
+            instructions = IrConfigParameter.get_param('medical_qr.instructions', 'Podrá acceder a su estudio de inmediato. El informe estará disponible dentro de las próximas 48 horas.')
             
             # Posiciones según formato - QR mucho más grande y mejor distribución
             if self.paper_format == 'A4':
@@ -218,9 +240,16 @@ class QRGenerator(models.TransientModel):
             
             # Usar instrucciones de la configuración o texto por defecto
             if instructions:
-                # Limpiar HTML y obtener texto limpio
+                # Limpiar HTML y entidades HTML
                 import re
-                clean_text = re.sub('<[^<]+?>', '', instructions).strip()
+                import html
+                
+                # Primero decodificar entidades HTML (&nbsp;, &amp;, etc.)
+                clean_text = html.unescape(instructions)
+                # Luego eliminar etiquetas HTML
+                clean_text = re.sub('<[^<]+?>', '', clean_text)
+                # Eliminar espacios extra y saltos de línea
+                clean_text = re.sub(r'\s+', ' ', clean_text).strip()
                 
                 # Dividir texto en palabras para ajustar líneas
                 words = clean_text.split()
@@ -242,9 +271,9 @@ class QRGenerator(models.TransientModel):
             else:
                 # Texto por defecto si no hay configuración
                 lines = [
-                    "1. Escanee el código QR con su teléfono",
-                    "2. Complete los datos solicitados", 
-                    "3. Acceda a sus estudios médicos"
+                    "Podrá acceder a su estudio de inmediato.",
+                    "El informe estará disponible dentro de",
+                    "las próximas 48 horas."
                 ]
             
             # Dibujar las líneas centradas
@@ -295,10 +324,10 @@ class QRGenerator(models.TransientModel):
             else:
                 filename = f"QR_{self.patient_dni}_{self.paper_format}.pdf"
             
-            # Retornar acción de descarga
+            # Retornar acción para abrir PDF en ventana de impresión
             return {
                 'type': 'ir.actions.act_url',
-                'url': f'/web/content/?model=medical.qr.generator&id={self.id}&field=pdf_data&filename={filename}&download=true',
+                'url': f'/web/content/?model=medical.qr.generator&id={self.id}&field=pdf_data&filename={filename}&download=false',
                 'target': 'new',
             }
             

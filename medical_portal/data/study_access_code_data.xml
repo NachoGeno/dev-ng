@@ -31,4 +31,5 @@
         <field name="key">medical_portal.background_image</field>
         <field name="value"></field>
     </record>
+    
 </odoo>

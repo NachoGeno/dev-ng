@@ -12,19 +12,10 @@ class QRConfig(models.TransientModel):
         help='URL base del portal de estudios'
     )
     
-    # Instrucciones editables
+    # Instrucciones para el paciente
     instructions = fields.Html(
         string='Instrucciones para el Paciente',
-        default="""
-        <h3>Instrucciones para acceder a sus estudios:</h3>
-        <ol>
-            <li>Escanee este código QR con la cámara de su teléfono</li>
-            <li>Se abrirá automáticamente el portal de estudios</li>
-            <li>Complete los datos solicitados</li>
-            <li>Podrá visualizar y descargar sus estudios</li>
-        </ol>
-        <p><strong>¿Necesita ayuda?</strong> Comuníquese con nosotros al teléfono de la institución.</p>
-        """,
+        default="Podrá acceder a su estudio de inmediato. El informe estará disponible dentro de las próximas 48 horas.",
         help='Texto que aparecerá en el PDF junto al código QR'
     )
     
@@ -52,16 +43,7 @@ class QRConfig(models.TransientModel):
             res['portal_url'] = IrConfigParameter.get_param('medical_qr.portal_url', 'https://imacsalta.com/my/studies')
         
         if 'instructions' in fields_list:
-            default_instructions = """
-            <h3>Instrucciones para acceder a sus estudios:</h3>
-            <ol>
-                <li>Escanee este código QR con la cámara de su teléfono</li>
-                <li>Se abrirá automáticamente el portal de estudios</li>
-                <li>Complete los datos solicitados</li>
-                <li>Podrá visualizar y descargar sus estudios</li>
-            </ol>
-            <p><strong>¿Necesita ayuda?</strong> Comuníquese con nosotros al teléfono de la institución.</p>
-            """
+            default_instructions = "Podrá acceder a su estudio de inmediato. El informe estará disponible dentro de las próximas 48 horas."
             res['instructions'] = IrConfigParameter.get_param('medical_qr.instructions', default_instructions)
         
         if 'paper_format' in fields_list:
@@ -96,3 +78,18 @@ class QRConfig(models.TransientModel):
                 'sticky': False,
             }
         }
+    
+    @api.model
+    def _init_default_params(self):
+        """Inicializar parámetros por defecto si no existen"""
+        IrConfigParameter = self.env['ir.config_parameter'].sudo()
+        
+        # Solo crear si no existen
+        if not IrConfigParameter.get_param('medical_qr.portal_url'):
+            IrConfigParameter.set_param('medical_qr.portal_url', 'https://imacsalta.com/my/studies')
+        
+        if not IrConfigParameter.get_param('medical_qr.instructions'):
+            IrConfigParameter.set_param('medical_qr.instructions', 'Podrá acceder a su estudio de inmediato. El informe estará disponible dentro de las próximas 48 horas.')
+        
+        if not IrConfigParameter.get_param('medical_qr.paper_format'):
+            IrConfigParameter.set_param('medical_qr.paper_format', 'A4')

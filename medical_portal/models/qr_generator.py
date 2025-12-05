@@ -116,10 +116,13 @@ class QRGenerator(models.TransientModel):
             # Crear PDF
             p = canvas.Canvas(buffer, pagesize=page_size)
             
+            # Inicializar parámetros por defecto si no existen
+            self.env['medical.qr.config']._init_default_params()
+            
             # Obtener configuración
             IrConfigParameter = self.env['ir.config_parameter'].sudo()
             company_logo = IrConfigParameter.get_param('medical_qr.company_logo', False)
-            instructions = IrConfigParameter.get_param('medical_qr.instructions', '')
+            instructions = IrConfigParameter.get_param('medical_qr.instructions', 'Podrá acceder a su estudio de inmediato. El informe estará disponible dentro de las próximas 48 horas.')
             
             # Posiciones según formato - QR mucho más grande y mejor distribución
             if self.paper_format == 'A4':
@@ -218,9 +221,16 @@ class QRGenerator(models.TransientModel):
             
             # Usar instrucciones de la configuración o texto por defecto
             if instructions:
-                # Limpiar HTML y obtener texto limpio
+                # Limpiar HTML y entidades HTML
                 import re
-                clean_text = re.sub('<[^<]+?>', '', instructions).strip()
+                import html
+                
+                # Primero decodificar entidades HTML (&nbsp;, &amp;, etc.)
+                clean_text = html.unescape(instructions)
+                # Luego eliminar etiquetas HTML
+                clean_text = re.sub('<[^<]+?>', '', clean_text)
+                # Eliminar espacios extra y saltos de línea
+                clean_text = re.sub(r'\s+', ' ', clean_text).strip()
                 
                 # Dividir texto en palabras para ajustar líneas
                 words = clean_text.split()
@@ -242,9 +252,9 @@ class QRGenerator(models.TransientModel):
             else:
                 # Texto por defecto si no hay configuración
                 lines = [
-                    "1. Escanee el código QR con su teléfono",
-                    "2. Complete los datos solicitados", 
-                    "3. Acceda a sus estudios médicos"
+                    "Podrá acceder a su estudio de inmediato.",
+                    "El informe estará disponible dentro de",
+                    "las próximas 48 horas."
                 ]
             
             # Dibujar las líneas centradas

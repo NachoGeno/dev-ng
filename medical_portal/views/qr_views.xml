@@ -61,13 +61,37 @@
                         <field name="qr_type" invisible="1"/>
                         <field name="paper_format" string="Formato de Papel"/>
                     </group>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h5><i class="fa fa-link me-2"></i>Link para compartir:</h5>
+                                <div class="d-flex align-items-center">
+                                    <field name="generated_url" readonly="1" 
+                                           class="form-control me-2 bg-body text-body" 
+                                           style="font-family: monospace; font-size: 13px; border: 1px solid var(--bs-border-color, #dee2e6);"/>
+                                    <button type="button" 
+                                            class="btn btn-outline-primary btn-sm" 
+                                            onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='&lt;i class=&quot;fa fa-check&quot;&gt;&lt;/i&gt; Copiado'; setTimeout(() =&gt; this.innerHTML='&lt;i class=&quot;fa fa-copy&quot;&gt;&lt;/i&gt; Copiar', 2000);">
+                                        <i class="fa fa-copy"></i> Copiar
+                                    </button>
+                                </div>
+                                <small class="text-muted mt-2 d-block">
+                                    <i class="fa fa-info-circle"></i> 
+                                    Puede copiar este enlace y enviarlo directamente a los pacientes, 
+                                    o generar el código QR para impresión.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
                 </sheet>
                 
                 <footer>
-                    <button string="Generar QR y Descargar PDF" 
+                    <button string="Generar QR e Imprimir PDF" 
                             name="generate_qr_pdf" 
                             type="object" 
-                            class="btn-primary"/>
+                            class="btn-primary"
+                            icon="fa-print"/>
                     <button string="Cancelar" 
                             class="btn-secondary" 
                             special="cancel"/>
@@ -95,13 +119,37 @@
                         <field name="patient_dni" string="DNI del Paciente" placeholder="Ej: 12345678" required="1"/>
                         <field name="paper_format" string="Formato de Papel"/>
                     </group>
+                    
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <h5><i class="fa fa-user me-2"></i>Link personalizado:</h5>
+                                <div class="d-flex align-items-center">
+                                    <field name="generated_url" readonly="1" 
+                                           class="form-control me-2 bg-body text-body" 
+                                           style="font-family: monospace; font-size: 13px; border: 1px solid var(--bs-border-color, #dee2e6);"/>
+                                    <button type="button" 
+                                            class="btn btn-outline-primary btn-sm" 
+                                            onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='&lt;i class=&quot;fa fa-check&quot;&gt;&lt;/i&gt; Copiado'; setTimeout(() =&gt; this.innerHTML='&lt;i class=&quot;fa fa-copy&quot;&gt;&lt;/i&gt; Copiar', 2000);">
+                                        <i class="fa fa-copy"></i> Copiar
+                                    </button>
+                                </div>
+                                <small class="text-muted mt-2 d-block">
+                                    <i class="fa fa-info-circle"></i> 
+                                    Este enlace incluye el DNI del paciente y lo llevará directamente a sus estudios.
+                                    Puede copiarlo y enviarlo, o generar el código QR.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
                 </sheet>
                 
                 <footer>
-                    <button string="Generar QR y Descargar PDF" 
+                    <button string="Generar QR e Imprimir PDF" 
                             name="generate_qr_pdf" 
                             type="object" 
-                            class="btn-primary"/>
+                            class="btn-primary"
+                            icon="fa-print"/>
                     <button string="Cancelar" 
                             class="btn-secondary" 
                             special="cancel"/>
@@ -133,6 +181,18 @@
                     }
                     .o_content {
                         padding-top: 0 !important;
+                        max-width: 100% !important;
+                        width: 100% !important;
+                    }
+                    .o_form_sheet_bg {
+                        max-width: 100% !important;
+                        width: 100% !important;
+                    }
+                    .o_form_sheet {
+                        max-width: 100% !important;
+                        width: 100% !important;
+                        margin: 0 !important;
+                        padding: 20px !important;
                     }
                 </style>
                 

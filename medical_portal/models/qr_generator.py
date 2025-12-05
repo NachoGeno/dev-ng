@@ -34,6 +34,13 @@ class QRGenerator(models.TransientModel):
         ('A6', 'A6 (105 x 148 mm)')
     ], string='Formato de Papel', required=True)
     
+    # URL generada (campo computado)
+    generated_url = fields.Char(
+        string='URL Generada',
+        compute='_compute_generated_url',
+        help='URL que será codificada en el QR'
+    )
+    
     @api.model
     def default_get(self, fields_list):
         """Cargar formato por defecto desde configuración"""
@@ -45,9 +52,21 @@ class QRGenerator(models.TransientModel):
         
         return res
     
-    @api.onchange('qr_type')
-    def _onchange_qr_type(self):
-        """Limpiar DNI cuando se cambia a genérico"""
+    @api.depends('qr_type', 'patient_dni')
+    def _compute_generated_url(self):
+        """Computar URL generada según el tipo de QR"""
+        for record in self:
+            try:
+                if record.qr_type == 'personalized' and not record.patient_dni:
+                    record.generated_url = "Ingrese el DNI para generar la URL"
+                else:
+                    record.generated_url = record._build_url()
+            except Exception as e:
+                record.generated_url = f"Error: {str(e)}"
+    
+    @api.onchange('qr_type', 'patient_dni')
+    def _onchange_qr_fields(self):
+        """Limpiar DNI cuando se cambia a genérico y recalcular URL"""
         if self.qr_type == 'generic':
             self.patient_dni = False
     
@@ -305,10 +324,10 @@ class QRGenerator(models.TransientModel):
             else:
                 filename = f"QR_{self.patient_dni}_{self.paper_format}.pdf"
             
-            # Retornar acción de descarga
+            # Retornar acción para abrir PDF en ventana de impresión
             return {
                 'type': 'ir.actions.act_url',
-                'url': f'/web/content/?model=medical.qr.generator&id={self.id}&field=pdf_data&filename={filename}&download=true',
+                'url': f'/web/content/?model=medical.qr.generator&id={self.id}&field=pdf_data&filename={filename}&download=false',
                 'target': 'new',
             }
             

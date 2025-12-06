@@ -163,10 +163,10 @@
         <field name="name">qr.main.dashboard</field>
         <field name="model">medical.qr.generator</field>
         <field name="arch" type="xml">
-            <form string="QR" create="false" edit="false" delete="false">
+            <form string="QR" create="false" edit="false" delete="false" class="o_qr_generator_view">
                 <!-- Ocultar completamente el breadcrumb y elementos de navegación -->
                 <style>
-                    .o_control_panel,
+                    .o_qr_generator_view .o_control_panel,
                     .o_control_panel .breadcrumb,
                     .o_control_panel .o_cp_buttons,
                     .o_form_statusbar,

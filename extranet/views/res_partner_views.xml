@@ -56,6 +56,12 @@
                 <attribute name="string">DNI / Identificación</attribute>
                 <attribute name="placeholder">Ingrese DNI</attribute>
             </xpath>
+
+            <!-- Agregar Header vacío para forzar la barra de estado/botones -->
+            <xpath expr="//sheet" position="before">
+                <header>
+                </header>
+            </xpath>
             
         </field>
     </record>

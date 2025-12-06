@@ -62,18 +62,6 @@
                                             Hospital Privado de Salta
                                         </h1>
                                         <p class="lead">Complete los datos para ver sus estudios</p>
-                                        
-                                        <!-- DEBUG: Mostrar valores recibidos -->
-                                        <div class="alert alert-warning" t-if="qr_access_code">
-                                            <strong>DEBUG:</strong> Código recibido: <span t-esc="qr_access_code"/>
-                                        </div>
-                                        
-                                        <!-- DEBUG 2: Mostrar si existe la variable -->
-                                        <div class="alert alert-secondary">
-                                            <strong>DEBUG 2:</strong> 
-                                            Variable existe: <span t-if="qr_access_code">SÍ</span><span t-if="not qr_access_code">NO</span>
-                                            | Valor: '<span t-esc="qr_access_code or 'VACIO'"/>'
-                                        </div>
                                     </div>
 
                                     <form method="post" action="/my/studies">

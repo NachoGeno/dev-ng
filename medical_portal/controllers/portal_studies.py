@@ -55,13 +55,18 @@ class PortalStudies(http.Controller):
             _logger.warning(f"🚫 Código de estudio no encontrado | DNI: {dni} | Código: {code}")
             
             # Registrar intento fallido
+            # Obtener IP real considerando proxies (X-Forwarded-For)
+            ip = request.httprequest.headers.get('X-Forwarded-For', request.httprequest.remote_addr)
+            if ip and ',' in ip:
+                ip = ip.split(',')[0].strip()
+                
             request.env['medical.study.access.log'].sudo().create({
                 'dni': dni,
                 'access_code': code,
                 'success': False,
                 'error_message': 'Código no encontrado',
                 'log_type': 'public_access',
-                'ip_address': request.httprequest.remote_addr,
+                'ip_address': ip,
                 'user_agent': request.httprequest.user_agent.string,
             })
             
@@ -82,7 +87,12 @@ class PortalStudies(http.Controller):
             
             return request.redirect(f'/my/studies?error={error_msg}')
         
-        _logger.info(f"🧾 Intento de consulta | IP: {request.httprequest.remote_addr} | DNI: {dni} | Código: {code}")
+        # Obtener IP real considerando proxies (X-Forwarded-For)
+        ip = request.httprequest.headers.get('X-Forwarded-For', request.httprequest.remote_addr)
+        if ip and ',' in ip:
+            ip = ip.split(',')[0].strip()
+
+        _logger.info(f"🧾 Intento de consulta | IP: {ip} | DNI: {dni} | Código: {code}")
         
         # Generar token PACS
         PacsConnector = request.env['pacs.connector'].sudo()
@@ -106,7 +116,7 @@ class PortalStudies(http.Controller):
                 'pacs_url': result['url'],
                 'response_time': result.get('response_time'),
                 'log_type': 'public_access',
-                'ip_address': request.httprequest.remote_addr,
+                'ip_address': ip,
                 'user_agent': request.httprequest.user_agent.string,
             })
             

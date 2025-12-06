@@ -57,6 +57,15 @@
                 <attribute name="placeholder">Ingrese DNI</attribute>
             </xpath>
 
+            <!-- Pestaña de Accesos -->
+            <notebook position="inside">
+                <page string="Accesos" name="access_rights">
+                    <group>
+                        <field name="access_orders_invoices"/>
+                    </group>
+                </page>
+            </notebook>
+
             <!-- Agregar Header vacío para forzar la barra de estado/botones -->
             <xpath expr="//sheet" position="before">
                 <header>

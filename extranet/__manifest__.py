@@ -18,6 +18,7 @@ Módulo para la gestión de:
     'data': [
         'views/res_partner_views.xml',
         'views/menu_views.xml',
+        'views/portal_templates.xml',
     ],
     # 'images': ['static/description/icon.png'],
     'installable': True,

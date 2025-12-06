@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_home_extranet_hide" inherit_id="portal.portal_my_home" priority="100">
+        <!-- Hide Orders -->
+        <xpath expr="//div[@id='portal_client_category']//t[@t-call='portal.portal_docs_entry'][.//t[@t-set='url'][@t-value=&quot;'/my/orders'&quot;]]" position="attributes">
+            <attribute name="t-if">user_id.partner_id.access_orders_invoices</attribute>
+        </xpath>
+        
+        <!-- Hide Invoices -->
+        <xpath expr="//div[@id='portal_client_category']//t[@t-call='portal.portal_docs_entry'][.//t[@t-set='url'][@t-value=&quot;'/my/invoices?filterby=invoices'&quot;]]" position="attributes">
+            <attribute name="t-if">user_id.partner_id.access_orders_invoices</attribute>
+        </xpath>
+
+        <!-- Hide Footer in Portal Home -->
+        <xpath expr="." position="inside">
+            <style>
+                #footer, .o_footer, footer {
+                    display: none !important;
+                }
+            </style>
+        </xpath>
+    </template>
+</odoo>

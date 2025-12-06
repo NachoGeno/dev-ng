@@ -8,3 +8,6 @@ class ResPartner(models.Model):
     is_patient = fields.Boolean(string='Es Paciente', default=False)
     is_doctor = fields.Boolean(string='Es Médico', default=False)
     is_administrative = fields.Boolean(string='Es Administrativo', default=False)
+
+    # Permisos de Portal
+    access_orders_invoices = fields.Boolean(string='Ver Pedidos y Facturas', default=False)

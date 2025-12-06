@@ -14,8 +14,9 @@ Módulo para la gestión de:
 - Administrativos
     """,
     'author': 'User',
-    'depends': ['base', 'contacts'],
+    'depends': ['base', 'contacts', 'sale', 'account', 'l10n_ar'],
     'data': [
+        'views/res_partner_views.xml',
         'views/menu_views.xml',
     ],
     # 'images': ['static/description/icon.png'],

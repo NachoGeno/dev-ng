@@ -19,6 +19,7 @@ Módulo para la gestión de:
         'views/res_partner_views.xml',
         'views/menu_views.xml',
         'views/portal_templates.xml',
+        'views/go_portal.xml',
     ],
     # 'images': ['static/description/icon.png'],
     'installable': True,

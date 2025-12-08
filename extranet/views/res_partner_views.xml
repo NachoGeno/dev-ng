@@ -51,6 +51,10 @@
                 <attribute name="invisible">1</attribute>
             </page>
 
+            <page name="geo_location" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </page>
+
             <!-- Ajustes para Identification Number (VAT) -->
             <xpath expr="//field[@name='vat']" position="attributes">
                 <attribute name="string">DNI / Identificación</attribute>
@@ -61,7 +65,7 @@
             <notebook position="inside">
                 <page string="Accesos" name="access_rights">
                     <group>
-                        <field name="access_orders_invoices"/>
+                        <field name="enable_portal_go"/>
                     </group>
                 </page>
             </notebook>

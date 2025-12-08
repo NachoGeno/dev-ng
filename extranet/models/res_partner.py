@@ -10,4 +10,4 @@ class ResPartner(models.Model):
     is_administrative = fields.Boolean(string='Es Administrativo', default=False)
 
     # Permisos de Portal
-    access_orders_invoices = fields.Boolean(string='Ver Pedidos y Facturas', default=False)
+    enable_portal_go = fields.Boolean(string='Habilitar Portal GO', default=False, help="Habilita la redirección a los portales personalizados (Pacientes, Médicos, Administrativos)")

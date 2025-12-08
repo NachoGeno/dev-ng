@@ -12,12 +12,16 @@ class PortalStudies(http.Controller):
     Replica la funcionalidad del portal Flask
     """
     
-    @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False)
+    @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):
         """
         Muestra el formulario público de consulta de estudios
         Similar a la ruta '/' en Flask (app.py línea 24)
         """
+        # Si recibimos un POST aquí (formulario antiguo o acceso directo), lo procesamos
+        if request.httprequest.method == 'POST':
+            return self.public_studies_view(**kw)
+
         values = {
             'error': kw.get('error'),
             'success': kw.get('success'),
@@ -25,16 +29,17 @@ class PortalStudies(http.Controller):
             'code': kw.get('code', ''),
         }
         
-        return request.render('medical_portal.portal_studies_public', values)
+        return request.render('medical_portal.portal_studies_clean', values)
     
     @http.route('/my/studies/view', type='http', auth='public', website=True, methods=['POST'], csrf=True)
     def public_studies_view(self, **post):
+        # FIXED: Versión corregida sin access_code.register_usage
         """
         Procesa el formulario y redirige al PACS
         Similar al POST en Flask (app.py líneas 26-65)
         """
         dni = post.get('dni', '').strip()
-        code = post.get('code', '').strip()
+        code = post.get('access_code', '').strip()
         
         # Validaciones básicas
         if not dni:
@@ -47,24 +52,24 @@ class PortalStudies(http.Controller):
         if not dni.isdigit() or not (7 <= len(dni) <= 8):
             return request.redirect('/my/studies?error=El+DNI+debe+tener+entre+7+y+8+dígitos')
         
-        # Buscar y validar código de acceso
-        AccessCode = request.env['medical.study.access.code'].sudo()
-        access_code = AccessCode.search([('code', '=', code)], limit=1)
+        # Validar SOLO contra el código maestro global (Configuración rápida)
+        global_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code')
         
-        if not access_code:
-            _logger.warning(f"🚫 Código de estudio no encontrado | DNI: {dni} | Código: {code}")
-            
-            # Registrar intento fallido
-            # Obtener IP real considerando proxies (X-Forwarded-For)
+        # Comparación insensible a mayúsculas/minúsculas
+        if not global_code or (code.strip().lower() != global_code.strip().lower()):
+            # Obtener IP real considerando proxies
             ip = request.httprequest.headers.get('X-Forwarded-For', request.httprequest.remote_addr)
             if ip and ',' in ip:
                 ip = ip.split(',')[0].strip()
-                
+
+            _logger.warning(f"🚫 Código incorrecto | DNI: {dni} | Ingresado: '{code}' | Esperado: '{global_code}'")
+            
+            # Registrar intento fallido
             request.env['medical.study.access.log'].sudo().create({
                 'dni': dni,
                 'access_code': code,
                 'success': False,
-                'error_message': 'Código no encontrado',
+                'error_message': 'Código incorrecto',
                 'log_type': 'public_access',
                 'ip_address': ip,
                 'user_agent': request.httprequest.user_agent.string,
@@ -72,22 +77,7 @@ class PortalStudies(http.Controller):
             
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
         
-        # Validar que el código esté activo y vigente
-        is_valid, error_msg = access_code.validate_code(code)
-        
-        if not is_valid:
-            _logger.warning(f"🚫 Código de estudio inválido | DNI: {dni} | Código: {code} | Error: {error_msg}")
-            
-            # Registrar intento fallido
-            access_code.register_usage(
-                success=False,
-                dni=dni,
-                error_message=error_msg
-            )
-            
-            return request.redirect(f'/my/studies?error={error_msg}')
-        
-        # Obtener IP real considerando proxies (X-Forwarded-For)
+        # Obtener IP real para log de éxito
         ip = request.httprequest.headers.get('X-Forwarded-For', request.httprequest.remote_addr)
         if ip and ',' in ip:
             ip = ip.split(',')[0].strip()
@@ -101,36 +91,51 @@ class PortalStudies(http.Controller):
         if result['success']:
             _logger.info(f"✅ Enlace generado correctamente | DNI: {dni} | Token parcial: {result['token'][:10]}...")
             
-            # Registrar uso exitoso del código
-            access_code.register_usage(
-                success=True,
-                dni=dni
-            )
+            # FAILSAFE: Asegurar URL absoluta del PACS
+            # Si por alguna razón (cache, config) la URL es relativa, la forzamos aquí
+            pacs_url = result['url']
+            if not pacs_url.startswith('http'):
+                _logger.warning(f"⚠️ URL PACS relativa detectada: '{pacs_url}'. Forzando dominio externo.")
+                pacs_url = f"https://pacsph.imacsalta.com:777/portal/?urlToken={result['token']}"
             
-            # Crear log adicional con más detalles
+            # Crear log de acceso exitoso
             request.env['medical.study.access.log'].sudo().create({
                 'dni': dni,
                 'access_code': code,
                 'success': True,
                 'pacs_token': result['token'][:10] + '...' if len(result['token']) > 10 else result['token'],
-                'pacs_url': result['url'],
+                'pacs_url': pacs_url,
                 'response_time': result.get('response_time'),
                 'log_type': 'public_access',
                 'ip_address': ip,
                 'user_agent': request.httprequest.user_agent.string,
             })
-            
-            # Redirigir al PACS
-            return request.redirect(result['url'])
+
+            html = f"""
+<html>
+<head>
+<script type="text/javascript">
+window.open("{pacs_url}", "_blank");
+window.location = "/my/studies?success=1&dni={dni}";
+</script>
+</head>
+<body></body>
+</html>
+"""
+            return request.make_response(html)
         else:
             _logger.warning(f"❌ No se pudo generar enlace | DNI: {dni} | Error: {result.get('error')}")
             
             # Registrar fallo
-            access_code.register_usage(
-                success=False,
-                dni=dni,
-                error_message=result.get('error')
-            )
+            request.env['medical.study.access.log'].sudo().create({
+                'dni': dni,
+                'access_code': code,
+                'success': False,
+                'error_message': result.get('error'),
+                'log_type': 'public_access',
+                'ip_address': ip,
+                'user_agent': request.httprequest.user_agent.string,
+            })
             
             error_msg = result.get('error', 'Error al contactar con el servidor de estudios')
             return request.redirect(f'/my/studies?error={error_msg}')

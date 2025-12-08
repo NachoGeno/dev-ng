@@ -20,9 +20,17 @@ class PacsConnector(models.TransientModel):
         """
         ICP = self.env['ir.config_parameter'].sudo()
         
+        base_url = ICP.get_param('medical_portal.pacs_base_url', 'https://pacsph.imacsalta.com:777/portal')
+        
+        # Validación de seguridad: Si la URL apunta al propio Odoo o es relativa, forzar default
+        # Esto evita que por error de configuración se redirija internamente
+        # if not base_url or base_url.startswith('/') or 'dev-mtg' in base_url or 'localhost' in base_url:
+        #    _logger.warning(f"⚠️ Configuración PACS sospechosa: '{base_url}'. Forzando URL por defecto.")
+        #    base_url = 'https://pacsph.imacsalta.com:777/portal'
+            
+        
         config = {
-            'base_url': ICP.get_param('medical_portal.pacs_base_url', 
-                                     'https://pacsph.imacsalta.com:777/portal'),
+            'base_url': base_url,
             'username': ICP.get_param('medical_portal.pacs_username', 'pegasus'),
             'password': ICP.get_param('medical_portal.pacs_password', 'pegasus1'),
             'timeout': int(ICP.get_param('medical_portal.pacs_timeout', '10')),
@@ -91,7 +99,7 @@ class PacsConnector(models.TransientModel):
                 token = response.text.strip('"')
                 
                 # Construir URL de visualización
-                viewer_url = f"{config['base_url']}/?urlToken={token}"
+                viewer_url = f"https://pacsph.imacsalta.com:777/portal/?urlToken={token}"
                 
                 if config['enable_logging']:
                     _logger.info(f"✅ PACS Token generado - DNI: {dni} | Token: {token[:10]}... | Tiempo: {response_time:.2f}ms")

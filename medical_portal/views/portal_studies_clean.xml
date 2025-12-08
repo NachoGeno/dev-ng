@@ -3,7 +3,7 @@
     <!-- Template limpio para Portal de Estudios -->
     <template id="portal_studies_clean" name="Portal de Estudios - Hospital Privado">
         <t t-call="website.layout">
-            <t t-set="title">Portal Médico - Consulta de Estudios</t>
+            <t t-set="title">Portal Dxi - Consulta de Estudios</t>
             <t t-set="no_footer" t-value="True"/>
             
             <!-- Variables del contexto - método directo -->
@@ -64,7 +64,8 @@
                                         <p class="lead">Complete los datos para ver sus estudios</p>
                                     </div>
 
-                                    <form method="post" action="/my/studies">
+                                    <form method="post" action="/my/studies/view">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto para código de acceso si viene por QR -->
                                         <input type="hidden" name="access_code" t-att-value="qr_access_code" t-if="qr_access_code"/>
                                         

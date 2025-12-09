@@ -113,13 +113,14 @@ class PortalStudies(http.Controller):
 
             html = f"""
 <html>
-<head>
+<head></head>
+<body>
+<a id="pacs_link" href="{pacs_url}" target="_blank" style="display:none;">Open PACS</a>
 <script type="text/javascript">
-window.open("{pacs_url}", "_blank");
+document.getElementById("pacs_link").click();
 window.location = "/my/studies?success=1&dni={dni}";
 </script>
-</head>
-<body></body>
+</body>
 </html>
 """
             return request.make_response(html)

@@ -159,7 +159,23 @@ class PortalStudies(http.Controller):
         result = PacsConnector.generate_study_token(dni, log_access=False)
 
         if result['success']:
-            pacs_url = result['url']
+            # FORCE: Construir siempre la URL externa manualmente para evitar errores de ruta relativa
+            token = result.get('token')
+            if not token and 'urlToken=' in result.get('url', ''):
+                token = result['url'].split('urlToken=')[-1]
+            
+            pacs_url = f"https://pacsph.imacsalta.com:777/portal/?urlToken={token}"
+            
+            _logger.info(f"🚀 Redireccionando a: {pacs_url}")
+            
+            # Si es GET (QR Personalizado o Redirección del Formulario), 
+            # usar redirección HTTP estándar para evitar bloqueo de popups
+            if request.httprequest.method == 'GET':
+                 response = request.make_response('', status=303)
+                 response.headers['Location'] = pacs_url
+                 return response
+
+            # Si es POST directo (raro en este flujo pero posible), mantenemos el JS hack por compatibilidad
             html = f"""
 <html>
 <body>

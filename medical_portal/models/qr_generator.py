@@ -109,19 +109,27 @@ class QRGenerator(models.TransientModel):
         IrConfigParameter = self.env['ir.config_parameter'].sudo()
         
         # Obtener URL base
-        base_url = IrConfigParameter.get_param('medical_qr.portal_url', 'https://imacsalta.com/my/studies')
+        base_url = IrConfigParameter.get_param('medical_qr.portal_url', 'https://imacsalta.com/my/studies').rstrip('/')
+        
+        # Asegurar que la URL apunta al portal de estudios
+        if not base_url.endswith('/my/studies'):
+            portal_url = f"{base_url}/my/studies"
+        else:
+            portal_url = base_url
         
         # Obtener código de acceso actual
         access_code = IrConfigParameter.get_param('medical_portal.access_code', '1234')
         
         if self.qr_type == 'generic':
             # QR genérico: usar ruta específica para formulario simplificado
-            url = f"{base_url}/qr?access_code={access_code}"
+            url = f"{portal_url}/qr?access_code={access_code}"
         else:
-            # QR personalizado: pre-llena DNI y código
+            # QR personalizado: apuntar directamente a la vista de validación (view)
             if not self.patient_dni:
                 raise ValueError("DNI del paciente es requerido para QR personalizado")
-            url = f"{base_url}?dni={self.patient_dni}&access_code={access_code}"
+                
+            # Para el personalizado, queremos ir a /my/studies/view
+            url = f"{portal_url}/view?dni={self.patient_dni}&access_code={access_code}"
         
         return url
     

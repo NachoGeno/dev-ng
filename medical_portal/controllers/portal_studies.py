@@ -78,6 +78,27 @@ class PortalStudies(http.Controller):
         return request.redirect(f'/my/studies/view?dni={dni}&access_code={code}')
     
     
+    @http.route(
+        ['/my/studies/direct/<string:dni>/<string:access_code>'],
+        type='http',
+        auth='public',
+        website=True,
+        sitemap=False,
+        methods=['GET'],
+        csrf=False
+    )
+    def public_studies_direct(self, dni=None, access_code=None, **kw):
+        """
+        Acceso directo por QR personalizado:
+        /my/studies/direct/<dni>/<access_code>
+        Redirige directamente al PACS usando public_studies_view.
+        """
+        params = {
+            'dni': dni or '',
+            'access_code': access_code or ''
+        }
+        return request.redirect(f"/my/studies/view?dni={params['dni']}&access_code={params['access_code']}")
+    
     @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):
         """
@@ -86,6 +107,11 @@ class PortalStudies(http.Controller):
         """
         # Si recibimos un POST aquí (formulario antiguo o acceso directo), lo procesamos
         if request.httprequest.method == 'POST':
+            return self.public_studies_view(**kw)
+
+        dni_kw = kw.get('dni')
+        code_kw = kw.get('access_code') or kw.get('code')
+        if dni_kw and code_kw:
             return self.public_studies_view(**kw)
 
         values = {

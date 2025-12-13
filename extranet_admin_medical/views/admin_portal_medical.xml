@@ -28,24 +28,23 @@
                 
                 <!-- Card: Generador QR -->
                 <div class="col-md-4 mb-3">
-                    <a href="/web#menu_id=medical_portal.menu_qr_generator&amp;action=medical_portal.action_qr_main" 
-                       class="text-decoration-none">
-                        <div class="card border-primary h-100 medical-tool-card">
-                            <div class="card-body text-center p-4">
-                                <div class="mb-3">
-                                    <i class="fa fa-qrcode fa-4x text-primary"/>
-                                </div>
-                                <h5 class="card-title fw-bold">Generador QR</h5>
-                                <p class="card-text text-muted small">
-                                    Generar códigos QR genéricos o personalizados 
-                                    para acceso al portal de estudios médicos
-                                </p>
-                                <div class="mt-3">
-                                    <span class="badge bg-primary">Disponible</span>
-                                </div>
+                    <div class="card border-primary h-100 medical-tool-card" 
+                         style="cursor: pointer;"
+                         onclick="window.location.href='/web#menu_id=medical_portal.menu_qr_generator&amp;action=medical_portal.action_qr_main';">
+                        <div class="card-body text-center p-4">
+                            <div class="mb-3">
+                                <i class="fa fa-qrcode fa-4x text-primary"/>
+                            </div>
+                            <h5 class="card-title fw-bold">Generador QR</h5>
+                            <p class="card-text text-muted small">
+                                Generar códigos QR genéricos o personalizados 
+                                para acceso al portal de estudios médicos
+                            </p>
+                            <div class="mt-3">
+                                <span class="badge bg-primary">Disponible</span>
                             </div>
                         </div>
-                    </a>
+                    </div>
                 </div>
                 
                 <!-- Card: Placeholder para futuras integraciones -->

@@ -28,7 +28,7 @@
                 
                 <!-- Card: Generador QR -->
                 <div class="col-md-4 mb-3">
-                    <a href="/web#action=medical_portal.action_qr_main" 
+                    <a href="/web#menu_id=medical_portal.menu_qr_generator&amp;action=medical_portal.action_qr_main" 
                        class="text-decoration-none">
                         <div class="card border-primary h-100 medical-tool-card">
                             <div class="card-body text-center p-4">
@@ -42,28 +42,6 @@
                                 </p>
                                 <div class="mt-3">
                                     <span class="badge bg-primary">Disponible</span>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                
-                <!-- Card: Logs del Portal (placeholder para futura integración) -->
-                <div class="col-md-4 mb-3">
-                    <a href="/web#action=medical_portal.action_medical_portal_logs" 
-                       class="text-decoration-none">
-                        <div class="card border-info h-100 medical-tool-card">
-                            <div class="card-body text-center p-4">
-                                <div class="mb-3">
-                                    <i class="fa fa-list-alt fa-4x text-info"/>
-                                </div>
-                                <h5 class="card-title fw-bold">Logs de Acceso</h5>
-                                <p class="card-text text-muted small">
-                                    Visualizar registros de acceso al portal 
-                                    de estudios médicos
-                                </p>
-                                <div class="mt-3">
-                                    <span class="badge bg-info">Disponible</span>
                                 </div>
                             </div>
                         </div>

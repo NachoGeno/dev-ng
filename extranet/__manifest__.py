@@ -14,12 +14,11 @@ Módulo para la gestión de:
 - Administrativos
     """,
     'author': 'User',
-    'depends': ['base', 'contacts', 'sale', 'account', 'l10n_ar'],
+    'depends': ['base', 'contacts', 'portal', 'l10n_ar'],
     'data': [
+        'views/menu_root.xml',
         'views/res_partner_views.xml',
-        'views/menu_views.xml',
-        'views/portal_templates.xml',
-        'views/go_portal.xml',
+        'views/portal_layout.xml',
     ],
     # 'images': ['static/description/icon.png'],
     'installable': True,

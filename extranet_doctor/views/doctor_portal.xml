@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Portal Home para Médicos -->
+    <template id="portal_doctor_home" name="Portal Médico">
+        <div class="container py-5">
+            <h3>Portal Médico</h3>
+            <div class="alert alert-info">
+                Bienvenido al portal médico.
+            </div>
+        </div>
+    </template>
+
+</odoo>

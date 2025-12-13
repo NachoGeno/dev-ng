@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Menú Raíz ExtraNet -->
+    <menuitem 
+        id="menu_extranet_root"
+        name="ExtraNet"
+        sequence="10"
+        web_icon="extranet,static/description/icon.png"/>
+
+</odoo>

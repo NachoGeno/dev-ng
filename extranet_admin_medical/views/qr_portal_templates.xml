@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <template id="portal_qr_generator" name="Generador QR">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Generador de Códigos QR</t>
+            </t>
+
+            <div class="container py-4">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="m-0"><i class="fa fa-qrcode me-2"/>Generar QR de Acceso</h4>
+                            </div>
+                            <div class="card-body p-4">
+                                <form action="/my/admin/qr-generator/submit" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    
+                                    <!-- Tipo de QR -->
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold">Tipo de Código QR</label>
+                                        <div class="d-flex gap-4">
+                                            <div class="form-check card-radio">
+                                                <input class="form-check-input" type="radio" name="qr_type" id="qr_generic" value="generic" checked="checked" onchange="toggleDniInput()"/>
+                                                <label class="form-check-label" for="qr_generic">
+                                                    <i class="fa fa-link text-success me-2"/>QR Genérico
+                                                    <small class="d-block text-muted">Solo código de estudio</small>
+                                                </label>
+                                            </div>
+                                            <div class="form-check card-radio">
+                                                <input class="form-check-input" type="radio" name="qr_type" id="qr_personalized" value="personalized" onchange="toggleDniInput()"/>
+                                                <label class="form-check-label" for="qr_personalized">
+                                                    <i class="fa fa-user text-danger me-2"/>QR Personalizado
+                                                    <small class="d-block text-muted">DNI + Código</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- DNI (Oculto por defecto) -->
+                                    <div class="mb-4" id="dni_container" style="display: none;">
+                                        <label for="patient_dni" class="form-label fw-bold">DNI del Paciente <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control form-control-lg" id="patient_dni" name="patient_dni" placeholder="Ingrese el DNI del paciente"/>
+                                    </div>
+
+                                    <!-- Formato de Papel -->
+                                    <div class="mb-4">
+                                        <label for="paper_format" class="form-label fw-bold">Formato de Papel</label>
+                                        <select class="form-select" name="paper_format" id="paper_format">
+                                            <option value="A4" selected="selected">A4 (210 x 297 mm)</option>
+                                            <option value="A5">A5 (148 x 210 mm)</option>
+                                            <option value="A6">A6 (105 x 148 mm)</option>
+                                        </select>
+                                    </div>
+
+                                    <hr/>
+
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary btn-lg">
+                                            <i class="fa fa-print me-2"/>Generar y Descargar PDF
+                                        </button>
+                                        <a href="/my/admin/home" class="btn btn-link text-muted">Cancelar y volver</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                function toggleDniInput() {
+                    var isPersonalized = document.getElementById('qr_personalized').checked;
+                    var dniContainer = document.getElementById('dni_container');
+                    var dniInput = document.getElementById('patient_dni');
+                    
+                    if (isPersonalized) {
+                        dniContainer.style.display = 'block';
+                        dniInput.required = true;
+                    } else {
+                        dniContainer.style.display = 'none';
+                        dniInput.required = false;
+                        dniInput.value = '';
+                    }
+                }
+            </script>
+        </t>
+    </template>
+
+</odoo>

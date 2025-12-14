@@ -25,6 +25,7 @@
     ],
     'data': [
         'views/admin_portal_medical.xml',
+        'views/qr_portal_templates.xml',
     ],
     'installable': True,
     'application': False,

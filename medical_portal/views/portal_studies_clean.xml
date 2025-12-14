@@ -64,7 +64,7 @@
                                         <p class="lead">Complete los datos para ver sus estudios</p>
                                     </div>
 
-                                    <form id="study_form" method="post" action="/my/studies/view">
+                                    <form id="study_form" method="post" action="/my/studies">
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto para código de acceso si viene por QR -->
                                         <input type="hidden" name="access_code" t-att-value="qr_access_code" t-if="qr_access_code"/>
@@ -120,7 +120,7 @@
                                         // Open tab BEFORE AJAX (allowed by browser)
                                         const newTab = window.open("about:blank", "_blank");
 
-                                        fetch("/my/studies/view", {
+                                        fetch("/my/studies", {
                                             method: "POST",
                                             body: formData,
                                         })

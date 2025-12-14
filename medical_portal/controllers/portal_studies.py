@@ -75,7 +75,7 @@ class PortalStudies(http.Controller):
                 'qr_mode': True
             })
 
-        return request.redirect(f'/my/studies/view?dni={dni}&access_code={code}')
+        return request.redirect(f'/my/studies?dni={dni}&access_code={code}')
     
     
     @http.route(
@@ -97,7 +97,7 @@ class PortalStudies(http.Controller):
             'dni': dni or '',
             'access_code': access_code or ''
         }
-        return request.redirect(f"/my/studies/view?dni={params['dni']}&access_code={params['access_code']}")
+        return request.redirect(f"/my/studies?dni={params['dni']}&access_code={params['access_code']}")
     
     @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):

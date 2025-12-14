@@ -128,8 +128,8 @@ class QRGenerator(models.TransientModel):
             if not self.patient_dni:
                 raise ValueError("DNI del paciente es requerido para QR personalizado")
                 
-            # Para el personalizado, queremos ir a /my/studies/view
-            url = f"{portal_url}/view?dni={self.patient_dni}&access_code={access_code}"
+            # Para el personalizado, queremos ir a /my/studies directamente
+            url = f"{portal_url}?dni={self.patient_dni}&access_code={access_code}"
         
         return url
     
@@ -158,6 +158,7 @@ class QRGenerator(models.TransientModel):
                 qr_y = height - 450  # Más abajo para QR más grande
                 instructions_y = qr_y - 250  # Más espacio para texto
                 qr_size = 250  # QR mucho más grande (doble)
+                qr_x = (width - qr_size) / 2  # Centrar QR
                 logo_size = (120, 60)
                 max_text_width = 400  # Ancho máximo del texto
             elif self.paper_format == 'A5':
@@ -166,6 +167,7 @@ class QRGenerator(models.TransientModel):
                 qr_y = height - 320
                 instructions_y = qr_y - 200
                 qr_size = 200  # QR más grande
+                qr_x = (width - qr_size) / 2  # Centrar QR
                 logo_size = (100, 50)
                 max_text_width = 300
             else:  # A6

@@ -80,7 +80,7 @@ class AdminMedicalPortal(http.Controller):
 
             headers = [
                 ('Content-Type', 'application/pdf'),
-                ('Content-Disposition', f'attachment; filename={filename}'),
+                ('Content-Disposition', f'inline; filename={filename}'),
                 ('Content-Length', len(pdf_content))
             ]
             return request.make_response(pdf_content, headers)

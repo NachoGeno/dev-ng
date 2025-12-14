@@ -22,7 +22,7 @@
                                 <h4 class="m-0"><i class="fa fa-qrcode me-2"/>Generar QR de Acceso</h4>
                             </div>
                             <div class="card-body p-4">
-                                <form action="/my/admin/qr-generator/submit" method="post" id="qr_form">
+                                <form action="/my/admin/qr-generator/submit" method="post" id="qr_form" target="_blank">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     
                                     <!-- Error Message -->

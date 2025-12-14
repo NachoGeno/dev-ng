@@ -21,7 +21,7 @@ class AdminMedicalPortal(http.Controller):
             'error': kwargs.get('error'),
             'no_footer': True,
         }
-        return request.render("extranet_admin_medical.portal_qr_generator", values)
+        return request.render("extranet_admin_qr_dxi.portal_qr_generator", values)
 
     @http.route(['/my/admin/qr-generator/preview'], type='json', auth='user', website=True)
     def admin_qr_generator_preview(self, qr_type, patient_dni=False):

@@ -1,8 +1,8 @@
-# 📚 MÓDULO EXTRANET_ADMIN_MEDICAL - DOCUMENTACIÓN TÉCNICA
+# 📚 MÓDULO EXTRANET_ADMIN_QR_DXI - DOCUMENTACIÓN TÉCNICA
 
 ## 🎯 Propósito del Módulo
 
-El módulo `extranet_admin_medical` es un **módulo puente** que conecta el portal administrativo de ExtraNet (`extranet_admin`) con el sistema de gestión médica (`medical_portal`). Su función principal es integrar el generador de códigos QR y otras herramientas médicas directamente en el portal administrativo.
+El módulo `extranet_admin_qr_dxi` es un **módulo puente** que conecta el portal administrativo de ExtraNet (`extranet_admin`) con el sistema de gestión médica (`medical_portal`). Su función principal es integrar el generador de códigos QR y otras herramientas médicas directamente en el portal administrativo.
 
 ---
 
@@ -17,7 +17,7 @@ extranet_admin          medical_portal
      ↓                        ↓
      └────────┬───────────────┘
               ↓
-    extranet_admin_medical
+    extranet_admin_qr_dxi
        (Módulo Puente)
 ```
 
@@ -34,7 +34,7 @@ extranet_admin          medical_portal
 ## 📁 Estructura del Módulo
 
 ```
-extranet_admin_medical/
+extranet_admin_qr_dxi/
 ├── __init__.py                      # Archivo vacío (no requiere Python)
 ├── __manifest__.py                  # Configuración y dependencias
 ├── views/
@@ -50,7 +50,7 @@ extranet_admin_medical/
 
 ```python
 {
-    'name': 'ExtraNet Admin - Medical Portal Integration',
+    'name': 'Extranet Admin QR DXI',
     'version': '1.0',
     'depends': [
         'extranet_admin',      # Portal administrativo base
@@ -188,7 +188,7 @@ Aplicaciones → Actualizar lista de aplicaciones
 
 **2. Buscar el módulo**
 ```
-Buscar: "ExtraNet Admin - Medical Portal Integration"
+Buscar: "Extranet Admin QR DXI"
 ```
 
 **3. Instalar**
@@ -235,7 +235,7 @@ Usuario Administrativo
     ↓
 Accede a /my (extranet_admin)
     ↓
-Ve sección "Herramientas Médicas" (extranet_admin_medical)
+Ve sección "Herramientas Médicas" (extranet_admin_qr_dxi)
     ↓
 Clic en "Generador QR"
     ↓
@@ -319,7 +319,7 @@ extranet_admin + [módulo_X] → extranet_admin_[módulo_X]
 
 | Integración | Módulo Puente | Función |
 |-------------|---------------|---------|
-| Medical Portal | `extranet_admin_medical` | Generador QR, Logs |
+| Medical Portal | `extranet_admin_qr_dxi` | Generador QR, Logs |
 | Laboratorio | `extranet_admin_lab` | Resultados, Análisis |
 | Farmacia | `extranet_admin_pharmacy` | Recetas, Stock |
 | Imágenes | `extranet_admin_imaging` | PACS, Diagnósticos |
@@ -331,7 +331,7 @@ extranet (base)
 ├── extranet_admin (portal)
 │
 └── Integraciones (módulos puente)
-    ├── extranet_admin_medical     ✅ Implementado
+    ├── extranet_admin_qr_dxi      ✅ Implementado
     ├── extranet_admin_lab         ⬜ Futuro
     ├── extranet_admin_pharmacy    ⬜ Futuro
     └── extranet_admin_imaging     ⬜ Futuro
@@ -385,7 +385,7 @@ Si necesitas permisos específicos para la integración:
 **2. Aplicar en la vista**
 ```xml
 <xpath expr="//div[@class='row mt-3']" position="attributes">
-    <attribute name="groups">extranet_admin_medical.group_admin_medical</attribute>
+    <attribute name="groups">extranet_admin_qr_dxi.group_admin_medical</attribute>
 </xpath>
 ```
 
@@ -423,7 +423,7 @@ Si necesitas permisos específicos para la integración:
 **Solución:**
 ```bash
 # Verificar módulos instalados
-Aplicaciones → Buscar "ExtraNet Admin - Medical"
+Aplicaciones → Buscar "Extranet Admin QR DXI"
 
 # Verificar usuario
 Contactos → [Usuario] → Pestaña "Accesos"

@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 {
-    'name': 'ExtraNet Admin - Medical Portal Integration',
+    'name': 'Extranet Admin QR DXI',
     'version': '1.0',
     'category': 'Extra Tools',
-    'summary': 'Integración de Medical Portal con ExtraNet Admin',
+    'summary': 'Integración de QR DXI con ExtraNet Admin',
     'description': """
-        Módulo Puente: ExtraNet Admin + Medical Portal
-        ===============================================
+        Módulo Puente: ExtraNet Admin + QR DXI
+        =======================================
         
         Este módulo conecta el portal administrativo de ExtraNet con el 
-        módulo Medical Portal, agregando acceso al generador de códigos QR
+        módulo Medical Portal (QR DXI), agregando acceso al generador de códigos QR
         directamente desde el portal administrativo.
         
         Características:

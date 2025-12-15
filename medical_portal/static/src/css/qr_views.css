@@ -1,41 +1,57 @@
-/* Ocultar completamente el breadcrumb y elementos de navegación en vistas QR */
-.o_form_view .o_control_panel {
+/* Ocultar completamente el breadcrumb y elementos de navegación SOLO en vistas QR */
+.o_form_view.o_qr_generator_view .o_control_panel {
     display: none !important;
 }
 
-.o_form_view .o_cp_top {
+.o_form_view.o_qr_generator_view .o_cp_top {
     display: none !important;
 }
 
-.o_form_view .breadcrumb {
+.o_form_view.o_qr_generator_view .breadcrumb {
     display: none !important;
 }
 
-.o_form_view .o_cp_buttons {
+.o_form_view.o_qr_generator_view .o_cp_buttons {
     display: none !important;
 }
 
-.o_form_view .o_form_statusbar {
+.o_form_view.o_qr_generator_view .o_form_statusbar {
     display: none !important;
 }
 
 /* Ajustar el contenido para que no tenga padding superior */
-.o_form_view .o_content {
+.o_form_view.o_qr_generator_view .o_content {
     padding-top: 0 !important;
     margin-top: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+/* Ajustar el fondo del formulario */
+.o_form_view.o_qr_generator_view .o_form_sheet_bg {
+    max-width: 100% !important;
+    width: 100% !important;
+}
+
+/* Ajustar la hoja del formulario */
+.o_form_view.o_qr_generator_view .o_form_sheet {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 20px !important;
 }
 
 /* Ocultar botones de acción del formulario */
-.o_form_view .o_form_button_edit,
-.o_form_view .o_form_button_create,
-.o_form_view .o_form_button_save,
-.o_form_view .o_form_button_cancel {
+.o_form_view.o_qr_generator_view .o_form_button_edit,
+.o_form_view.o_qr_generator_view .o_form_button_create,
+.o_form_view.o_qr_generator_view .o_form_button_save,
+.o_form_view.o_qr_generator_view .o_form_button_cancel {
     display: none !important;
 }
 
 /* Centrar correctamente el título del generador QR */
-.o_form_view .oe_title,
-.o_form_view .text-center {
+.o_form_view.o_qr_generator_view .oe_title,
+.o_form_view.o_qr_generator_view .text-center {
     width: 100% !important;
     text-align: center !important;
     display: flex !important;
@@ -44,15 +60,15 @@
     justify-content: center !important;
 }
 
-.o_form_view .oe_title h1,
-.o_form_view .text-center h1 {
+.o_form_view.o_qr_generator_view .oe_title h1,
+.o_form_view.o_qr_generator_view .text-center h1 {
     width: 100% !important;
     text-align: center !important;
     margin: 0 !important;
 }
 
-.o_form_view .oe_title p,
-.o_form_view .text-center p {
+.o_form_view.o_qr_generator_view .oe_title p,
+.o_form_view.o_qr_generator_view .text-center p {
     width: 100% !important;
     text-align: center !important;
     margin: 10px 0 0 0 !important;

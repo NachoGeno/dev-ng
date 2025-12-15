@@ -12,12 +12,108 @@ class PortalStudies(http.Controller):
     Replica la funcionalidad del portal Flask
     """
     
-    @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False)
+    @http.route(
+        [
+            '/my/studies/qr',
+            '/my/studies/qr/<string:access_code>',
+            '/qr',
+            '/qr/<string:access_code>',
+        ],
+        type='http',
+        auth='public',
+        website=True,
+        sitemap=False,
+        methods=['GET'],
+        csrf=False
+    )
+    def public_studies_qr(self, access_code=None, **kw):
+        """
+        Acceso desde QR: GET muestra formulario simple.
+        """
+        access_code = (access_code or kw.get('access_code') or '').strip()
+
+        values = {
+            'dni': '',
+            'code': access_code,
+            'access_code': access_code,
+            'qr_mode': True,
+            'error': None,
+            'success': None,
+        }
+
+        return request.render('medical_portal.portal_studies_qr_simple', values)
+    
+    @http.route(
+        [
+            '/my/studies/qr',
+            '/qr',
+        ],
+        type='http',
+        auth='public',
+        website=True,
+        sitemap=False,
+        methods=['POST'],
+        csrf=False
+    )
+    def public_studies_qr_post(self, **kw):
+        """
+        Acceso desde QR: POST procesa DNI.
+        """
+        dni = kw.get('dni', '').strip()
+        code = (
+            kw.get('access_code')
+            or kw.get('code')
+            or kw.get('study_code')
+            or ''
+        ).strip()
+
+        if not dni:
+            return request.render('medical_portal.portal_studies_qr_simple', {
+                'error': 'Ingrese su DNI',
+                'dni': '',
+                'code': code,
+                'qr_mode': True
+            })
+
+        return request.redirect(f'/my/studies?dni={dni}&access_code={code}')
+    
+    
+    @http.route(
+        ['/my/studies/direct/<string:dni>/<string:access_code>'],
+        type='http',
+        auth='public',
+        website=True,
+        sitemap=False,
+        methods=['GET'],
+        csrf=False
+    )
+    def public_studies_direct(self, dni=None, access_code=None, **kw):
+        """
+        Acceso directo por QR personalizado:
+        /my/studies/direct/<dni>/<access_code>
+        Redirige directamente al PACS usando public_studies_view.
+        """
+        params = {
+            'dni': dni or '',
+            'access_code': access_code or ''
+        }
+        return request.redirect(f"/my/studies?dni={params['dni']}&access_code={params['access_code']}")
+    
+    @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):
         """
         Muestra el formulario público de consulta de estudios
         Similar a la ruta '/' en Flask (app.py línea 24)
         """
+        # Si recibimos un POST aquí (formulario antiguo o acceso directo), lo procesamos
+        if request.httprequest.method == 'POST':
+            return self.public_studies_view(**kw)
+
+        dni_kw = kw.get('dni')
+        code_kw = kw.get('access_code') or kw.get('code')
+        if dni_kw and code_kw:
+            return self.public_studies_view(**kw)
+
         values = {
             'error': kw.get('error'),
             'success': kw.get('success'),
@@ -25,150 +121,75 @@ class PortalStudies(http.Controller):
             'code': kw.get('code', ''),
         }
         
-        return request.render('medical_portal.portal_studies_public', values)
+        return request.render('medical_portal.portal_studies_clean', values)
     
-    @http.route('/my/studies/view', type='http', auth='public', website=True, methods=['POST'], csrf=True)
+    @http.route('/my/studies/view',
+                type='http',
+                auth='public',
+                website=True,
+                methods=['GET', 'POST'],
+                csrf=False)
     def public_studies_view(self, **post):
         """
-        Procesa el formulario y redirige al PACS
-        Similar al POST en Flask (app.py líneas 26-65)
+        GET o POST → procesa DNI + code y redirige al PACS
         """
-        dni = post.get('dni', '').strip()
-        code = post.get('code', '').strip()
-        
-        # Validaciones básicas
+        dni = (post.get('dni')
+               or request.params.get('dni')
+               or '').strip()
+
+        code = (post.get('access_code')
+                or request.params.get('access_code')
+                or '').strip()
+
         if not dni:
             return request.redirect('/my/studies?error=Por+favor+ingrese+su+DNI')
-        
+
         if not code:
             return request.redirect('/my/studies?error=Por+favor+ingrese+el+código+de+estudio')
-        
-        # Validar formato DNI (7-8 dígitos)
+
         if not dni.isdigit() or not (7 <= len(dni) <= 8):
             return request.redirect('/my/studies?error=El+DNI+debe+tener+entre+7+y+8+dígitos')
-        
-        # Buscar y validar código de acceso
-        AccessCode = request.env['medical.study.access.code'].sudo()
-        access_code = AccessCode.search([('code', '=', code)], limit=1)
-        
-        if not access_code:
-            _logger.warning(f"🚫 Código de estudio no encontrado | DNI: {dni} | Código: {code}")
-            
-            # Registrar intento fallido
-            request.env['medical.study.access.log'].sudo().create({
-                'dni': dni,
-                'access_code': code,
-                'success': False,
-                'error_message': 'Código no encontrado',
-                'log_type': 'public_access',
-                'ip_address': request.httprequest.remote_addr,
-                'user_agent': request.httprequest.user_agent.string,
-            })
-            
+
+        global_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code')
+
+        if not global_code or (code.lower() != global_code.lower()):
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
-        
-        # Validar que el código esté activo y vigente
-        is_valid, error_msg = access_code.validate_code(code)
-        
-        if not is_valid:
-            _logger.warning(f"🚫 Código de estudio inválido | DNI: {dni} | Código: {code} | Error: {error_msg}")
-            
-            # Registrar intento fallido
-            access_code.register_usage(
-                success=False,
-                dni=dni,
-                error_message=error_msg
-            )
-            
-            return request.redirect(f'/my/studies?error={error_msg}')
-        
-        _logger.info(f"🧾 Intento de consulta | IP: {request.httprequest.remote_addr} | DNI: {dni} | Código: {code}")
-        
-        # Generar token PACS
+
         PacsConnector = request.env['pacs.connector'].sudo()
         result = PacsConnector.generate_study_token(dni, log_access=False)
-        
+
         if result['success']:
-            _logger.info(f"✅ Enlace generado correctamente | DNI: {dni} | Token parcial: {result['token'][:10]}...")
+            # FORCE: Construir siempre la URL externa manualmente para evitar errores de ruta relativa
+            token = result.get('token')
+            if not token and 'urlToken=' in result.get('url', ''):
+                token = result['url'].split('urlToken=')[-1]
             
-            # Registrar uso exitoso del código
-            access_code.register_usage(
-                success=True,
-                dni=dni
-            )
+            pacs_url = f"https://pacsph.imacsalta.com:777/portal/?urlToken={token}"
             
-            # Crear log adicional con más detalles
-            request.env['medical.study.access.log'].sudo().create({
-                'dni': dni,
-                'access_code': code,
-                'success': True,
-                'pacs_token': result['token'][:10] + '...' if len(result['token']) > 10 else result['token'],
-                'pacs_url': result['url'],
-                'response_time': result.get('response_time'),
-                'log_type': 'public_access',
-                'ip_address': request.httprequest.remote_addr,
-                'user_agent': request.httprequest.user_agent.string,
-            })
+            _logger.info(f"🚀 Redireccionando a: {pacs_url}")
             
-            # Redirigir al PACS
-            return request.redirect(result['url'])
-        else:
-            _logger.warning(f"❌ No se pudo generar enlace | DNI: {dni} | Error: {result.get('error')}")
-            
-            # Registrar fallo
-            access_code.register_usage(
-                success=False,
-                dni=dni,
-                error_message=result.get('error')
-            )
-            
-            error_msg = result.get('error', 'Error al contactar con el servidor de estudios')
-            return request.redirect(f'/my/studies?error={error_msg}')
-    
-    @http.route('/my/studies/iframe/<string:dni>', type='http', auth='public', website=True)
-    def public_studies_iframe(self, dni, **kw):
-        """
-        Versión experimental con iframe para visualizar estudios
-        """
-        # Verificar si el usuario tiene permisos (por sesión o cookie temporal)
-        session_dni = request.session.get('authorized_dni')
-        
-        if not session_dni or session_dni != dni:
-            return request.redirect('/my/studies?error=Sesión+expirada')
-        
-        # Generar token PACS
-        PacsConnector = request.env['pacs.connector'].sudo()
-        result = PacsConnector.generate_study_token(dni)
-        
-        if result['success']:
-            values = {
-                'dni': dni,
-                'pacs_url': result['url'],
-                'viewer_type': 'iframe'
-            }
-            return request.render('medical_portal.study_viewer_iframe', values)
-        else:
-            return request.redirect(f'/my/studies?error={result.get("error")}')
-    
-    @http.route('/my/studies/test', type='http', auth='public', website=True)
-    def test_viewer(self, **kw):
-        """
-        Página de prueba para comparar iframe vs redirección
-        """
-        viewer_type = kw.get('type', 'redirect')
-        dni = kw.get('dni', '12345678')  # DNI de prueba
-        
-        # Solo para desarrollo/testing
-        if not request.env.user.has_group('base.group_system'):
-            return request.redirect('/my/studies')
-        
-        values = {
-            'viewer_type': viewer_type,
-            'dni': dni,
-            'test_mode': True
-        }
-        
-        return request.render('medical_portal.test_viewer', values)
+            # Si es GET (QR Personalizado o Redirección del Formulario), 
+            # usar redirección HTTP estándar para evitar bloqueo de popups
+            if request.httprequest.method == 'GET':
+                 response = request.make_response('', status=303)
+                 response.headers['Location'] = pacs_url
+                 return response
+
+            # Si es POST directo (raro en este flujo pero posible), mantenemos el JS hack por compatibilidad
+            html = f"""
+<html>
+<body>
+<a id='pacs' href="{pacs_url}" target="_blank"></a>
+<script>
+document.getElementById("pacs").click();
+window.location = "/my/studies?success=1&dni={dni}";
+</script>
+</body>
+</html>
+"""
+            return request.make_response(html)
+
+        return request.redirect(f"/my/studies?error={result.get('error','Error')}")
     
     @http.route('/my/studies/statistics', type='json', auth='user')
     def get_statistics(self, **kw):

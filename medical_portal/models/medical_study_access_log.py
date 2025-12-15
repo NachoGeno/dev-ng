@@ -128,17 +128,13 @@ class MedicalStudyAccessLog(models.Model):
             
             record.display_name = ' - '.join(parts)
     
-    @api.depends('partner_id', 'partner_id.is_patient', 'partner_id.is_doctor')
+    @api.depends('partner_id')
     def _compute_user_type(self):
         for record in self:
             if not record.partner_id:
                 record.user_type = 'Anónimo'
-            elif record.partner_id.is_patient:
-                record.user_type = 'Paciente'
-            elif record.partner_id.is_doctor:
-                record.user_type = 'Médico'
             else:
-                record.user_type = 'Usuario'
+                record.user_type = 'Usuario Registrado'
     
     @api.depends('success')
     def _compute_success_icon(self):

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Layout Base para Portales ExtraNet -->
+    <template id="portal_layout_base" name="Portal ExtraNet Base Layout">
+        <t t-call="portal.portal_layout">
+            <t t-set="additional_title" t-value="'Portal GO'"/>
+            <div class="container mt-4">
+                <t t-raw="0"/>
+            </div>
+        </t>
+    </template>
+
+    <!-- Lógica de Redirección en portal.portal_my_home -->
+    <template id="portal_my_home_extranet" inherit_id="portal.portal_my_home" priority="100">
+        
+        <!-- Insertar contenido personalizado si Portal GO está habilitado -->
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-if="user_id.partner_id.enable_portal_go">
+                <!-- El contenido específico será inyectado por cada módulo hijo -->
+                <div id="extranet_portal_content">
+                    <!-- Médicos -->
+                    <t t-if="user_id.partner_id.is_doctor">
+                        <t t-call="extranet_doctor.portal_doctor_home"/>
+                    </t>
+                    <!-- Administrativos -->
+                    <t t-elif="user_id.partner_id.is_administrative">
+                        <t t-call="extranet_admin.portal_admin_home"/>
+                    </t>
+                    <!-- Pacientes -->
+                    <t t-elif="user_id.partner_id.is_patient">
+                        <t t-call="extranet_patient.portal_patient_home"/>
+                    </t>
+                </div>
+            </t>
+        </xpath>
+        
+        <!-- Ocultar documentos estándar si Portal GO está habilitado -->
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="attributes">
+            <attribute name="t-if">not user_id.partner_id.enable_portal_go</attribute>
+        </xpath>
+
+        <!-- Ocultar Footer -->
+        <xpath expr="." position="inside">
+            <style>
+                #footer, .o_footer, footer {
+                    display: none !important;
+                }
+            </style>
+        </xpath>
+    </template>
+
+</odoo>

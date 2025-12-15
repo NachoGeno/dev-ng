@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_extranet_form" model="ir.ui.view">
+        <field name="name">res.partner.extranet.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="mode">primary</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <!-- Roles Checkboxes -->
+            <div name="button_box" position="before">
+                <group>
+                    <group>
+                        <field name="is_patient"/>
+                        <field name="is_doctor"/>
+                        <field name="is_administrative"/>
+                    </group>
+                </group>
+            </div>
+
+            <!-- Ocultar Tipo de Compañía (Radio) -->
+            <field name="company_type" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+
+            <!-- Ocultar Compañía Padre -->
+            <field name="parent_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+
+            <!-- Ocultar Puesto de Trabajo -->
+            <field name="function" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+
+            <!-- Ocultar Sitio Web -->
+            <field name="website" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+
+            <!-- Ocultar Pestañas -->
+            <page name="sales_purchases" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </page>
+            
+            <page name="accounting" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </page>
+            
+            <page name="internal_notes" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </page>
+
+            <page name="geo_location" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </page>
+
+            <!-- Ajustes para Identification Number (VAT) -->
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">DNI / Identificación</attribute>
+                <attribute name="placeholder">Ingrese DNI</attribute>
+            </xpath>
+
+            <!-- Pestaña de Accesos -->
+            <notebook position="inside">
+                <page string="Accesos" name="access_rights">
+                    <group>
+                        <field name="enable_portal_go"/>
+                    </group>
+                </page>
+            </notebook>
+
+            <!-- Agregar Header vacío para forzar la barra de estado/botones -->
+            <xpath expr="//sheet" position="before">
+                <header>
+                </header>
+            </xpath>
+            
+        </field>
+    </record>
+</odoo>

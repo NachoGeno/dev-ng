@@ -109,19 +109,27 @@ class QRGenerator(models.TransientModel):
         IrConfigParameter = self.env['ir.config_parameter'].sudo()
         
         # Obtener URL base
-        base_url = IrConfigParameter.get_param('medical_qr.portal_url', 'https://imacsalta.com/my/studies')
+        base_url = IrConfigParameter.get_param('medical_qr.portal_url', 'https://imacsalta.com/my/studies').rstrip('/')
+        
+        # Asegurar que la URL apunta al portal de estudios
+        if not base_url.endswith('/my/studies'):
+            portal_url = f"{base_url}/my/studies"
+        else:
+            portal_url = base_url
         
         # Obtener código de acceso actual
         access_code = IrConfigParameter.get_param('medical_portal.access_code', '1234')
         
         if self.qr_type == 'generic':
             # QR genérico: usar ruta específica para formulario simplificado
-            url = f"{base_url}/qr?access_code={access_code}"
+            url = f"{portal_url}/qr?access_code={access_code}"
         else:
-            # QR personalizado: pre-llena DNI y código
+            # QR personalizado: apuntar directamente a la vista de validación (view)
             if not self.patient_dni:
                 raise ValueError("DNI del paciente es requerido para QR personalizado")
-            url = f"{base_url}?dni={self.patient_dni}&access_code={access_code}"
+                
+            # Para el personalizado, queremos ir a /my/studies directamente
+            url = f"{portal_url}?dni={self.patient_dni}&access_code={access_code}"
         
         return url
     
@@ -150,6 +158,7 @@ class QRGenerator(models.TransientModel):
                 qr_y = height - 450  # Más abajo para QR más grande
                 instructions_y = qr_y - 250  # Más espacio para texto
                 qr_size = 250  # QR mucho más grande (doble)
+                qr_x = (width - qr_size) / 2  # Centrar QR
                 logo_size = (120, 60)
                 max_text_width = 400  # Ancho máximo del texto
             elif self.paper_format == 'A5':
@@ -158,6 +167,7 @@ class QRGenerator(models.TransientModel):
                 qr_y = height - 320
                 instructions_y = qr_y - 200
                 qr_size = 200  # QR más grande
+                qr_x = (width - qr_size) / 2  # Centrar QR
                 logo_size = (100, 50)
                 max_text_width = 300
             else:  # A6

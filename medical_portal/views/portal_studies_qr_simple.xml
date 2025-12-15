@@ -4,6 +4,13 @@
     <template id="portal_studies_qr_simple" name="Portal QR - Solo DNI">
         <t t-call="website.layout">
             <t t-set="title">Portal Médico - Acceso QR</t>
+            <t t-if="not access_code">
+                <div class="alert alert-danger text-center mt-5">
+                    <h3><i class="fa fa-exclamation-triangle me-2"></i>Código de acceso inválido</h3>
+                    <p>El enlace de acceso no contiene un código de estudio válido.</p>
+                </div>
+                <t t-call="website.assets_frontend" />
+            </t>
             <t t-set="no_footer" t-value="True"/>
             
             <!-- Obtener imagen de fondo desde configuración -->
@@ -60,6 +67,7 @@
                                     </div>
 
                                     <form method="post" action="/my/studies/qr">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto con código de acceso -->
                                         <input type="hidden" name="access_code" t-att-value="access_code"/>
                                         

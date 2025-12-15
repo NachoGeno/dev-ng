@@ -1,0 +1,21 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'ExtraNet - Médicos',
+    'version': '1.0',
+    'category': 'Extra Tools',
+    'summary': 'Portal y gestión de médicos',
+    'description': """
+        Módulo de gestión de médicos para ExtraNet.
+        Proporciona menú, formulario y portal específico para médicos.
+    """,
+    'author': 'Tu Empresa',
+    'website': 'https://www.tuempresa.com',
+    'depends': ['extranet'],
+    'data': [
+        'views/doctor_menu.xml',
+        'views/doctor_portal.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+}

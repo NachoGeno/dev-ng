@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Acción para Administrativos -->
+    <record id="action_extranet_admin" model="ir.actions.act_window">
+        <field name="name">Administrativos</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_administrative', '=', True)]</field>
+        <field name="context" eval="{'default_is_administrative': True, 'default_is_company': False, 'default_company_type': 'person', 'default_l10n_latam_identification_type_id': ref('l10n_ar.it_dni'), 'default_enable_portal_go': True}"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('base.view_partner_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('extranet.view_partner_extranet_form')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un nuevo administrativo
+            </p>
+        </field>
+    </record>
+
+    <!-- Menú Administrativos -->
+    <menuitem 
+        id="menu_extranet_admin"
+        name="Administrativos"
+        action="action_extranet_admin"
+        parent="extranet.menu_extranet_root"
+        sequence="30"/>
+
+</odoo>

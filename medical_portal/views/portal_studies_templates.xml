@@ -31,7 +31,7 @@
                                         <t t-call="medical_portal.portal_notifications"/>
                                         
                                         <!-- Formulario -->
-                                        <form method="post" action="/my/studies/view" class="medical_form">
+                                        <form method="post" action="/my/studies" class="medical_form">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                             
                                             <!-- Campo DNI -->

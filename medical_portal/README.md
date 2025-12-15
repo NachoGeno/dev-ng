@@ -1,4 +1,4 @@
-# 🏥 Medical Portal - Portal Médico para Odoo 19
+# 🏥 Portal Dxi - Portal Médico para Odoo 19
 
 Sistema integral de gestión de estudios médicos con integración PACS Philips Vue Motion para IMAC Salta.
 

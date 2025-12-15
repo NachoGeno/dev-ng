@@ -72,7 +72,7 @@
                                            style="font-family: monospace; font-size: 13px; border: 1px solid var(--bs-border-color, #dee2e6);"/>
                                     <button type="button" 
                                             class="btn btn-outline-primary btn-sm" 
-                                            onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='&lt;i class=&quot;fa fa-check&quot;&gt;&lt;/i&gt; Copiado'; setTimeout(() =&gt; this.innerHTML='&lt;i class=&quot;fa fa-copy&quot;&gt;&lt;/i&gt; Copiar', 2000);">
+                                            onclick="var el = this.previousElementSibling; var text = el.value || el.textContent; navigator.clipboard.writeText(text.trim()); this.innerHTML='&lt;i class=&quot;fa fa-check&quot;&gt;&lt;/i&gt; Copiado'; setTimeout(() =&gt; this.innerHTML='&lt;i class=&quot;fa fa-copy&quot;&gt;&lt;/i&gt; Copiar', 2000);">
                                         <i class="fa fa-copy"></i> Copiar
                                     </button>
                                 </div>
@@ -130,7 +130,7 @@
                                            style="font-family: monospace; font-size: 13px; border: 1px solid var(--bs-border-color, #dee2e6);"/>
                                     <button type="button" 
                                             class="btn btn-outline-primary btn-sm" 
-                                            onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='&lt;i class=&quot;fa fa-check&quot;&gt;&lt;/i&gt; Copiado'; setTimeout(() =&gt; this.innerHTML='&lt;i class=&quot;fa fa-copy&quot;&gt;&lt;/i&gt; Copiar', 2000);">
+                                            onclick="var el = this.previousElementSibling; var text = el.value || el.textContent; navigator.clipboard.writeText(text.trim()); this.innerHTML='&lt;i class=&quot;fa fa-check&quot;&gt;&lt;/i&gt; Copiado'; setTimeout(() =&gt; this.innerHTML='&lt;i class=&quot;fa fa-copy&quot;&gt;&lt;/i&gt; Copiar', 2000);">
                                         <i class="fa fa-copy"></i> Copiar
                                     </button>
                                 </div>
@@ -163,10 +163,10 @@
         <field name="name">qr.main.dashboard</field>
         <field name="model">medical.qr.generator</field>
         <field name="arch" type="xml">
-            <form string="QR" create="false" edit="false" delete="false">
+            <form string="QR" create="false" edit="false" delete="false" class="o_qr_generator_view">
                 <!-- Ocultar completamente el breadcrumb y elementos de navegación -->
                 <style>
-                    .o_control_panel,
+                    .o_qr_generator_view .o_control_panel,
                     .o_control_panel .breadcrumb,
                     .o_control_panel .o_cp_buttons,
                     .o_form_statusbar,

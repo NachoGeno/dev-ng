@@ -2,27 +2,9 @@
 <odoo>
     <!-- Menú Principal -->
     <menuitem id="menu_medical_portal_root" 
-              name="Portal Médico" 
+              name="Portal Dxi" 
               sequence="50"
               web_icon="medical_portal,static/description/icon.png"/>
-    
-    <!-- Acción para ver Partners como Pacientes -->
-    <record id="action_view_patients_basic" model="ir.actions.act_window">
-        <field name="name">Pacientes</field>
-        <field name="res_model">res.partner</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('is_patient', '=', True)]</field>
-        <field name="context">{'default_is_patient': True}</field>
-    </record>
-    
-    <!-- Acción para ver Partners como Médicos -->
-    <record id="action_view_doctors_basic" model="ir.actions.act_window">
-        <field name="name">Médicos</field>
-        <field name="res_model">res.partner</field>
-        <field name="view_mode">list,form</field>
-        <field name="domain">[('is_doctor', '=', True)]</field>
-        <field name="context">{'default_is_doctor': True}</field>
-    </record>
     
     <!-- Vista simple para logs del portal -->
     <record id="view_portal_logs_tree" model="ir.ui.view">
@@ -120,18 +102,6 @@
     </record>
 
     <!-- Submenús -->
-    <menuitem id="menu_patients_basic" 
-              name="Pacientes" 
-              parent="menu_medical_portal_root" 
-              action="action_view_patients_basic" 
-              sequence="10"/>
-              
-    <menuitem id="menu_doctors_basic" 
-              name="Médicos" 
-              parent="menu_medical_portal_root" 
-              action="action_view_doctors_basic" 
-              sequence="20"/>
-              
     <menuitem id="menu_logs_simple" 
               name="Logs de Acceso" 
               parent="menu_medical_portal_root" 

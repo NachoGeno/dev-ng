@@ -3,7 +3,7 @@
     <!-- Template limpio para Portal de Estudios -->
     <template id="portal_studies_clean" name="Portal de Estudios - Hospital Privado">
         <t t-call="website.layout">
-            <t t-set="title">Portal Médico - Consulta de Estudios</t>
+            <t t-set="title">Portal Dxi - Consulta de Estudios</t>
             <t t-set="no_footer" t-value="True"/>
             
             <!-- Variables del contexto - método directo -->
@@ -62,21 +62,10 @@
                                             Hospital Privado de Salta
                                         </h1>
                                         <p class="lead">Complete los datos para ver sus estudios</p>
-                                        
-                                        <!-- DEBUG: Mostrar valores recibidos -->
-                                        <div class="alert alert-warning" t-if="qr_access_code">
-                                            <strong>DEBUG:</strong> Código recibido: <span t-esc="qr_access_code"/>
-                                        </div>
-                                        
-                                        <!-- DEBUG 2: Mostrar si existe la variable -->
-                                        <div class="alert alert-secondary">
-                                            <strong>DEBUG 2:</strong> 
-                                            Variable existe: <span t-if="qr_access_code">SÍ</span><span t-if="not qr_access_code">NO</span>
-                                            | Valor: '<span t-esc="qr_access_code or 'VACIO'"/>'
-                                        </div>
                                     </div>
 
-                                    <form method="post" action="/my/studies">
+                                    <form id="study_form" method="post" action="/my/studies">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto para código de acceso si viene por QR -->
                                         <input type="hidden" name="access_code" t-att-value="qr_access_code" t-if="qr_access_code"/>
                                         
@@ -117,12 +106,40 @@
                                         </div>
 
                                         <div class="text-center mt-4">
-                                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                            <button type="button" id="btn_study" class="btn btn-primary btn-lg px-5">
                                                 <i class="fa fa-search me-2"></i>
                                                 Consultar Estudios
                                             </button>
                                         </div>
                                     </form>
+                                    <script><![CDATA[
+                                    document.getElementById("btn_study").addEventListener("click", function (e) {
+                                        const form = document.getElementById("study_form");
+                                        const formData = new FormData(form);
+
+                                        // Open tab BEFORE AJAX (allowed by browser)
+                                        const newTab = window.open("about:blank", "_blank");
+
+                                        fetch("/my/studies", {
+                                            method: "POST",
+                                            body: formData,
+                                        })
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            if (data.success && data.url) {
+                                                newTab.location = data.url;
+                                                window.location = "/my/studies?success=1&amp;dni=" + formData.get("dni");
+                                            } else {
+                                                newTab.close();
+                                                window.location = "/my/studies?error=1";
+                                            }
+                                        })
+                                        .catch(() => {
+                                            newTab.close();
+                                            window.location = "/my/studies?error=1";
+                                        });
+                                    });
+                                    ]]></script>
                                 </div>
                             </div>
                         </div>

@@ -68,14 +68,12 @@ class QRConfig(models.TransientModel):
         if self.company_logo:
             IrConfigParameter.set_param('medical_qr.company_logo', self.company_logo)
         
+        # Retornar acción de cierre de ventana
         return {
-            'type': 'ir.actions.client',
-            'tag': 'display_notification',
-            'params': {
-                'title': '¡Configuración Guardada!',
-                'message': 'La configuración del generador QR se ha actualizado correctamente.',
+            'type': 'ir.actions.act_window_close',
+            'infos': {
                 'type': 'success',
-                'sticky': False,
+                'message': 'La configuración se ha guardado correctamente.'
             }
         }
     

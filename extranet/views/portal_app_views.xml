@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Vista Kanban -->
+    <record id="view_portal_app_kanban" model="ir.ui.view">
+        <field name="name">extranet.portal.app.kanban</field>
+        <field name="model">extranet.portal.app</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="icon"/>
+                <field name="color"/>
+                <field name="sequence"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <i t-attf-class="fa {{record.icon.raw_value}} fa-3x" 
+                                   t-attf-style="color: {{record.color.raw_value}};"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/>
+                                </strong>
+                                <div class="o_kanban_record_subtitle">
+                                    <field name="description"/>
+                                </div>
+                                <div class="o_kanban_tags_section mt-2">
+                                    <field name="for_patient" widget="boolean_toggle" 
+                                           options="{'terminology': 'active'}"/>
+                                    <span class="badge badge-pill badge-info" t-if="record.for_patient.raw_value">Pacientes</span>
+                                    <span class="badge badge-pill badge-success" t-if="record.for_doctor.raw_value">Médicos</span>
+                                    <span class="badge badge-pill badge-warning" t-if="record.for_admin.raw_value">Admin</span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Vista Lista -->
+    <record id="view_portal_app_tree" model="ir.ui.view">
+        <field name="name">extranet.portal.app.tree</field>
+        <field name="model">extranet.portal.app</field>
+        <field name="arch" type="xml">
+            <list string="Aplicaciones del Portal" default_order="sequence">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="icon"/>
+                <field name="for_patient"/>
+                <field name="for_doctor"/>
+                <field name="for_admin"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="view_portal_app_form" model="ir.ui.view">
+        <field name="name">extranet.portal.app.form</field>
+        <field name="model">extranet.portal.app</field>
+        <field name="arch" type="xml">
+            <form string="Aplicación del Portal">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_app" type="object" 
+                                class="oe_stat_button" icon="fa-external-link"
+                                string="Abrir App"/>
+                    </div>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" 
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Nombre de la Aplicación"/>
+                        <h1>
+                            <field name="name" placeholder="Ej: Mi Aplicación"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="icon" placeholder="fa-cube"/>
+                            <field name="color" widget="color"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="url" placeholder="/my/myapp"/>
+                            <field name="action_id"/>
+                            <field name="menu_id"/>
+                        </group>
+                    </group>
+                    <group string="Descripción">
+                        <field name="description" nolabel="1" placeholder="Descripción de la aplicación..."/>
+                    </group>
+                    <group string="Visibilidad por Rol">
+                        <group>
+                            <field name="for_patient"/>
+                            <field name="for_doctor"/>
+                        </group>
+                        <group>
+                            <field name="for_admin"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista de Búsqueda -->
+    <record id="view_portal_app_search" model="ir.ui.view">
+        <field name="name">extranet.portal.app.search</field>
+        <field name="model">extranet.portal.app</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Aplicaciones">
+                <field name="name"/>
+                <field name="description"/>
+                <filter string="Pacientes" name="for_patient" domain="[('for_patient', '=', True)]"/>
+                <filter string="Médicos" name="for_doctor" domain="[('for_doctor', '=', True)]"/>
+                <filter string="Administrativos" name="for_admin" domain="[('for_admin', '=', True)]"/>
+                <separator/>
+                <filter string="Archivados" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Agrupar Por">
+                    <filter string="Secuencia" name="group_sequence" context="{'group_by': 'sequence'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="action_portal_app" model="ir.actions.act_window">
+        <field name="name">Aplicaciones del Portal</field>
+        <field name="res_model">extranet.portal.app</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear una nueva aplicación para el portal
+            </p>
+            <p>
+                Las aplicaciones aparecerán en los portales según los roles asignados.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menú -->
+    <menuitem 
+        id="menu_portal_apps"
+        name="Aplicaciones Portal"
+        parent="extranet.menu_extranet_root"
+        action="action_portal_app"
+        sequence="100"/>
+
+</odoo>

@@ -3,7 +3,7 @@
         <!-- Configuración PACS -->
         <record id="config_pacs_base_url" model="ir.config_parameter">
             <field name="key">medical_portal.pacs_base_url</field>
-            <field name="value">https://pacsph.imacsalta.com:777/portal</field>
+            <field name="value">https://pacs.hospitalprivadosalta.ar/portal</field>
         </record>
         
         <record id="config_pacs_username" model="ir.config_parameter">

@@ -164,7 +164,7 @@ class PortalStudies(http.Controller):
             if not token and 'urlToken=' in result.get('url', ''):
                 token = result['url'].split('urlToken=')[-1]
             
-            pacs_url = f"https://pacsph.imacsalta.com:777/portal/?urlToken={token}"
+            pacs_url = f"https://pacs.hospitalprivadosalta.ar/portal/?urlToken={token}"
             
             _logger.info(f"🚀 Redireccionando a: {pacs_url}")
             

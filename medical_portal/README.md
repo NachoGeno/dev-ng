@@ -62,7 +62,7 @@ python odoo-bin -c odoo.conf -d database -u medical_portal --stop-after-init
 ### Parámetros PACS
 | Parámetro | Valor por Defecto | Descripción |
 |-----------|------------------|-------------|
-| URL Base | https://pacsph.imacsalta.com:777/portal | URL del servidor PACS |
+| URL Base | https://pacs.hospitalprivadosalta.ar/portal | URL del servidor PACS |
 | Usuario | pegasus | Usuario de autenticación |
 | Contraseña | pegasus1 | Contraseña de autenticación |
 | Timeout | 10 segundos | Tiempo máximo de espera |

@@ -40,6 +40,13 @@ class MedicalStudyAccessLog(models.Model):
         ('revocation', 'Revocación'),
         ('error', 'Error')
     ], string='Tipo de Log', default='public_access', required=True)
+
+    access_source = fields.Selection([
+        ('manual', 'Portal Web (Manual)'),
+        ('qr_generic', 'QR Genérico'),
+        ('qr_personalized', 'QR Personalizado'),
+        ('api', 'API / Externo')
+    ], string='Origen', default='manual', help='Origen del acceso')
     
     # Información de acceso
     ip_address = fields.Char(
@@ -184,7 +191,14 @@ class MedicalStudyAccessLog(models.Model):
                     
                     # Capturar IP si no está definida
                     if not vals.get('ip_address'):
-                        vals['ip_address'] = http_request.environ.get('REMOTE_ADDR', '')
+                        # Prioridad: X-Forwarded-For > X-Real-IP > Remote-Addr
+                        x_forwarded = http_request.environ.get('HTTP_X_FORWARDED_FOR', '')
+                        if x_forwarded:
+                            # Puede contener múltiples IPs "client, proxy1, proxy2", tomamos la primera
+                            vals['ip_address'] = x_forwarded.split(',')[0].strip()
+                        else:
+                            vals['ip_address'] = http_request.environ.get('HTTP_X_REAL_IP', 
+                                               http_request.environ.get('REMOTE_ADDR', ''))
                     
                     # Capturar User Agent si no está definido
                     if not vals.get('user_agent'):

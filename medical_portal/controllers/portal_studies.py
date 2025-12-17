@@ -75,7 +75,7 @@ class PortalStudies(http.Controller):
                 'qr_mode': True
             })
 
-        return request.redirect(f'/my/studies?dni={dni}&access_code={code}')
+        return request.redirect(f'/my/studies?dni={dni}&access_code={code}&source=qr_generic')
     
     
     @http.route(
@@ -97,7 +97,7 @@ class PortalStudies(http.Controller):
             'dni': dni or '',
             'access_code': access_code or ''
         }
-        return request.redirect(f"/my/studies?dni={params['dni']}&access_code={params['access_code']}")
+        return request.redirect(f"/my/studies?dni={params['dni']}&access_code={params['access_code']}&source=qr_personalized")
     
     @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):
@@ -119,6 +119,7 @@ class PortalStudies(http.Controller):
             'success': kw.get('success'),
             'dni': kw.get('dni', ''),
             'code': kw.get('code', ''),
+            'source': kw.get('source', 'manual'),
         }
         
         return request.render('medical_portal.portal_studies_clean', values)
@@ -143,6 +144,10 @@ class PortalStudies(http.Controller):
                 or request.params.get('access_code')
                 or '').strip()
 
+        access_source = (post.get('source') 
+                         or request.params.get('source') 
+                         or 'manual')
+
         def return_json(data):
             return request.make_response(
                 json.dumps(data),
@@ -162,13 +167,20 @@ class PortalStudies(http.Controller):
             return request.redirect('/my/studies?error=El+DNI+debe+tener+entre+7+y+8+dígitos')
 
         global_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code')
+        if global_code:
+            global_code = global_code.strip()
 
         if not global_code or (code.lower() != global_code.lower()):
             if is_ajax: return return_json({'success': False, 'error': 'Código de estudio inválido'})
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
 
+        # Detectar usuario logueado
+        partner_id = None
+        if not request.env.user._is_public():
+            partner_id = request.env.user.partner_id.id
+
         PacsConnector = request.env['pacs.connector'].sudo()
-        result = PacsConnector.generate_study_token(dni, log_access=True)
+        result = PacsConnector.generate_study_token(dni, log_access=True, access_source=access_source, partner_id=partner_id)
 
         if result['success']:
             # FORCE: Construir siempre la URL externa manualmente para evitar errores de ruta relativa

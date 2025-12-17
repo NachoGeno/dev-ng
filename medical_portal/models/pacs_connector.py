@@ -42,7 +42,7 @@ class PacsConnector(models.TransientModel):
         return config
     
     @api.model
-    def generate_study_token(self, dni, log_access=True, partner_id=None):
+    def generate_study_token(self, dni, log_access=True, partner_id=None, access_source='manual'):
         """
         Genera un token de acceso al PACS para un DNI específico
         Replica la funcionalidad del portal Flask (app.py líneas 36-57)
@@ -50,6 +50,7 @@ class PacsConnector(models.TransientModel):
         :param dni: DNI del paciente
         :param log_access: Si debe crear un log del acceso
         :param partner_id: ID del partner que solicita el acceso
+        :param access_source: Origen del acceso (manual, qr_generic, qr_personalized)
         :return: dict con success, token, url y posible error
         """
         if not dni:
@@ -79,7 +80,7 @@ class PacsConnector(models.TransientModel):
         }
         
         if config['enable_logging']:
-            _logger.info(f"🔐 PACS Request - DNI: {dni} | URL: {service_url}")
+            _logger.info(f"🔐 PACS Request - DNI: {dni} | Source: {access_source} | URL: {service_url}")
         
         try:
             # Realizar petición al PACS
@@ -112,7 +113,8 @@ class PacsConnector(models.TransientModel):
                         token=token,
                         url=viewer_url,
                         response_time=response_time,
-                        partner_id=partner_id
+                        partner_id=partner_id,
+                        access_source=access_source
                     )
                 
                 return {
@@ -134,7 +136,8 @@ class PacsConnector(models.TransientModel):
                         success=False,
                         error=error_msg,
                         response_time=response_time,
-                        partner_id=partner_id
+                        partner_id=partner_id,
+                        access_source=access_source
                     )
                 
                 return {
@@ -151,7 +154,8 @@ class PacsConnector(models.TransientModel):
                     dni=dni,
                     success=False,
                     error=error_msg,
-                    partner_id=partner_id
+                    partner_id=partner_id,
+                    access_source=access_source
                 )
             
             return {
@@ -168,7 +172,8 @@ class PacsConnector(models.TransientModel):
                     dni=dni,
                     success=False,
                     error=error_msg,
-                    partner_id=partner_id
+                    partner_id=partner_id,
+                    access_source=access_source
                 )
             
             return {
@@ -185,7 +190,8 @@ class PacsConnector(models.TransientModel):
                     dni=dni,
                     success=False,
                     error=error_msg,
-                    partner_id=partner_id
+                    partner_id=partner_id,
+                    access_source=access_source
                 )
             
             return {
@@ -202,7 +208,8 @@ class PacsConnector(models.TransientModel):
                     dni=dni,
                     success=False,
                     error=error_msg,
-                    partner_id=partner_id
+                    partner_id=partner_id,
+                    access_source=access_source
                 )
             
             return {
@@ -211,7 +218,7 @@ class PacsConnector(models.TransientModel):
             }
     
     def _log_pacs_access(self, dni, success, token=None, url=None, error=None, 
-                        response_time=None, partner_id=None):
+                        response_time=None, partner_id=None, access_source='manual'):
         """
         Registra el acceso al PACS en el log
         """
@@ -220,7 +227,8 @@ class PacsConnector(models.TransientModel):
         log_values = {
             'dni': dni,
             'success': success,
-            'log_type': 'patient_access' if partner_id else 'public_access'
+            'log_type': 'patient_access' if partner_id else 'public_access',
+            'access_source': access_source
         }
         
         if partner_id:

@@ -12,6 +12,7 @@
                   create="false">
                 <field name="create_date" string="Fecha/Hora"/>
                 <field name="log_type"/>
+                <field name="access_source"/>
                 <field name="partner_id"/>
                 <field name="user_type"/>
                 <field name="dni"/>
@@ -51,6 +52,7 @@
                         <group string="Información General">
                             <field name="create_date" string="Fecha/Hora"/>
                             <field name="log_type"/>
+                            <field name="access_source"/>
                             <field name="partner_id"/>
                             <field name="user_type"/>
                             <field name="dni"/>
@@ -131,6 +133,11 @@
                 <filter string="Acceso Médico" name="doctor" domain="[('log_type', '=', 'doctor_access')]"/>
                 <filter string="Autorizaciones" name="auth" domain="[('log_type', '=', 'authorization')]"/>
                 <filter string="Revocaciones" name="revoke" domain="[('log_type', '=', 'revocation')]"/>
+                <separator/>
+                <filter string="Portal Manual" name="source_manual" domain="[('access_source', '=', 'manual')]"/>
+                <filter string="QR Genérico" name="source_qr_generic" domain="[('access_source', '=', 'qr_generic')]"/>
+                <filter string="QR Personalizado" name="source_qr_personalized" domain="[('access_source', '=', 'qr_personalized')]"/>
+                <filter string="API" name="source_api" domain="[('access_source', '=', 'api')]"/>
                 <separator/>
                 <filter string="Hoy" name="today" domain="[('create_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
                 <filter string="Última Semana" name="week" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>

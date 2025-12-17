@@ -68,6 +68,8 @@
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto para código de acceso si viene por QR -->
                                         <input type="hidden" name="access_code" t-att-value="qr_access_code" t-if="qr_access_code"/>
+                                        <!-- Campo oculto para origen -->
+                                        <input type="hidden" name="source" t-att-value="source or 'manual'"/>
                                         
                                         <div class="row">
                                             <!-- Campo DNI - ancho completo si viene por QR -->

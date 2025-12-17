@@ -1,0 +1,45 @@
+# =========================
+# Python / Odoo
+# =========================
+__pycache__/
+*.pyc
+*.pyo
+
+# =========================
+# Odoo runtime
+# =========================
+*.log
+*.pid
+*.swp
+*.swo
+*~
+*tmp*
+
+# Filestore & sessions
+filestore/
+.sessions/
+.session/
+
+# =========================
+# Environment
+# =========================
+.env
+.env.*
+venv/
+.venv/
+ENV/
+
+# =========================
+# IDE / OS
+# =========================
+.DS_Store
+.vscode/
+.idea/
+
+# =========================
+# Backups / dumps
+# =========================
+*.bak
+*.backup
+*.dump
+*.sql

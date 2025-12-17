@@ -133,6 +133,8 @@ class PortalStudies(http.Controller):
         """
         GET o POST → procesa DNI + code y redirige al PACS
         """
+        is_ajax = post.get('ajax') or request.params.get('ajax')
+        
         dni = (post.get('dni')
                or request.params.get('dni')
                or '').strip()
@@ -141,22 +143,32 @@ class PortalStudies(http.Controller):
                 or request.params.get('access_code')
                 or '').strip()
 
+        def return_json(data):
+            return request.make_response(
+                json.dumps(data),
+                headers={'Content-Type': 'application/json'}
+            )
+
         if not dni:
+            if is_ajax: return return_json({'success': False, 'error': 'Por favor ingrese su DNI'})
             return request.redirect('/my/studies?error=Por+favor+ingrese+su+DNI')
 
         if not code:
+            if is_ajax: return return_json({'success': False, 'error': 'Por favor ingrese el código de estudio'})
             return request.redirect('/my/studies?error=Por+favor+ingrese+el+código+de+estudio')
 
         if not dni.isdigit() or not (7 <= len(dni) <= 8):
+            if is_ajax: return return_json({'success': False, 'error': 'El DNI debe tener entre 7 y 8 dígitos'})
             return request.redirect('/my/studies?error=El+DNI+debe+tener+entre+7+y+8+dígitos')
 
         global_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code')
 
         if not global_code or (code.lower() != global_code.lower()):
+            if is_ajax: return return_json({'success': False, 'error': 'Código de estudio inválido'})
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
 
         PacsConnector = request.env['pacs.connector'].sudo()
-        result = PacsConnector.generate_study_token(dni, log_access=False)
+        result = PacsConnector.generate_study_token(dni, log_access=True)
 
         if result['success']:
             # FORCE: Construir siempre la URL externa manualmente para evitar errores de ruta relativa
@@ -167,6 +179,9 @@ class PortalStudies(http.Controller):
             pacs_url = f"https://pacs.hospitalprivadosalta.ar/portal/?urlToken={token}"
             
             _logger.info(f"🚀 Redireccionando a: {pacs_url}")
+            
+            if is_ajax:
+                return return_json({'success': True, 'url': pacs_url})
             
             # Si es GET (QR Personalizado o Redirección del Formulario), 
             # usar redirección HTTP estándar para evitar bloqueo de popups
@@ -188,6 +203,9 @@ window.location = "/my/studies?success=1&dni={dni}";
 </html>
 """
             return request.make_response(html)
+
+        if is_ajax:
+            return return_json({'success': False, 'error': result.get('error', 'Error desconocido')})
 
         return request.redirect(f"/my/studies?error={result.get('error','Error')}")
     

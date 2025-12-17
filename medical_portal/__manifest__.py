@@ -36,7 +36,7 @@ Portal integral para gestión de estudios médicos con integración PACS.
         # Vistas QR
         'views/qr_views.xml',
 
-        # Menú
+        # Menú y vistas básicas
         'views/menu_basic.xml',
 
         # Portal simple y portal extendido

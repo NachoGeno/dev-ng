@@ -22,8 +22,10 @@
                 <field name="create_date" string="Fecha/Hora"/>
                 <field name="dni" string="DNI"/>
                 <field name="partner_id" string="Usuario" optional="show"/>
+                <field name="user_type" string="Tipo Usuario" optional="hide"/>
+                <field name="access_source" string="Origen"/>
                 <field name="ip_address" string="IP Pública"/>
-                <field name="description" string="Navegador y Ubicación"/>
+                <field name="user_agent" string="Navegador"/>
                 <field name="success" string="✓" widget="boolean"/>
             </list>
         </field>
@@ -42,19 +44,18 @@
                             <field name="create_date" string="Fecha/Hora" readonly="1"/>
                             <field name="dni" string="DNI" readonly="1"/>
                             <field name="access_code" string="Código Usado" readonly="1"/>
+                            <field name="access_source" string="Origen" readonly="1"/>
                             <field name="success" string="Exitoso" readonly="1"/>
                         </group>
                         <group string="Usuario">
                             <field name="partner_id" string="Usuario Registrado" readonly="1"/>
-                            <field name="log_type" string="Tipo" readonly="1" invisible="1"/>
+                            <field name="user_type" string="Tipo de Usuario" readonly="1"/>
+                            <field name="log_type" string="Tipo Log" readonly="1" invisible="1"/>
                         </group>
                     </group>
                     <group string="Información Técnica">
                         <field name="ip_address" string="IP Pública" readonly="1"/>
-                        <field name="description" string="Navegador y Ubicación" readonly="1"/>
-                    </group>
-                    <group string="Detalles Técnicos (User Agent Completo)" invisible="1">
-                        <field name="user_agent" string="User Agent Completo" readonly="1"/>
+                        <field name="user_agent" string="Navegador (User Agent)" readonly="1"/>
                     </group>
                 </sheet>
             </form>
@@ -75,6 +76,10 @@
                 <filter string="Exitosos" name="success" domain="[('success', '=', True)]"/>
                 <filter string="Fallidos" name="failed" domain="[('success', '=', False)]"/>
                 <separator/>
+                <filter string="Portal Manual" name="source_manual" domain="[('access_source', '=', 'manual')]"/>
+                <filter string="QR Genérico" name="source_qr_generic" domain="[('access_source', '=', 'qr_generic')]"/>
+                <filter string="QR Personalizado" name="source_qr_personalized" domain="[('access_source', '=', 'qr_personalized')]"/>
+                <separator/>
                 <filter string="Hoy" name="today" domain="[('create_date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
                 <filter string="Esta Semana" name="week" domain="[('create_date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
                 <filter string="Este Mes" name="month" domain="[('create_date', '&gt;=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d 00:00:00'))]"/>
@@ -89,7 +94,7 @@
         <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_portal_logs_tree"/>
         <field name="search_view_id" ref="view_portal_logs_search"/>
-        <field name="domain">[('log_type', '=', 'public_access')]</field>
+        <field name="domain">['|', ('log_type', '=', 'public_access'), ('log_type', '=', 'patient_access')]</field>
         <field name="context">{'search_default_today': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_empty_folder">
@@ -100,6 +105,57 @@
             </p>
         </field>
     </record>
+    
+    <!-- Vista Graph para Estadísticas -->
+    <record id="view_portal_logs_graph" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.graph</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <graph string="Estadísticas de Acceso por Tipo" type="bar">
+                <field name="access_source"/>
+            </graph>
+        </field>
+    </record>
+    
+    <!-- Vista Pivot para Estadísticas -->
+    <record id="view_portal_logs_pivot" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.pivot</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Estadísticas de Acceso" display_quantity="true">
+                <field name="access_source" type="row"/>
+                <field name="success_display" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <!-- Acción para Estadísticas/Reportes -->
+    <record id="action_portal_stats" model="ir.actions.act_window">
+        <field name="name">Reportes de Acceso</field>
+        <field name="res_model">medical.study.access.log</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_portal_logs_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_portal_logs_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_portal_logs_tree')}),
+        ]"/>
+        <field name="search_view_id" ref="view_portal_logs_search"/>
+        <field name="domain">['|', ('log_type', '=', 'public_access'), ('log_type', '=', 'patient_access')]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay datos de acceso para mostrar
+            </p>
+            <p>
+                Las estadísticas se generan automáticamente a partir de los accesos al portal.<br/>
+                <strong>Filtros disponibles:</strong><br/>
+                • Por tipo de acceso: QR Genérico, QR Personalizado, Portal Manual<br/>
+                • Logs exitosos vs fallidos<br/>
+                • Filtro de fecha personalizado
+            </p>
+        </field>
+    </record>
 
     <!-- Submenús -->
     <menuitem id="menu_logs_simple" 
@@ -107,6 +163,12 @@
               parent="menu_medical_portal_root" 
               action="action_medical_portal_logs" 
               sequence="30"/>
+    
+    <menuitem id="menu_reports" 
+              name="Reportes" 
+              parent="menu_medical_portal_root" 
+              action="action_portal_stats" 
+              sequence="35"/>
     
     <!-- Vista de lista para Portal Rápido -->
     <record id="view_portal_rapido_list" model="ir.ui.view">

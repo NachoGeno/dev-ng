@@ -129,7 +129,8 @@ class QRGenerator(models.TransientModel):
                 raise ValueError("DNI del paciente es requerido para QR personalizado")
                 
             # Para el personalizado, queremos ir a /my/studies directamente
-            url = f"{portal_url}?dni={self.patient_dni}&access_code={access_code}"
+            # AGREGADO: source=qr_personalized para diferenciar en los logs
+            url = f"{portal_url}?dni={self.patient_dni}&access_code={access_code}&source=qr_personalized"
         
         return url
     

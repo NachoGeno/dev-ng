@@ -66,6 +66,9 @@ class PortalStudies(http.Controller):
             or kw.get('study_code')
             or ''
         ).strip()
+        source = kw.get('source', 'qr_generic')
+
+        _logger.info(f"[QR_POST] DNI: {dni}, Code: {code}, Source: {source}")
 
         if not dni:
             return request.render('medical_portal.portal_studies_qr_simple', {
@@ -75,7 +78,9 @@ class PortalStudies(http.Controller):
                 'qr_mode': True
             })
 
-        return request.redirect(f'/my/studies?dni={dni}&access_code={code}')
+        redirect_url = f'/my/studies?dni={dni}&access_code={code}&source={source}'
+        _logger.info(f"[QR_POST] Redirecting to: {redirect_url}")
+        return request.redirect(redirect_url)
     
     
     @http.route(
@@ -97,7 +102,9 @@ class PortalStudies(http.Controller):
             'dni': dni or '',
             'access_code': access_code or ''
         }
-        return request.redirect(f"/my/studies?dni={params['dni']}&access_code={params['access_code']}")
+        redirect_url = f"/my/studies?dni={params['dni']}&access_code={params['access_code']}&source=qr_personalized"
+        _logger.info(f"[QR_PERSONALIZED] Redirecting to: {redirect_url}")
+        return request.redirect(redirect_url)
     
     @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):
@@ -105,13 +112,20 @@ class PortalStudies(http.Controller):
         Muestra el formulario público de consulta de estudios
         Similar a la ruta '/' en Flask (app.py línea 24)
         """
+        _logger.info(f"[FORM] Called - Method: {request.httprequest.method}, Params: {kw}")
+        
         # Si recibimos un POST aquí (formulario antiguo o acceso directo), lo procesamos
         if request.httprequest.method == 'POST':
+            _logger.info(f"[FORM] POST detected, calling public_studies_view")
             return self.public_studies_view(**kw)
 
         dni_kw = kw.get('dni')
         code_kw = kw.get('access_code') or kw.get('code')
+        source_kw = kw.get('source')
+        _logger.info(f"[FORM] GET - DNI: {dni_kw}, Code: {code_kw}, Source: {source_kw}")
+        
         if dni_kw and code_kw:
+            _logger.info(f"[FORM] DNI and Code present, calling public_studies_view")
             return self.public_studies_view(**kw)
 
         values = {
@@ -119,6 +133,7 @@ class PortalStudies(http.Controller):
             'success': kw.get('success'),
             'dni': kw.get('dni', ''),
             'code': kw.get('code', ''),
+            'source': kw.get('source', 'manual'),
         }
         
         return request.render('medical_portal.portal_studies_clean', values)
@@ -143,32 +158,101 @@ class PortalStudies(http.Controller):
                 or request.params.get('access_code')
                 or '').strip()
 
+        # Determinar origen del acceso
+        access_source = (post.get('source') or request.params.get('source'))
+
+        _logger.info(f"[VIEW] Method: {request.httprequest.method}, DNI: {dni}, Code: {code}, Source: {access_source}")
+        _logger.info(f"[VIEW] POST params: {post}")
+        _logger.info(f"[VIEW] REQUEST params: {dict(request.params)}")
+
+        if not access_source:
+            # Si no viene explícito el origen:
+            # 1. Si es GET y tiene datos completos -> Es un link directo (QR Personalizado antiguo o bookmark)
+            # 2. Si es POST -> Es manual (el form trae el hidden, pero por seguridad fallback a manual)
+            if request.httprequest.method == 'GET' and dni and code:
+                access_source = 'qr_personalized'
+            else:
+                access_source = 'manual'
+        
+        _logger.info(f"[VIEW] FINAL access_source: {access_source}")
+
         def return_json(data):
             return request.make_response(
                 json.dumps(data),
                 headers={'Content-Type': 'application/json'}
             )
 
+        # Detectar usuario logueado para logs
+        partner_id = None
+        if not request.env.user._is_public():
+            partner_id = request.env.user.partner_id.id
+        
+        AccessLog = request.env['medical.study.access.log'].sudo()
+        
         if not dni:
-            if is_ajax: return return_json({'success': False, 'error': 'Por favor ingrese su DNI'})
+            error_msg = 'Por favor ingrese su DNI'
+            _logger.info(f"[ERROR_LOG] access_source: {access_source}, error: {error_msg}")
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=Por+favor+ingrese+su+DNI')
 
         if not code:
-            if is_ajax: return return_json({'success': False, 'error': 'Por favor ingrese el código de estudio'})
+            error_msg = 'Por favor ingrese el código de estudio'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=Por+favor+ingrese+el+código+de+estudio')
 
         if not dni.isdigit() or not (7 <= len(dni) <= 8):
-            if is_ajax: return return_json({'success': False, 'error': 'El DNI debe tener entre 7 y 8 dígitos'})
+            error_msg = 'El DNI debe tener entre 7 y 8 dígitos'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=El+DNI+debe+tener+entre+7+y+8+dígitos')
 
         global_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code')
+        if global_code:
+            global_code = global_code.strip()
 
         if not global_code or (code.lower() != global_code.lower()):
-            if is_ajax: return return_json({'success': False, 'error': 'Código de estudio inválido'})
+            error_msg = 'Código de estudio inválido'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
 
         PacsConnector = request.env['pacs.connector'].sudo()
-        result = PacsConnector.generate_study_token(dni, log_access=True)
+        _logger.info(f"[SUCCESS] Calling generate_study_token with access_source: {access_source}")
+        result = PacsConnector.generate_study_token(dni, log_access=True, access_source=access_source, partner_id=partner_id)
 
         if result['success']:
             # FORCE: Construir siempre la URL externa manualmente para evitar errores de ruta relativa

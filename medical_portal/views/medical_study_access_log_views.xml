@@ -114,6 +114,31 @@
         </field>
     </record>
     
+    <!-- Vista Pivot para Reportes/Estadísticas -->
+    <record id="view_study_access_log_pivot_stats" model="ir.ui.view">
+        <field name="name">medical.study.access.log.pivot.stats</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <pivot string="Estadísticas de Acceso" sample="1">
+                <field name="create_date" interval="day" type="row"/>
+                <field name="access_source" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <!-- Vista Graph para Reportes - Barras -->
+    <record id="view_study_access_log_graph_stats" model="ir.ui.view">
+        <field name="name">medical.study.access.log.graph.stats</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <graph string="Estadísticas de Acceso" type="bar" sample="1">
+                <field name="access_source"/>
+            </graph>
+        </field>
+    </record>
+    
     <!-- Vista Search de Logs -->
     <record id="view_study_access_log_search" model="ir.ui.view">
         <field name="name">medical.study.access.log.search</field>
@@ -124,31 +149,14 @@
                 <field name="dni"/>
                 <field name="access_code"/>
                 <field name="ip_address"/>
-                <separator/>
                 <filter string="Exitosos" name="success" domain="[('success', '=', True)]"/>
                 <filter string="Fallidos" name="failed" domain="[('success', '=', False)]"/>
-                <separator/>
-                <filter string="Acceso Público" name="public" domain="[('log_type', '=', 'public_access')]"/>
-                <filter string="Acceso Paciente" name="patient" domain="[('log_type', '=', 'patient_access')]"/>
-                <filter string="Acceso Médico" name="doctor" domain="[('log_type', '=', 'doctor_access')]"/>
-                <filter string="Autorizaciones" name="auth" domain="[('log_type', '=', 'authorization')]"/>
-                <filter string="Revocaciones" name="revoke" domain="[('log_type', '=', 'revocation')]"/>
                 <separator/>
                 <filter string="Portal Manual" name="source_manual" domain="[('access_source', '=', 'manual')]"/>
                 <filter string="QR Genérico" name="source_qr_generic" domain="[('access_source', '=', 'qr_generic')]"/>
                 <filter string="QR Personalizado" name="source_qr_personalized" domain="[('access_source', '=', 'qr_personalized')]"/>
-                <filter string="API" name="source_api" domain="[('access_source', '=', 'api')]"/>
-                <separator/>
-                <filter string="Hoy" name="today" domain="[('create_date', '>=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
-                <filter string="Última Semana" name="week" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
-                <filter string="Último Mes" name="month" domain="[('create_date', '>=', (context_today() - datetime.timedelta(days=30)).strftime('%Y-%m-%d'))]"/>
-                <separator/>
-                <group string="Agrupar Por">
-                    <filter string="Fecha" name="group_by_date" context="{'group_by': 'create_date:day'}"/>
-                    <filter string="Tipo de Log" name="group_by_type" context="{'group_by': 'log_type'}"/>
-                    <filter string="Usuario" name="group_by_partner" context="{'group_by': 'partner_id'}"/>
-                    <filter string="DNI" name="group_by_dni" context="{'group_by': 'dni'}"/>
-                    <filter string="Código" name="group_by_code" context="{'group_by': 'access_code'}"/>
+                <group expand="0" string="Agrupar Por">
+                    <filter string="Origen" name="group_by_source" context="{'group_by': 'access_source'}"/>
                     <filter string="Estado" name="group_by_success" context="{'group_by': 'success'}"/>
                 </group>
             </search>
@@ -161,7 +169,7 @@
         <field name="res_model">medical.study.access.log</field>
         <field name="view_mode">list,form,graph,pivot</field>
         <field name="search_view_id" ref="view_study_access_log_search"/>
-        <field name="context">{'search_default_today': 1}</field>
+        <field name="context">{}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 No hay logs de acceso registrados
@@ -202,5 +210,27 @@
         <field name="interval_type">weeks</field>
         <field name="numbercall">-1</field>
         <field name="active" eval="False"/>
+    </record>
+    
+    <!-- Acción para Reportes/Estadísticas -->
+    <record id="action_study_access_stats" model="ir.actions.act_window">
+        <field name="name">Reportes de Acceso</field>
+        <field name="res_model">medical.study.access.log</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="view_id" ref="view_study_access_log_graph_stats"/>
+        <field name="search_view_id" ref="view_study_access_log_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay datos de acceso para mostrar
+            </p>
+            <p>
+                Las estadísticas se generan automáticamente a partir de los accesos al portal.<br/>
+                <strong>Filtros disponibles:</strong><br/>
+                • Por tipo de acceso: QR Genérico, QR Personalizado, Portal Manual<br/>
+                • Logs exitosos vs fallidos<br/>
+                • Filtro de fecha usando el campo "Fecha de Creación"
+            </p>
+        </field>
     </record>
 </odoo>

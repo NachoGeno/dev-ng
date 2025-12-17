@@ -105,6 +105,57 @@
             </p>
         </field>
     </record>
+    
+    <!-- Vista Graph para Estadísticas -->
+    <record id="view_portal_logs_graph" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.graph</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <graph string="Estadísticas de Acceso por Tipo" type="bar">
+                <field name="access_source"/>
+            </graph>
+        </field>
+    </record>
+    
+    <!-- Vista Pivot para Estadísticas -->
+    <record id="view_portal_logs_pivot" model="ir.ui.view">
+        <field name="name">medical.study.access.log.portal.pivot</field>
+        <field name="model">medical.study.access.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Estadísticas de Acceso" display_quantity="true">
+                <field name="access_source" type="row"/>
+                <field name="success" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    
+    <!-- Acción para Estadísticas/Reportes -->
+    <record id="action_portal_stats" model="ir.actions.act_window">
+        <field name="name">Reportes de Acceso</field>
+        <field name="res_model">medical.study.access.log</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_portal_logs_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_portal_logs_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_portal_logs_tree')}),
+        ]"/>
+        <field name="search_view_id" ref="view_portal_logs_search"/>
+        <field name="domain">['|', ('log_type', '=', 'public_access'), ('log_type', '=', 'patient_access')]</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay datos de acceso para mostrar
+            </p>
+            <p>
+                Las estadísticas se generan automáticamente a partir de los accesos al portal.<br/>
+                <strong>Filtros disponibles:</strong><br/>
+                • Por tipo de acceso: QR Genérico, QR Personalizado, Portal Manual<br/>
+                • Logs exitosos vs fallidos<br/>
+                • Filtro de fecha personalizado
+            </p>
+        </field>
+    </record>
 
     <!-- Submenús -->
     <menuitem id="menu_logs_simple" 
@@ -112,6 +163,12 @@
               parent="menu_medical_portal_root" 
               action="action_medical_portal_logs" 
               sequence="30"/>
+    
+    <menuitem id="menu_reports" 
+              name="Reportes" 
+              parent="menu_medical_portal_root" 
+              action="action_portal_stats" 
+              sequence="35"/>
     
     <!-- Vista de lista para Portal Rápido -->
     <record id="view_portal_rapido_list" model="ir.ui.view">

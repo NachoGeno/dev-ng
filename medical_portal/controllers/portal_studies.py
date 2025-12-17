@@ -144,9 +144,17 @@ class PortalStudies(http.Controller):
                 or request.params.get('access_code')
                 or '').strip()
 
-        access_source = (post.get('source') 
-                         or request.params.get('source') 
-                         or 'manual')
+        # Determinar origen del acceso
+        access_source = (post.get('source') or request.params.get('source'))
+
+        if not access_source:
+            # Si no viene explícito el origen:
+            # 1. Si es GET y tiene datos completos -> Es un link directo (QR Personalizado antiguo o bookmark)
+            # 2. Si es POST -> Es manual (el form trae el hidden, pero por seguridad fallback a manual)
+            if request.httprequest.method == 'GET' and dni and code:
+                access_source = 'qr_personalized'
+            else:
+                access_source = 'manual'
 
         def return_json(data):
             return request.make_response(

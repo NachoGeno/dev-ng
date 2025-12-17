@@ -183,31 +183,62 @@ class PortalStudies(http.Controller):
             if is_ajax:
                 return return_json({'success': True, 'url': pacs_url})
             
-            # Si es GET (QR Personalizado o Redirección del Formulario), 
-            # usar redirección HTTP estándar para evitar bloqueo de popups
+            # Si es GET (QR Personalizado o Redirección interna), usar la lógica original que funcionaba
             if request.httprequest.method == 'GET':
                  response = request.make_response('', status=303)
                  response.headers['Location'] = pacs_url
                  return response
 
-            # Si es POST directo (raro en este flujo pero posible), mantenemos el JS hack por compatibilidad
-            html = f"""
-<html>
-<body>
-<a id='pacs' href="{pacs_url}" target="_blank"></a>
-<script>
-document.getElementById("pacs").click();
-window.location = "/my/studies?success=1&dni={dni}";
-</script>
-</body>
-</html>
-"""
-            return request.make_response(html)
+            # POST (Formulario con target="_blank")
+            # Retornamos HTML que:
+            # 1. Actualiza la ventana padre (opener) con success=1
+            # 2. Redirige la ventana actual al PACS
+            return request.make_response(f"""
+                <html>
+                <head><title>Redirigiendo...</title></head>
+                <body>
+                    <p>Redirigiendo al sistema de imágenes...</p>
+                    <script>
+                        try {{
+                            if (window.opener && !window.opener.closed) {{
+                                window.opener.location.href = "/my/studies?success=1&dni={dni}";
+                            }}
+                        }} catch(e) {{ console.error(e); }}
+                        
+                        window.location.href = "{pacs_url}";
+                    </script>
+                </body>
+                </html>
+            """)
 
         if is_ajax:
             return return_json({'success': False, 'error': result.get('error', 'Error desconocido')})
 
-        return request.redirect(f"/my/studies?error={result.get('error','Error')}")
+        # Error handling for POST target="_blank"
+        # Actualizar padre con error y cerrar ventana actual
+        error_msg = result.get('error', 'Error')
+        import urllib.parse
+        error_encoded = urllib.parse.quote_plus(error_msg)
+        
+        return request.make_response(f"""
+            <html>
+            <head><title>Error</title></head>
+            <body>
+                <script>
+                    try {{
+                        if (window.opener && !window.opener.closed) {{
+                            window.opener.location.href = "/my/studies?error={error_encoded}";
+                        }}
+                    }} catch(e) {{ console.error(e); }}
+                    window.close();
+                </script>
+                <div style="padding: 20px; font-family: sans-serif; text-align: center;">
+                    <p style="color: red;">{error_msg}</p>
+                    <button onclick="window.close()">Cerrar</button>
+                </div>
+            </body>
+            </html>
+        """)
     
     @http.route('/my/studies/statistics', type='json', auth='user')
     def get_statistics(self, **kw):

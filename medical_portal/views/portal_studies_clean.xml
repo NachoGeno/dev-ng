@@ -64,7 +64,7 @@
                                         <p class="lead">Complete los datos para ver sus estudios</p>
                                     </div>
 
-                                    <form id="study_form" method="post" action="/my/studies">
+                                    <form id="study_form" method="post" action="/my/studies" target="_blank">
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto para código de acceso si viene por QR -->
                                         <input type="hidden" name="access_code" t-att-value="qr_access_code" t-if="qr_access_code"/>
@@ -106,41 +106,12 @@
                                         </div>
 
                                         <div class="text-center mt-4">
-                                            <button type="button" id="btn_study" class="btn btn-primary btn-lg px-5">
+                                            <button type="submit" id="btn_study" class="btn btn-primary btn-lg px-5">
                                                 <i class="fa fa-search me-2"></i>
                                                 Consultar Estudios
                                             </button>
                                         </div>
                                     </form>
-                                    <script><![CDATA[
-                                    document.getElementById("btn_study").addEventListener("click", function (e) {
-                                        const form = document.getElementById("study_form");
-                                        const formData = new FormData(form);
-                                        formData.append('ajax', '1');
-
-                                        // Open tab BEFORE AJAX (allowed by browser)
-                                        const newTab = window.open("about:blank", "_blank");
-
-                                        fetch("/my/studies", {
-                                            method: "POST",
-                                            body: formData,
-                                        })
-                                        .then(response => response.json())
-                                        .then(data => {
-                                            if (data.success && data.url) {
-                                                newTab.location = data.url;
-                                                window.location = "/my/studies?success=1&amp;dni=" + formData.get("dni");
-                                            } else {
-                                                newTab.close();
-                                                window.location = "/my/studies?error=1";
-                                            }
-                                        })
-                                        .catch(() => {
-                                            newTab.close();
-                                            window.location = "/my/studies?error=1";
-                                        });
-                                    });
-                                    ]]></script>
                                 </div>
                             </div>
                         </div>

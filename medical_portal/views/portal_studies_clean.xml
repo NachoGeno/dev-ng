@@ -116,6 +116,7 @@
                                     document.getElementById("btn_study").addEventListener("click", function (e) {
                                         const form = document.getElementById("study_form");
                                         const formData = new FormData(form);
+                                        formData.append('ajax', '1');
 
                                         // Open tab BEFORE AJAX (allowed by browser)
                                         const newTab = window.open("about:blank", "_blank");

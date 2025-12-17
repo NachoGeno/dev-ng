@@ -162,16 +162,53 @@ class PortalStudies(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
+        # Detectar usuario logueado para logs
+        partner_id = None
+        if not request.env.user._is_public():
+            partner_id = request.env.user.partner_id.id
+        
+        AccessLog = request.env['medical.study.access.log'].sudo()
+        
         if not dni:
-            if is_ajax: return return_json({'success': False, 'error': 'Por favor ingrese su DNI'})
+            error_msg = 'Por favor ingrese su DNI'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=Por+favor+ingrese+su+DNI')
 
         if not code:
-            if is_ajax: return return_json({'success': False, 'error': 'Por favor ingrese el código de estudio'})
+            error_msg = 'Por favor ingrese el código de estudio'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=Por+favor+ingrese+el+código+de+estudio')
 
         if not dni.isdigit() or not (7 <= len(dni) <= 8):
-            if is_ajax: return return_json({'success': False, 'error': 'El DNI debe tener entre 7 y 8 dígitos'})
+            error_msg = 'El DNI debe tener entre 7 y 8 dígitos'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=El+DNI+debe+tener+entre+7+y+8+dígitos')
 
         global_code = request.env['ir.config_parameter'].sudo().get_param('medical_portal.access_code')
@@ -179,13 +216,18 @@ class PortalStudies(http.Controller):
             global_code = global_code.strip()
 
         if not global_code or (code.lower() != global_code.lower()):
-            if is_ajax: return return_json({'success': False, 'error': 'Código de estudio inválido'})
+            error_msg = 'Código de estudio inválido'
+            AccessLog.create({
+                'log_type': 'public_access',
+                'dni': dni,
+                'access_code': code,
+                'access_source': access_source,
+                'partner_id': partner_id,
+                'success': False,
+                'error_message': error_msg,
+            })
+            if is_ajax: return return_json({'success': False, 'error': error_msg})
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
-
-        # Detectar usuario logueado
-        partner_id = None
-        if not request.env.user._is_public():
-            partner_id = request.env.user.partner_id.id
 
         PacsConnector = request.env['pacs.connector'].sudo()
         result = PacsConnector.generate_study_token(dni, log_access=True, access_source=access_source, partner_id=partner_id)

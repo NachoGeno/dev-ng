@@ -70,6 +70,8 @@
                                         <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                         <!-- Campo oculto con código de acceso -->
                                         <input type="hidden" name="access_code" t-att-value="access_code"/>
+                                        <!-- Campo oculto con origen de acceso -->
+                                        <input type="hidden" name="source" value="qr_generic"/>
                                         
                                         <!-- Campo DNI centrado -->
                                         <div class="mb-4">

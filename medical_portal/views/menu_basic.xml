@@ -124,7 +124,7 @@
         <field name="arch" type="xml">
             <pivot string="Estadísticas de Acceso" display_quantity="true">
                 <field name="access_source" type="row"/>
-                <field name="success" type="col"/>
+                <field name="success_display" type="col"/>
             </pivot>
         </field>
     </record>

@@ -71,6 +71,11 @@ class MedicalStudyAccessLog(models.Model):
         help='Indica si el acceso fue exitoso'
     )
     
+    success_display = fields.Selection([
+        ('correcto', 'Correcto'),
+        ('erroneo', 'Erróneo')
+    ], string='Estado', compute='_compute_success_display', store=True)
+    
     error_message = fields.Text(
         string='Mensaje de Error',
         help='Detalle del error si el acceso falló'
@@ -142,6 +147,11 @@ class MedicalStudyAccessLog(models.Model):
                 record.user_type = 'Anónimo'
             else:
                 record.user_type = 'Usuario Registrado'
+    
+    @api.depends('success')
+    def _compute_success_display(self):
+        for record in self:
+            record.success_display = 'correcto' if record.success else 'erroneo'
     
     @api.depends('success')
     def _compute_success_icon(self):

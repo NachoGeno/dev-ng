@@ -66,6 +66,9 @@ class PortalStudies(http.Controller):
             or kw.get('study_code')
             or ''
         ).strip()
+        source = kw.get('source', 'qr_generic')
+
+        _logger.info(f"[QR_POST] DNI: {dni}, Code: {code}, Source: {source}")
 
         if not dni:
             return request.render('medical_portal.portal_studies_qr_simple', {
@@ -75,7 +78,9 @@ class PortalStudies(http.Controller):
                 'qr_mode': True
             })
 
-        return request.redirect(f'/my/studies?dni={dni}&access_code={code}&source=qr_generic')
+        redirect_url = f'/my/studies?dni={dni}&access_code={code}&source={source}'
+        _logger.info(f"[QR_POST] Redirecting to: {redirect_url}")
+        return request.redirect(redirect_url)
     
     
     @http.route(
@@ -97,7 +102,9 @@ class PortalStudies(http.Controller):
             'dni': dni or '',
             'access_code': access_code or ''
         }
-        return request.redirect(f"/my/studies?dni={params['dni']}&access_code={params['access_code']}&source=qr_personalized")
+        redirect_url = f"/my/studies?dni={params['dni']}&access_code={params['access_code']}&source=qr_personalized"
+        _logger.info(f"[QR_PERSONALIZED] Redirecting to: {redirect_url}")
+        return request.redirect(redirect_url)
     
     @http.route(['/my/studies', '/estudios'], type='http', auth='public', website=True, sitemap=False, methods=['GET', 'POST'], csrf=False)
     def public_studies_form(self, **kw):
@@ -105,13 +112,20 @@ class PortalStudies(http.Controller):
         Muestra el formulario público de consulta de estudios
         Similar a la ruta '/' en Flask (app.py línea 24)
         """
+        _logger.info(f"[FORM] Called - Method: {request.httprequest.method}, Params: {kw}")
+        
         # Si recibimos un POST aquí (formulario antiguo o acceso directo), lo procesamos
         if request.httprequest.method == 'POST':
+            _logger.info(f"[FORM] POST detected, calling public_studies_view")
             return self.public_studies_view(**kw)
 
         dni_kw = kw.get('dni')
         code_kw = kw.get('access_code') or kw.get('code')
+        source_kw = kw.get('source')
+        _logger.info(f"[FORM] GET - DNI: {dni_kw}, Code: {code_kw}, Source: {source_kw}")
+        
         if dni_kw and code_kw:
+            _logger.info(f"[FORM] DNI and Code present, calling public_studies_view")
             return self.public_studies_view(**kw)
 
         values = {
@@ -147,6 +161,10 @@ class PortalStudies(http.Controller):
         # Determinar origen del acceso
         access_source = (post.get('source') or request.params.get('source'))
 
+        _logger.info(f"[VIEW] Method: {request.httprequest.method}, DNI: {dni}, Code: {code}, Source: {access_source}")
+        _logger.info(f"[VIEW] POST params: {post}")
+        _logger.info(f"[VIEW] REQUEST params: {dict(request.params)}")
+
         if not access_source:
             # Si no viene explícito el origen:
             # 1. Si es GET y tiene datos completos -> Es un link directo (QR Personalizado antiguo o bookmark)
@@ -155,6 +173,8 @@ class PortalStudies(http.Controller):
                 access_source = 'qr_personalized'
             else:
                 access_source = 'manual'
+        
+        _logger.info(f"[VIEW] FINAL access_source: {access_source}")
 
         def return_json(data):
             return request.make_response(
@@ -171,6 +191,7 @@ class PortalStudies(http.Controller):
         
         if not dni:
             error_msg = 'Por favor ingrese su DNI'
+            _logger.info(f"[ERROR_LOG] access_source: {access_source}, error: {error_msg}")
             AccessLog.create({
                 'log_type': 'public_access',
                 'dni': dni,
@@ -230,6 +251,7 @@ class PortalStudies(http.Controller):
             return request.redirect('/my/studies?error=Código+de+estudio+inválido')
 
         PacsConnector = request.env['pacs.connector'].sudo()
+        _logger.info(f"[SUCCESS] Calling generate_study_token with access_source: {access_source}")
         result = PacsConnector.generate_study_token(dni, log_access=True, access_source=access_source, partner_id=partner_id)
 
         if result['success']:

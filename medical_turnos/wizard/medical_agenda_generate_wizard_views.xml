@@ -4,29 +4,48 @@
         <field name="name">medical.agenda.generate.wizard.form</field>
         <field name="model">medical.agenda.generate.wizard</field>
         <field name="arch" type="xml">
-            <form string="Generar Turnos">
+            <form string="Generar Turnos Masivos">
                 <group>
-                    <group string="Agenda">
-                        <field name="agenda_id" invisible="1"/>
+                    <group string="Médico y Consultorio">
                         <field name="doctor_id"/>
-                        <field name="days_display"/>
-                        <field name="time_from" widget="float_time"/>
-                        <field name="time_to" widget="float_time"/>
-                        <field name="slot_duration"/>
+                        <field name="location_id"/>
                     </group>
                     <group string="Período">
                         <field name="date_from"/>
                         <field name="date_to"/>
-                        <field name="estimated_slots" readonly="1"/>
+                        <field name="estimated_slots" readonly="1" string="Turnos Estimados"/>
+                    </group>
+                </group>
+                <group string="Días de Atención">
+                    <group>
+                        <field name="monday"/>
+                        <field name="tuesday"/>
+                        <field name="wednesday"/>
+                        <field name="thursday"/>
+                    </group>
+                    <group>
+                        <field name="friday"/>
+                        <field name="saturday"/>
+                        <field name="sunday"/>
+                    </group>
+                </group>
+                <group string="Horario">
+                    <group>
+                        <field name="time_from" widget="float_time"/>
+                        <field name="time_to" widget="float_time"/>
+                    </group>
+                    <group>
+                        <field name="slot_duration"/>
                     </group>
                 </group>
                 <div class="alert alert-info" role="alert">
                     <p><strong>Información:</strong></p>
                     <ul>
                         <li>Se generarán turnos individuales para cada slot de tiempo</li>
-                        <li>Solo se crearán turnos en los días seleccionados en la agenda</li>
+                        <li>Solo se crearán turnos en los días seleccionados</li>
                         <li>Los turnos existentes no se duplicarán</li>
                         <li>Todos los turnos se crearán en estado "Borrador"</li>
+                        <li>Útil para generar turnos recurrentes para pacientes o disponibilidad masiva</li>
                     </ul>
                 </div>
                 <footer>
@@ -35,5 +54,13 @@
                 </footer>
             </form>
         </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_agenda_generate_wizard_action" model="ir.actions.act_window">
+        <field name="name">Generar Turnos Masivos</field>
+        <field name="res_model">medical.agenda.generate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
     </record>
 </odoo>

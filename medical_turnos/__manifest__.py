@@ -1,6 +1,6 @@
 {
     'name': 'Medical Appointment',
-    'version': '19.0.1.1.4',
+    'version': '19.0.1.1.6',
     'category': 'Healthcare',
     'summary': 'Gestión de Turnos Médicos',
     'description': """

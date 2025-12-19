@@ -1,6 +1,6 @@
 {
     'name': 'Turnos Médicos',
-    'version': '19.0.1.2.2',
+    'version': '19.0.1.2.5',
     'category': 'Healthcare',
     'summary': 'Sistema de gestión de turnos médicos',
     'description': """

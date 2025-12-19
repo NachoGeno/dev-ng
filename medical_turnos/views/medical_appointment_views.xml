@@ -6,6 +6,13 @@
         <field name="model">medical.appointment</field>
         <field name="arch" type="xml">
             <list>
+                <header>
+                    <button name="%(medical_agenda_generate_wizard_action)d" 
+                            string="Generar Turnos Masivos" 
+                            type="action" 
+                            class="btn-primary"
+                            icon="fa-calendar-plus-o"/>
+                </header>
                 <field name="name"/>
                 <field name="appointment_date"/>
                 <field name="appointment_time" widget="float_time"/>

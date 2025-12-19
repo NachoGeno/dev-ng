@@ -63,7 +63,8 @@ class MedicalAppointment(models.Model):
     appointment_datetime = fields.Datetime(
         'Fecha y Hora', 
         compute='_compute_datetime', 
-        store=True
+        store=True,
+        readonly=False
     )
     appointment_end_time = fields.Float(
         'Hora Fin',

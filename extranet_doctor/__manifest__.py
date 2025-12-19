@@ -12,6 +12,9 @@
     'website': 'https://www.tuempresa.com',
     'depends': ['extranet'],
     'data': [
+        'security/ir.model.access.csv',
+        'views/medical_specialty_views.xml',
+        'views/res_partner_doctor_views.xml',
         'views/doctor_menu.xml',
         'views/doctor_portal.xml',
     ],

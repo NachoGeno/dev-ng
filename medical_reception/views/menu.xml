@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú Recepción -->
+    <menuitem id="menu_medical_reception"
+              name="Recepción"
+              parent="medical_turnos_core.menu_medical_root"
+              sequence="15"/>
+    
+    <menuitem id="menu_medical_reception_today"
+              name="Recepción del Día"
+              parent="menu_medical_reception"
+              action="medical_reception_event_action"
+              sequence="10"/>
+</odoo>

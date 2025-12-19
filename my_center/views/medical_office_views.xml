@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="medical_office_view_list" model="ir.ui.view">
+        <field name="name">medical.office.list</field>
+        <field name="model">medical.office</field>
+        <field name="arch" type="xml">
+            <list string="Consultorios">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="branch_id"/>
+                <field name="floor"/>
+                <field name="room_number"/>
+                <field name="available_for_appointments"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_office_view_form" model="ir.ui.view">
+        <field name="name">medical.office.form</field>
+        <field name="model">medical.office</field>
+        <field name="arch" type="xml">
+            <form string="Consultorio">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="branch_id"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="floor"/>
+                            <field name="room_number"/>
+                            <field name="capacity"/>
+                            <field name="available_for_appointments"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Equipamiento" name="equipment">
+                            <field name="equipment" placeholder="Descripción del equipamiento disponible..."/>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_office_action" model="ir.actions.act_window">
+        <field name="name">Consultorios</field>
+        <field name="res_model">medical.office</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear primer consultorio
+            </p>
+        </field>
+    </record>
+</odoo>

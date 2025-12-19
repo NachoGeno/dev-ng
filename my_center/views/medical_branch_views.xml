@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="medical_branch_view_list" model="ir.ui.view">
+        <field name="name">medical.branch.list</field>
+        <field name="model">medical.branch</field>
+        <field name="arch" type="xml">
+            <list string="Sucursales">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="city"/>
+                <field name="phone"/>
+                <field name="office_count"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_branch_view_form" model="ir.ui.view">
+        <field name="name">medical.branch.form</field>
+        <field name="model">medical.branch</field>
+        <field name="arch" type="xml">
+            <form string="Sucursal">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_offices" type="object"
+                                class="oe_stat_button" icon="fa-building">
+                            <field name="office_count" widget="statinfo" string="Consultorios"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="phone"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                            <field name="website"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Dirección" name="address">
+                            <group>
+                                <group>
+                                    <field name="street"/>
+                                    <field name="street2"/>
+                                    <field name="city"/>
+                                </group>
+                                <group>
+                                    <field name="state_id"/>
+                                    <field name="zip"/>
+                                    <field name="country_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Horarios de Atención" name="hours">
+                            <group>
+                                <group string="Lunes">
+                                    <label for="monday_from" string="Lunes"/>
+                                    <div class="o_row">
+                                        <field name="monday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="monday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                                <group string="Martes">
+                                    <label for="tuesday_from" string="Martes"/>
+                                    <div class="o_row">
+                                        <field name="tuesday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="tuesday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Miércoles">
+                                    <label for="wednesday_from" string="Miércoles"/>
+                                    <div class="o_row">
+                                        <field name="wednesday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="wednesday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                                <group string="Jueves">
+                                    <label for="thursday_from" string="Jueves"/>
+                                    <div class="o_row">
+                                        <field name="thursday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="thursday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Viernes">
+                                    <label for="friday_from" string="Viernes"/>
+                                    <div class="o_row">
+                                        <field name="friday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="friday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                                <group string="Sábado">
+                                    <label for="saturday_from" string="Sábado"/>
+                                    <div class="o_row">
+                                        <field name="saturday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="saturday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Domingo">
+                                    <label for="sunday_from" string="Domingo"/>
+                                    <div class="o_row">
+                                        <field name="sunday_from" widget="float_time" class="oe_inline"/> - 
+                                        <field name="sunday_to" widget="float_time" class="oe_inline"/>
+                                    </div>
+                                </group>
+                                <group/>
+                            </group>
+                            <group>
+                                <field name="opening_hours" placeholder="Información adicional sobre horarios..."/>
+                            </group>
+                        </page>
+                        <page string="Consultorios" name="offices">
+                            <field name="office_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="floor"/>
+                                    <field name="available_for_appointments"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_branch_action" model="ir.actions.act_window">
+        <field name="name">Sucursales</field>
+        <field name="res_model">medical.branch</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear primera sucursal
+            </p>
+        </field>
+    </record>
+</odoo>

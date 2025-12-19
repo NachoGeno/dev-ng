@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_doctor_prestadora_user,medical.doctor.prestadora.user,model_medical_doctor_prestadora,base.group_user,1,1,1,0
+access_medical_doctor_prestadora_admin,medical.doctor.prestadora.admin,model_medical_doctor_prestadora,base.group_system,1,1,1,1

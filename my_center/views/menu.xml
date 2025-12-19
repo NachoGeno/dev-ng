@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú raíz -->
+    <menuitem id="menu_my_center_root"
+              name="My Center"
+              sequence="50"
+              web_icon="my_center,static/description/icon.png"/>
+    
+    <!-- Submenú Sucursales -->
+    <menuitem id="menu_my_center_branches"
+              name="Sucursales"
+              parent="menu_my_center_root"
+              action="medical_branch_action"
+              sequence="10"/>
+    
+    <!-- Submenú Consultorios -->
+    <menuitem id="menu_my_center_offices"
+              name="Consultorios"
+              parent="menu_my_center_root"
+              action="medical_office_action"
+              sequence="20"/>
+    
+    <!-- Submenú Configuración -->
+    <menuitem id="menu_my_center_config"
+              name="Configuración"
+              parent="menu_my_center_root"
+              sequence="90"/>
+</odoo>

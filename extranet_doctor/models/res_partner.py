@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
-from odoo import models, api
+from odoo import models, fields, api
+
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
-    
-    # Aquí se puede agregar lógica específica de médicos en el futuro
-    # Por ahora, solo hereda la funcionalidad base
+
+    # Campos específicos para médicos
+    doctor_specialty = fields.Char('Especialidad Médica')
+    doctor_license_number = fields.Char('Matrícula Profesional')
+    doctor_phone = fields.Char('Teléfono Profesional')
+    doctor_email = fields.Char('Email Profesional')

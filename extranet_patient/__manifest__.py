@@ -10,8 +10,12 @@
     """,
     'author': 'Tu Empresa',
     'website': 'https://www.tuempresa.com',
-    'depends': ['extranet'],
+    'depends': [
+        'extranet',
+        'medical_prestadora',
+    ],
     'data': [
+        'views/res_partner_patient_views.xml',
         'views/patient_menu.xml',
         'views/patient_portal.xml',
     ],

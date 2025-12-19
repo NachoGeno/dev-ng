@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Submenú Turnos -->
+    <menuitem id="menu_medical_appointments"
+              name="Turnos"
+              parent="medical_turnos_core.menu_medical_root"
+              sequence="10"/>
+    
+    <menuitem id="menu_medical_appointment"
+              name="Todos los Turnos"
+              parent="menu_medical_appointments"
+              action="medical_appointment_action"
+              sequence="10"/>
+</odoo>

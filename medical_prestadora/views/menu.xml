@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menú raíz para Obras Sociales -->
+    <menuitem id="menu_medical_prestadora_root"
+              name="Obras Sociales"
+              sequence="50"
+              web_icon="medical_prestadora,static/description/icon.png"/>
+    
+    <!-- Menú Prestadoras -->
+    <menuitem id="menu_medical_prestadora"
+              name="Obras Sociales"
+              parent="menu_medical_prestadora_root"
+              action="medical_prestadora_action"
+              sequence="10"/>
+    
+    <!-- Submenú Configuración -->
+    <menuitem id="menu_medical_prestadora_config"
+              name="Configuración"
+              parent="menu_medical_prestadora_root"
+              sequence="90"/>
+</odoo>

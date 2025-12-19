@@ -101,7 +101,8 @@
                       date_start="appointment_datetime"
                       color="doctor_id"
                       mode="week"
-                      quick_create="0">
+                      quick_create="0"
+                      create="1">
                 <field name="patient_id"/>
                 <field name="doctor_id"/>
                 <field name="state"/>

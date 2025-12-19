@@ -28,8 +28,8 @@ class MedicalAgenda(models.Model):
     slot_duration = fields.Integer('Duración Turno (min)', default=30, required=True)
     location_id = fields.Many2one('medical.office', string='Consultorio')
     active = fields.Boolean('Activo', default=True)
-    date_from = fields.Date('Válido Desde', required=True)
-    date_to = fields.Date('Válido Hasta')
+    date_from = fields.Date('Válido Desde', help='Fecha desde la cual esta agenda es válida. Si no se especifica, es válida desde hoy.')
+    date_to = fields.Date('Válido Hasta', help='Fecha hasta la cual esta agenda es válida. Dejar vacío para agenda sin fecha de fin.')
     
     # Campo computado para mostrar días seleccionados
     days_display = fields.Char('Días', compute='_compute_days_display', store=False)
@@ -78,3 +78,17 @@ class MedicalAgenda(models.Model):
         if self.saturday: days.append(('5', 'Sábado'))
         if self.sunday: days.append(('6', 'Domingo'))
         return days
+    
+    def action_generate_appointments(self):
+        """Abre wizard para generar turnos desde esta agenda"""
+        self.ensure_one()
+        return {
+            'name': 'Generar Turnos',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.agenda.generate.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_agenda_id': self.id,
+            }
+        }

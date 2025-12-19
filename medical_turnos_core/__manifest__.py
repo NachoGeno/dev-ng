@@ -1,6 +1,6 @@
 {
     'name': 'Turnos Médicos',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.2.2',
     'category': 'Healthcare',
     'summary': 'Sistema de gestión de turnos médicos',
     'description': """
@@ -14,6 +14,8 @@
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
     'depends': [
+        'base',
+        'extranet',
         'extranet_doctor',
         'extranet_patient',
         'my_center',

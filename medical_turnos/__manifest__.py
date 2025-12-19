@@ -1,6 +1,6 @@
 {
     'name': 'Medical Appointment',
-    'version': '19.0.1.0.2',
+    'version': '19.0.1.1.3',
     'category': 'Healthcare',
     'summary': 'Gestión de Turnos Médicos',
     'description': """
@@ -24,6 +24,7 @@
     'data': [
         'security/ir.model.access.csv',
         'data/ir_sequence.xml',
+        'wizard/medical_agenda_generate_wizard_views.xml',
         'views/medical_appointment_views.xml',
         'views/menu.xml',
     ],

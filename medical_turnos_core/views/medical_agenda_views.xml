@@ -25,6 +25,13 @@
         <field name="model">medical.agenda</field>
         <field name="arch" type="xml">
             <form string="Agenda Médica">
+                <header>
+                    <button name="action_generate_appointments" 
+                            string="Generar Turnos" 
+                            type="object" 
+                            class="btn-primary"
+                            icon="fa-calendar-plus-o"/>
+                </header>
                 <sheet>
                     <group>
                         <group string="Médico">

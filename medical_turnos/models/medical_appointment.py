@@ -136,14 +136,15 @@ class MedicalAppointment(models.Model):
             else:
                 rec.appointment_end_time = False
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', 'Nuevo') == 'Nuevo':
-            vals['name'] = self.env['ir.sequence'].next_by_code(
-                'medical.appointment') or 'Nuevo'
-        if not vals.get('confirmation_token'):
-            vals['confirmation_token'] = str(uuid.uuid4())
-        return super().create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'Nuevo') == 'Nuevo':
+                vals['name'] = self.env['ir.sequence'].next_by_code(
+                    'medical.appointment') or 'Nuevo'
+            if not vals.get('confirmation_token'):
+                vals['confirmation_token'] = str(uuid.uuid4())
+        return super().create(vals_list)
 
     def action_reserve(self):
         """Reservar turno"""

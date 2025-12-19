@@ -10,3 +10,10 @@ class ResPartner(models.Model):
     doctor_license_number = fields.Char('Matrícula Profesional')
     doctor_phone = fields.Char('Teléfono Profesional')
     doctor_email = fields.Char('Email Profesional')
+    
+    # Relación con obras sociales
+    doctor_prestadora_ids = fields.One2many(
+        'doctor.prestadora.rel',
+        'doctor_id',
+        string='Obras Sociales'
+    )

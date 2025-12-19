@@ -20,6 +20,11 @@
                         </group>
                     </group>
                 </page>
+                <page string="Obras Sociales" name="doctor_prestadoras"
+                      invisible="not is_doctor">
+                    <field name="doctor_prestadora_ids" 
+                           context="{'tree_view_ref': 'extranet_doctor.doctor_prestadora_rel_list'}"/>
+                </page>
             </xpath>
         </field>
     </record>

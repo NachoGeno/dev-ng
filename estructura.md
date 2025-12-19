@@ -155,26 +155,60 @@ El sistema está organizado en módulos independientes y reutilizables, siguiend
 **Tipo**: Módulo Base  
 **Aplicación**: Sí
 
-**Descripción**: Gestión de obras sociales y prepagas.
+**Descripción**: Gestión completa de obras sociales, prepagas y mutuales con datos oficiales de Argentina.
 
 **Funcionalidades**:
-- ABM de obras sociales/prepagas
-- Información de contacto
-- Planes y convenios
-- Icono independiente en el backend
+- Gestión completa de prestadoras con datos oficiales (SISA, SSSalud)
+- RNOS (Registro Nacional de Obras Sociales)
+- Clasificación por tipo de cobertura y agente
+- Información de contacto completa (múltiples teléfonos y emails)
+- Ubicación geográfica detallada
+- Importación masiva desde fuentes oficiales
+- Búsqueda y filtrado avanzado
+- Trazabilidad de fuente de datos
 
 **Modelos**:
 - `medical.prestadora` - Obras Sociales/Prepagas
-  - `name` - Nombre
-  - `code` - Código
-  - `phone`, `email` - Contacto
-  - `address` - Dirección
-  - `active` - Activo
+  - **Identificación**:
+    - `name` - Nombre completo
+    - `rnos` - Registro Nacional de Obras Sociales
+    - `code` - Código interno
+    - `sigla` - Sigla o abreviatura
+    - `active` - Activo
+  - **Clasificación**:
+    - `tipo_cobertura` - Tipo (obra social, prepaga, mutual, plan público)
+    - `tipo_agente` - Tipo de agente según normativa (19 categorías)
+  - **Ubicación**:
+    - `provincia` - Provincia
+    - `localidad` - Localidad/Ciudad
+    - `domicilio` - Dirección completa
+    - `cp` - Código postal
+  - **Contacto**:
+    - `phone` - Teléfono principal
+    - `phone_2` - Teléfono secundario
+    - `other_phones` - Otros teléfonos
+    - `email` - Email principal
+    - `other_emails` - Otros emails
+    - `website` - Sitio web
+  - **Metadata**:
+    - `data_source` - Fuente de datos (SISA, SSSalud, Manual)
+    - `last_update` - Última actualización
+    - `notes` - Notas adicionales
 
-**Dependencias**: `extranet`
+**Dependencias**: `extranet`, `mail`
+
+**Datos**:
+- Incluye script de importación desde obras-sociales-argentinas
+- ~340 obras sociales de fuentes oficiales
+- Actualizable desde SISA y SSSalud
 
 **Menús**:
 - Obras Sociales (aplicación independiente)
+
+**Fuentes Oficiales**:
+- SISA: https://sisa.msal.gov.ar/sisa/
+- SSSalud: https://www.sssalud.gob.ar/
+- Repositorio: https://github.com/cluster311/obras-sociales-argentinas
 
 ---
 

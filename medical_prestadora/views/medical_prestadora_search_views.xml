@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search View -->
+    <record id="medical_prestadora_view_search" model="ir.ui.view">
+        <field name="name">medical.prestadora.search</field>
+        <field name="model">medical.prestadora</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Obras Sociales">
+                <field name="name" string="Nombre" filter_domain="['|', ('name', 'ilike', self), ('sigla', 'ilike', self)]"/>
+                <field name="rnos"/>
+                <field name="code"/>
+                <field name="provincia"/>
+                <field name="localidad"/>
+                
+                <filter name="active" string="Activas" domain="[('active', '=', True)]"/>
+                <filter name="inactive" string="Inactivas" domain="[('active', '=', False)]"/>
+                
+                <separator/>
+                <filter name="obra_social" string="Obras Sociales" domain="[('tipo_cobertura', '=', 'obra_social')]"/>
+                <filter name="prepaga" string="Prepagas" domain="[('tipo_cobertura', '=', 'prepaga')]"/>
+                <filter name="mutual" string="Mutuales" domain="[('tipo_cobertura', '=', 'mutual')]"/>
+                <filter name="plan_publico" string="Planes Públicos" domain="[('tipo_cobertura', '=', 'plan_publico')]"/>
+                
+                <separator/>
+                <filter name="con_rnos" string="Con RNOS" domain="[('rnos', '!=', False)]"/>
+                <filter name="sin_rnos" string="Sin RNOS" domain="[('rnos', '=', False)]"/>
+                
+                <group expand="0" string="Agrupar por">
+                    <filter name="group_tipo_cobertura" string="Tipo de Cobertura" context="{'group_by': 'tipo_cobertura'}"/>
+                    <filter name="group_provincia" string="Provincia" context="{'group_by': 'provincia'}"/>
+                    <filter name="group_tipo_agente" string="Tipo de Agente" context="{'group_by': 'tipo_agente'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

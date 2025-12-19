@@ -5,8 +5,11 @@
         <field name="model">medical.prestadora</field>
         <field name="arch" type="xml">
             <list string="Obras Sociales">
+                <field name="rnos"/>
                 <field name="name"/>
-                <field name="code"/>
+                <field name="sigla"/>
+                <field name="tipo_cobertura"/>
+                <field name="provincia"/>
                 <field name="phone"/>
                 <field name="email"/>
                 <field name="active" column_invisible="1"/>
@@ -19,31 +22,61 @@
         <field name="model">medical.prestadora</field>
         <field name="arch" type="xml">
             <form string="Obra Social">
+                <header>
+                    <button name="action_update_from_official_sources" 
+                            string="Actualizar desde Fuentes Oficiales" 
+                            type="object" 
+                            class="btn-primary"
+                            invisible="not rnos"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
-                        <h1><field name="name" placeholder="Nombre de la Prestadora"/></h1>
+                        <label for="name" string="Nombre"/>
+                        <h1><field name="name" placeholder="Denominación completa de la obra social"/></h1>
                     </div>
                     <group>
-                        <group>
+                        <group string="Identificación">
+                            <field name="rnos"/>
                             <field name="code"/>
-                            <field name="active"/>
+                            <field name="sigla"/>
+                            <field name="tipo_cobertura"/>
+                            <field name="tipo_agente"/>
                         </group>
-                        <group>
-                            <field name="phone"/>
-                            <field name="email"/>
-                            <field name="website" widget="url"/>
+                        <group string="Ubicación">
+                            <field name="provincia"/>
+                            <field name="localidad"/>
+                            <field name="domicilio"/>
+                            <field name="cp"/>
                         </group>
                     </group>
                     <notebook>
-                        <page string="Notas">
-                            <field name="notes" placeholder="Notas adicionales..."/>
+                        <page string="Contacto" name="contact">
+                            <group>
+                                <group string="Teléfonos">
+                                    <field name="phone"/>
+                                    <field name="phone_2"/>
+                                    <field name="other_phones" placeholder="Otros números de teléfono (uno por línea)"/>
+                                </group>
+                                <group string="Emails y Web">
+                                    <field name="email" widget="email"/>
+                                    <field name="other_emails" placeholder="Otros emails (uno por línea)"/>
+                                    <field name="website" widget="url"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Información Adicional" name="additional">
+                            <group>
+                                <group>
+                                    <field name="data_source"/>
+                                    <field name="last_update"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="notes" placeholder="Observaciones y notas adicionales..."/>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids"/>
-                    <field name="message_ids"/>
-                </div>
             </form>
         </field>
     </record>
@@ -52,6 +85,7 @@
         <field name="name">Obras Sociales</field>
         <field name="res_model">medical.prestadora</field>
         <field name="view_mode">list,form</field>
+        <field name="view_id" ref="medical_prestadora_view_list"/>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Crear primera obra social o prepaga
@@ -60,5 +94,19 @@
                 Gestione las obras sociales y prepagas con las que trabaja la institución.
             </p>
         </field>
+    </record>
+    
+    <record id="medical_prestadora_action_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="medical_prestadora_view_form"/>
+        <field name="act_window_id" ref="medical_prestadora_action"/>
+    </record>
+    
+    <record id="medical_prestadora_action_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="medical_prestadora_view_list"/>
+        <field name="act_window_id" ref="medical_prestadora_action"/>
     </record>
 </odoo>

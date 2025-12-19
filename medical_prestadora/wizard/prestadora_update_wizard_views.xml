@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="prestadora_update_wizard_form" model="ir.ui.view">
+        <field name="name">prestadora.update.wizard.form</field>
+        <field name="model">prestadora.update.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Actualizar desde Fuentes Oficiales">
+                <group>
+                    <field name="prestadora_id" invisible="1"/>
+                    <field name="update_type" widget="radio"/>
+                    <field name="password" password="True"/>
+                </group>
+                <group>
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Atención:</strong> Esta acción actualizará los datos desde las fuentes oficiales (SISA y SSSalud).
+                        <ul>
+                            <li>Los datos actuales serán sobrescritos</li>
+                            <li>Se requiere contraseña de confirmación</li>
+                            <li>El proceso puede tardar varios minutos si actualiza todas las prestadoras</li>
+                        </ul>
+                    </div>
+                </group>
+                <footer>
+                    <button name="action_update" string="Actualizar" type="object" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

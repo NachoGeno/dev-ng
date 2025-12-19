@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vista de lista para doctor.prestadora.rel -->
+    <record id="doctor_prestadora_rel_list" model="ir.ui.view">
+        <field name="name">doctor.prestadora.rel.list</field>
+        <field name="model">doctor.prestadora.rel</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="prestadora_id" options="{'no_create': True}"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="plus_amount"/>
+                <field name="notes" optional="show"/>
+            </list>
+        </field>
+    </record>
+</odoo>

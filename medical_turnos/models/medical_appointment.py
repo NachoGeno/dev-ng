@@ -8,7 +8,7 @@ from odoo.exceptions import UserError
 class MedicalAppointment(models.Model):
     _name = 'medical.appointment'
     _description = 'Turno Médico'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # _inherit = ['mail.thread', 'mail.activity.mixin']  # Temporarily disabled
     _order = 'appointment_date desc, appointment_time desc'
 
     name = fields.Char(

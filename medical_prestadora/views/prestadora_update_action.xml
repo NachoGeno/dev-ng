@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Acción para actualización masiva desde menú -->
+    <record id="action_update_all_prestadoras" model="ir.actions.act_window">
+        <field name="name">Actualizar Base de Datos Completa</field>
+        <field name="res_model">prestadora.update.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_update_type': 'all'}</field>
+    </record>
+    
+    <!-- Botón en el menú de Obras Sociales -->
+    <menuitem 
+        id="menu_update_all_prestadoras"
+        name="Actualizar Base de Datos"
+        parent="menu_medical_prestadora_root"
+        action="action_update_all_prestadoras"
+        sequence="20"/>
+</odoo>

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'ExtraNet - Médicos',
-    'version': '1.1.4',
+    'version': '1.2.0',
     'category': 'Extra Tools',
     'summary': 'Portal y gestión de médicos',
     'description': """
@@ -10,10 +10,9 @@
     """,
     'author': 'Tu Empresa',
     'website': 'https://www.tuempresa.com',
-    'depends': ['extranet', 'medical_prestadora'],
+    'depends': ['extranet', 'medical_prestadora', 'my_center'],
     'data': [
         'security/ir.model.access.csv',
-        'views/medical_specialty_views.xml',
         'views/doctor_prestadora_rel_views.xml',
         'views/res_partner_doctor_views.xml',
         'views/doctor_menu.xml',

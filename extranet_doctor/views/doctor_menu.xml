@@ -34,12 +34,4 @@
         parent="extranet.menu_extranet_root"
         sequence="90"/>
 
-    <!-- Menú Especialidades -->
-    <menuitem 
-        id="menu_medical_specialty"
-        name="Especialidades Médicas"
-        action="medical_specialty_action"
-        parent="menu_extranet_doctor_config"
-        sequence="10"/>
-
 </odoo>

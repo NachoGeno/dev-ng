@@ -1,6 +1,6 @@
 {
     'name': 'Medical Appointment',
-    'version': '19.0.1.0.1',
+    'version': '19.0.1.0.2',
     'category': 'Healthcare',
     'summary': 'Gestión de Turnos Médicos',
     'description': """
@@ -18,7 +18,6 @@
     'depends': [
         'medical_turnos_core',
         'medical_prestadora',
-        'medical_doctor_prestadora',
         'mail',
         'portal',
     ],

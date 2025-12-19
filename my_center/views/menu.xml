@@ -20,9 +20,10 @@
               action="medical_office_action"
               sequence="20"/>
     
-    <!-- Submenú Configuración -->
-    <menuitem id="menu_my_center_config"
-              name="Configuración"
+    <!-- Especialidades Médicas -->
+    <menuitem id="menu_medical_specialty"
+              name="Especialidades Médicas"
               parent="menu_my_center_root"
-              sequence="90"/>
+              action="medical_specialty_action"
+              sequence="30"/>
 </odoo>

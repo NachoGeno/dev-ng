@@ -6,10 +6,7 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     # Datos de identificación
-    patient_dni = fields.Char('DNI')
     patient_birth_date = fields.Date('Fecha de Nacimiento')
-    patient_phone = fields.Char('Teléfono de Contacto')
-    patient_email = fields.Char('Email de Contacto')
     
     # Datos de obra social
     patient_prestadora_id = fields.Many2one(
@@ -31,4 +28,19 @@ class ResPartner(models.Model):
         ('o+', 'O+'), ('o-', 'O-')
     ], string='Grupo Sanguíneo')
     patient_allergies = fields.Text('Alergias')
-    patient_medical_notes = fields.Text('Observaciones Médicas')
+    
+    @api.model
+    def _get_default_afip_responsibility_type(self):
+        """Set Consumidor Final as default for patients"""
+        consumidor_final = self.env['l10n_ar.afip.responsibility.type'].search([
+            ('code', '=', '5')
+        ], limit=1)
+        return consumidor_final.id if consumidor_final else False
+    
+    @api.model_create_multi
+    def create(self, vals_list):
+        """Override create to set default AFIP responsibility for patients"""
+        for vals in vals_list:
+            if vals.get('is_patient') and not vals.get('l10n_ar_afip_responsibility_type_id'):
+                vals['l10n_ar_afip_responsibility_type_id'] = self._get_default_afip_responsibility_type()
+        return super(ResPartner, self).create(vals_list)

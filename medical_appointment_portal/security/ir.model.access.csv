@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_appointment_portal_user,medical.appointment.portal.user,medical_turnos.model_medical_appointment,base.group_portal,1,0,0,0
+access_medical_specialty_portal_user,medical.specialty.portal.user,my_center.model_medical_specialty,base.group_portal,1,0,0,0
+access_medical_office_portal_user,medical.office.portal.user,my_center.model_medical_office,base.group_portal,1,0,0,0

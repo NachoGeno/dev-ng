@@ -12,7 +12,7 @@
                     <group>
                         <group string="Información Profesional">
                             <field name="doctor_license_number"/>
-                            <field name="doctor_specialty"/>
+                            <field name="specialty_ids" widget="many2many_tags"/>
                         </group>
                         <group string="Contacto Profesional">
                             <field name="doctor_phone"/>
@@ -26,6 +26,9 @@
                            context="{'tree_view_ref': 'extranet_doctor.doctor_prestadora_rel_list'}"/>
                 </page>
             </xpath>
+            
+            <!-- Eliminar campo property_1 completamente para médicos -->
+            <xpath expr="//field[@name='property_product_pricelist']" position="replace"/>
         </field>
     </record>
 </odoo>

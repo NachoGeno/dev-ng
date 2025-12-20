@@ -11,32 +11,29 @@
                       invisible="not is_patient">
                     <group>
                         <group string="Identificación">
-                            <field name="patient_dni"/>
                             <field name="patient_birth_date"/>
                         </group>
-                        <group string="Contacto">
-                            <field name="patient_phone"/>
-                            <field name="patient_email"/>
-                        </group>
-                    </group>
-                    <group>
                         <group string="Obra Social">
                             <field name="patient_prestadora_id"/>
                             <field name="patient_prestadora_plan"/>
                             <field name="patient_prestadora_number"/>
                         </group>
+                    </group>
+                    <group>
                         <group string="Emergencia">
                             <field name="patient_emergency_contact"/>
                             <field name="patient_emergency_phone"/>
                         </group>
-                    </group>
-                    <group string="Información Médica">
-                        <field name="patient_blood_type"/>
-                        <field name="patient_allergies" placeholder="Alergias conocidas..."/>
-                        <field name="patient_medical_notes" placeholder="Observaciones médicas..."/>
+                        <group string="Información Médica">
+                            <field name="patient_blood_type"/>
+                            <field name="patient_allergies" placeholder="Alergias conocidas..."/>
+                        </group>
                     </group>
                 </page>
             </xpath>
+            
+            <!-- Eliminar campo property_1 completamente para pacientes -->
+            <xpath expr="//field[@name='property_product_pricelist']" position="replace"/>
         </field>
     </record>
 </odoo>

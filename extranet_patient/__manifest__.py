@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'ExtraNet - Pacientes',
-    'version': '1.0',
+    'version': '1.1.1',
     'category': 'Extra Tools',
     'summary': 'Portal y gestión de pacientes',
     'description': """

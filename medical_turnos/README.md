@@ -31,7 +31,8 @@ Sistema completo de gestión de turnos médicos para instituciones de salud. Inc
 ### 3. **Turnos Médicos**
 - Estados completos: draft, reserved, confirmed, done, no_show, canceled
 - Confirmación y recordatorios automáticos
-- Reserva web pública
+- Reserva web pública en `/turnos/agendas`
+- Portal de pacientes en `/my/turnos`
 - Integración con obras sociales
 - Vistas: Lista, Formulario, Calendario, Kanban
 
@@ -207,6 +208,18 @@ Wizard para generación masiva de turnos
 4. Período: 3 meses
 5. Asignar paciente a los turnos generados
 
+### Caso 4: Reserva Web por Paciente
+**Escenario**: Paciente quiere reservar turno con cardiólogo desde su casa.
+
+**Solución**:
+1. Paciente ingresa a `/turnos/agendas`
+2. Selecciona "Cardiología"
+3. Elige médico de su preferencia
+4. Selecciona fecha y horario disponible
+5. Confirma reserva
+6. Recibe email de confirmación
+7. Puede ver/cancelar en `/my/turnos`
+
 ---
 
 ## 🔄 Flujo de Trabajo
@@ -216,10 +229,11 @@ Wizard para generación masiva de turnos
 ```
 1. CREACIÓN
    ├─► Backend: Admin crea turno (draft)
-   └─► Web: Paciente reserva (reserved)
+   ├─► Web: Paciente reserva en /turnos/agendas (reserved)
+   └─► Portal: Paciente ve en /my/turnos
 
 2. CONFIRMACIÓN
-   ├─► Email con link de confirmación
+   ├─► Email automático con link de confirmación
    ├─► Paciente confirma (confirmed)
    └─► Recordatorio X días antes
 
@@ -231,7 +245,7 @@ Wizard para generación masiva de turnos
 4. ESTADOS FINALES
    ├─► done: Consulta finalizada
    ├─► no_show: Paciente no asistió
-   └─► canceled: Turno cancelado
+   └─► canceled: Turno cancelado (desde backend o portal)
 ```
 
 ---
@@ -266,6 +280,39 @@ Wizard para generación masiva de turnos
 
 ---
 
+## 🌐 Portal Web de Reserva de Turnos
+
+### Acceso Público
+**URL**: `/turnos/agendas`
+
+Sistema de reserva online para pacientes con flujo de 5 pasos:
+
+1. **Seleccionar Especialidad** - 55 especialidades médicas disponibles
+2. **Seleccionar Médico** - Filtrado por especialidad
+3. **Seleccionar Fecha** - Calendario con validación
+4. **Ver Turnos Disponibles** - Horarios en tiempo real
+5. **Confirmar Reserva** - Email automático de confirmación
+
+### Portal del Paciente
+**URL**: `/my/turnos`
+
+Funcionalidades para pacientes autenticados:
+- Ver todos sus turnos programados
+- Detalle completo de cada turno
+- Cancelar turnos reservados o confirmados
+- Recibir notificaciones por email
+
+### APIs JSON Disponibles
+- `/appointment/search` - Buscar turnos disponibles
+- `/appointment/doctors` - Médicos por especialidad
+- `/appointment/reserve` - Reservar turno (requiere autenticación)
+
+### Módulo Requerido
+Para habilitar la reserva web, instalar el módulo complementario:
+- **medical_appointment_portal** (versión 19.0.1.1.0+)
+
+---
+
 ## 🚀 Mejoras Recientes (v2.0.0)
 
 ### Arquitectura
@@ -284,11 +331,20 @@ Wizard para generación masiva de turnos
 - ✅ Funciona independientemente (sin requerir agenda)
 - ✅ Estimación automática de turnos
 - ✅ Reporte detallado de resultados
+- ✅ Opciones para omitir fines de semana y feriados
 
 ### Turnos
 - ✅ Vista calendario mejorada
 - ✅ Vista kanban con template actualizado para Odoo 19
 - ✅ Método `create` compatible con API de Odoo 19
+
+### Portal Web (medical_appointment_portal)
+- ✅ Reserva pública en `/turnos/agendas`
+- ✅ Portal de pacientes en `/my/turnos`
+- ✅ Búsqueda por especialidad y médico
+- ✅ Confirmación automática por email
+- ✅ Cancelación desde portal
+- ✅ Integración con 55 especialidades médicas
 
 ---
 
@@ -337,4 +393,14 @@ LGPL-3
 
 **Desarrollado por**: Tu Empresa  
 **Última actualización**: Diciembre 2024  
-**Versión**: 2.0.0 (Arquitectura Unificada)
+**Versión**: 2.0.0 (Arquitectura Unificada + Portal Web)
+
+---
+
+## 🔗 Enlaces Rápidos
+
+- **Reservar Turno (Público)**: `/turnos/agendas`
+- **Mis Turnos (Portal)**: `/my/turnos`
+- **Backend Turnos**: Turnos Médicos → Turnos → Todos los Turnos
+- **Backend Agendas**: Turnos Médicos → Agendas → Agendas Médicas
+- **Generar Turnos Masivos**: Turnos Médicos → Turnos → Generar Turnos Masivos

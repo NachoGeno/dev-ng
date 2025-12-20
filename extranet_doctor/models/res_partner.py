@@ -6,7 +6,13 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     # Campos específicos para médicos
-    doctor_specialty = fields.Char('Especialidad Médica')
+    specialty_ids = fields.Many2many(
+        'medical.specialty',
+        'partner_specialty_rel',
+        'partner_id',
+        'specialty_id',
+        string='Especialidades Médicas'
+    )
     doctor_license_number = fields.Char('Matrícula Profesional')
     doctor_phone = fields.Char('Teléfono Profesional')
     doctor_email = fields.Char('Email Profesional')

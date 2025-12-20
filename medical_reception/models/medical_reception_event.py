@@ -7,22 +7,27 @@ class MedicalReceptionEvent(models.Model):
     _description = 'Evento de Recepción'
     _order = 'arrival_time desc'
 
+    # Campos principales (primero paciente y médico para filtrar turno)
+    patient_id = fields.Many2one(
+        'res.partner',
+        string='Paciente',
+        required=True,
+        domain=[('is_patient', '=', True)],
+        index=True
+    )
+    doctor_id = fields.Many2one(
+        'res.partner',
+        string='Médico',
+        required=True,
+        domain=[('is_doctor', '=', True)],
+        index=True
+    )
     appointment_id = fields.Many2one(
         'medical.appointment', 
         string='Turno', 
         required=True,
-        ondelete='cascade'
-    )
-    
-    doctor_id = fields.Many2one(
-        related='appointment_id.doctor_id', 
-        store=True,
-        string='Médico'
-    )
-    patient_id = fields.Many2one(
-        related='appointment_id.patient_id', 
-        store=True,
-        string='Paciente'
+        ondelete='cascade',
+        domain="[('patient_id', '=', patient_id), ('doctor_id', '=', doctor_id), ('state', 'in', ['confirmed', 'reserved'])]"
     )
     appointment_date = fields.Date(
         related='appointment_id.appointment_date', 
@@ -90,6 +95,23 @@ class MedicalReceptionEvent(models.Model):
         })
         return True
 
+    @api.onchange('patient_id', 'doctor_id')
+    def _onchange_patient_doctor(self):
+        """Limpiar turno cuando cambian paciente o médico"""
+        if self.appointment_id:
+            if (self.appointment_id.patient_id != self.patient_id or 
+                self.appointment_id.doctor_id != self.doctor_id):
+                self.appointment_id = False
+    
+    @api.onchange('appointment_id')
+    def _onchange_appointment(self):
+        """Sincronizar paciente y médico cuando se selecciona un turno"""
+        if self.appointment_id:
+            if not self.patient_id:
+                self.patient_id = self.appointment_id.patient_id
+            if not self.doctor_id:
+                self.doctor_id = self.appointment_id.doctor_id
+    
     def action_done(self):
         """Finalizar atención"""
         self.ensure_one()
@@ -99,7 +121,8 @@ class MedicalReceptionEvent(models.Model):
             'state': 'done',
             'end_time': fields.Datetime.now()
         })
-        self.appointment_id.action_done()
+        if self.appointment_id:
+            self.appointment_id.action_done()
         return True
 
     def action_no_show(self):
@@ -108,5 +131,6 @@ class MedicalReceptionEvent(models.Model):
         if self.state != 'waiting':
             raise UserError('Solo se puede marcar ausencia desde estado En Espera.')
         self.write({'state': 'no_show'})
-        self.appointment_id.action_no_show()
+        if self.appointment_id:
+            self.appointment_id.action_no_show()
         return True

@@ -1,6 +1,6 @@
 {
     'name': 'My Center',
-    'version': '19.0.1.1.1',
+    'version': '19.0.1.2.4',
     'category': 'Healthcare',
     'summary': 'Gestión del Centro Médico',
     'description': """
@@ -9,6 +9,8 @@
         Funcionalidades:
         - Sucursales (direcciones, horarios de atención)
         - Consultorios vinculados a sucursales
+        - Especialidades médicas
+        - Feriados y días no laborables
         - Información centralizada del centro médico
     """,
     'author': 'Tu Empresa',
@@ -17,9 +19,11 @@
     'depends': ['base'],
     'data': [
         'security/ir.model.access.csv',
+        'data/medical_holiday_data.xml',
         'views/medical_specialty_views.xml',
         'views/medical_branch_views.xml',
         'views/medical_office_views.xml',
+        'views/medical_holiday_views.xml',
         'views/menu.xml',
     ],
     'installable': True,

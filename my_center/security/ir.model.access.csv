@@ -5,3 +5,5 @@ access_medical_branch_user,medical.branch.user,model_medical_branch,base.group_u
 access_medical_branch_admin,medical.branch.admin,model_medical_branch,base.group_system,1,1,1,1
 access_medical_office_user,medical.office.user,model_medical_office,base.group_user,1,0,0,0
 access_medical_office_admin,medical.office.admin,model_medical_office,base.group_system,1,1,1,1
+access_medical_holiday_user,medical.holiday.user,model_medical_holiday,base.group_user,1,0,0,0
+access_medical_holiday_admin,medical.holiday.admin,model_medical_holiday,base.group_system,1,1,1,1

@@ -288,8 +288,8 @@ MÉDICO/ADMIN ACCEDE A GESTIÓN DE AGENDA
          │
          ▼
 ┌─────────────────────────────────────────┐
-│ Vista Calendario Semanal                │
-│ Lun | Mar | Mié | Jue | Vie | Sáb | Dom│
+│ Vista Lista (predeterminada)            │
+│ Puede cambiar a Vista Calendario        │
 └─────────────────────────────────────────┘
          │
          ▼
@@ -297,31 +297,37 @@ MÉDICO/ADMIN ACCEDE A GESTIÓN DE AGENDA
          │
     ┌────┴────────────┐
     │                 │
-AGREGAR HORARIO   EDITAR HORARIO
+CREAR AGENDA      EDITAR AGENDA
     │                 │
     ▼                 ▼
 ┌─────────┐    ┌─────────────┐
 │ Click   │    │ Click en    │
-│ Día     │    │ horario     │
+│ Nuevo   │    │ agenda      │
 └─────────┘    │ existente   │
     │          └─────────────┘
     ▼                 │
 ┌─────────────────────┴─────────────┐
 │ Formulario:                       │
-│ - Día de la semana                │
+│ - Médico (requerido)              │
+│ - Consultorio (opcional)          │
+│ - Días de la semana (checkboxes): │
+│   ☐ Lunes  ☐ Martes  ☐ Miércoles │
+│   ☐ Jueves ☐ Viernes ☐ Sábado    │
+│   ☐ Domingo                       │
 │ - Hora desde (ej: 08:00)          │
 │ - Hora hasta (ej: 12:00)          │
 │ - Duración de turno (ej: 30 min)  │
-│ - Fecha desde (opcional)          │
-│ - Fecha hasta (opcional)          │
+│ - Válido desde (OBLIGATORIO)      │
+│ - Válido hasta (opcional)         │
 └───────────────────────────────────┘
          │
          ▼
 ┌─────────────────────────────────────────┐
 │ VALIDACIONES:                           │
-│ 1. Hora hasta > Hora desde             │
-│ 2. No solapamiento con otras agendas   │
+│ 1. Al menos un día seleccionado        │
+│ 2. Hora hasta > Hora desde             │
 │ 3. Duración turno > 0                  │
+│ 4. Válido desde es obligatorio         │
 └─────────────────────────────────────────┘
          │
          ▼
@@ -340,8 +346,8 @@ AGREGAR HORARIO   EDITAR HORARIO
     └──────┬───────┘
            ▼
 ┌─────────────────────────────────────────┐
-│ Actualizar Vista Calendario             │
-│ Mostrar horarios configurados           │
+│ Actualizar Vista                        │
+│ Mostrar agenda en lista/calendario      │
 └─────────────────────────────────────────┘
            │
            ▼
@@ -357,17 +363,26 @@ def get_available_slots(doctor_id, date):
     """
     Obtener slots disponibles para un médico en una fecha
     """
-    # 1. Obtener día de la semana
-    day_of_week = str(date.weekday())
+    # 1. Obtener día de la semana (0=Lunes, 6=Domingo)
+    day_of_week = date.weekday()
     
     # 2. Buscar agenda del médico para ese día
+    # La agenda ahora usa campos booleanos por día
+    day_fields = {
+        0: 'monday',
+        1: 'tuesday',
+        2: 'wednesday',
+        3: 'thursday',
+        4: 'friday',
+        5: 'saturday',
+        6: 'sunday'
+    }
+    
     agenda = search([
         ('doctor_id', '=', doctor_id),
-        ('day_of_week', '=', day_of_week),
+        (day_fields[day_of_week], '=', True),
         ('active', '=', True),
-        '|',
         ('date_from', '<=', date),
-        ('date_from', '=', False),
         '|',
         ('date_to', '>=', date),
         ('date_to', '=', False)
@@ -626,5 +641,140 @@ EVENTOS QUE DISPARAN NOTIFICACIONES:
 
 ---
 
+---
+
+## 8. GENERACIÓN MASIVA DE TURNOS
+
+### 8.1 Wizard de Generación Masiva
+
+```
+USUARIO ACCEDE A TURNOS → GENERAR TURNOS MASIVOS
+         │
+         ▼
+┌─────────────────────────────────────────┐
+│ Wizard de Generación:                   │
+│                                         │
+│ 1. MÉDICO Y CONSULTORIO                │
+│    - Médico (requerido)                 │
+│    - Consultorio (opcional)             │
+│                                         │
+│ 2. DÍAS DE ATENCIÓN (checkboxes)       │
+│    ☐ Lunes  ☐ Martes  ☐ Miércoles     │
+│    ☐ Jueves ☐ Viernes ☐ Sábado        │
+│    ☐ Domingo                            │
+│                                         │
+│ 3. HORARIO                              │
+│    - Hora desde (ej: 09:00)            │
+│    - Hora hasta (ej: 18:00)            │
+│    - Duración turno (ej: 30 min)       │
+│                                         │
+│ 4. PERÍODO                              │
+│    - Fecha desde (ej: 22/12/2025)      │
+│    - Fecha hasta (ej: 31/12/2025)      │
+│                                         │
+│ 5. ESTIMACIÓN                           │
+│    - Turnos estimados: 36              │
+│      (calculado automáticamente)        │
+└─────────────────────────────────────────┘
+         │
+         ▼
+┌─────────────────────────────────────────┐
+│ VALIDACIONES:                           │
+│ 1. Médico seleccionado                 │
+│ 2. Al menos un día seleccionado        │
+│ 3. Hora hasta > Hora desde             │
+│ 4. Duración > 0                        │
+│ 5. Fecha hasta >= Fecha desde          │
+└─────────────────────────────────────────┘
+         │
+         ▼
+    ¿Válido?
+         │
+    ┌────┴────┐
+    │         │
+   NO        SI
+    │         │
+    ▼         ▼
+┌─────────┐ ┌─────────────────────────────┐
+│ Mostrar │ │ PROCESO DE GENERACIÓN:      │
+│ Errores │ │                             │
+└─────────┘ │ Para cada día en el período:│
+            │   Si día está seleccionado: │
+            │     Para cada slot horario: │
+            │       ¿Ya existe turno?     │
+            │       │                     │
+            │   ┌───┴───┐                 │
+            │   SI     NO                 │
+            │   │       │                 │
+            │ Omitir  Crear               │
+            │         (state=draft)       │
+            └─────────────────────────────┘
+                      │
+                      ▼
+            ┌─────────────────┐
+            │ RESULTADO:      │
+            │ - Creados: X    │
+            │ - Omitidos: Y   │
+            │ - Errores: Z    │
+            └─────────────────┘
+                      │
+                      ▼
+                     FIN
+```
+
+### 8.2 Casos de Uso
+
+**Caso 1: Generar Disponibilidad Masiva**
+- Médico atiende Lunes, Miércoles y Viernes de 9 a 18hs
+- Turnos de 30 minutos
+- Período: próximo mes
+- Resultado: ~72 turnos en estado draft
+
+**Caso 2: Turnos Recurrentes para Paciente**
+- Paciente necesita terapia semanal
+- Todos los martes a las 10:00
+- Período: 3 meses
+- Resultado: ~12 turnos asignados
+
+**Caso 3: Planificación Anticipada**
+- Generar turnos para el próximo trimestre
+- Múltiples médicos y especialidades
+- Permite reserva anticipada
+
+---
+
+## 9. ARQUITECTURA DE MÓDULOS
+
+### 9.1 Módulo Unificado: medical_turnos
+
+**Versión**: 19.0.2.0.0  
+**Tipo**: Aplicación
+
+**Modelos incluidos**:
+- `medical.agenda` - Agendas médicas
+- `medical.agenda.block` - Bloqueos de agenda  
+- `medical.appointment` - Turnos médicos
+- `medical.agenda.generate.wizard` - Generación masiva
+
+**Cambios recientes**:
+- ❌ Eliminado: `medical_turnos_core` (unificado en medical_turnos)
+- ✅ Arquitectura simplificada
+- ✅ Sin dependencias circulares
+- ✅ Mantenimiento más simple
+
+### 9.2 Módulos Relacionados
+
+```
+medical_turnos (Principal)
+    ├── medical_reception (Recepción)
+    ├── extranet_doctor (Médicos)
+    ├── extranet_patient (Pacientes)
+    ├── my_center (Configuración)
+    └── medical_prestadora (Obras Sociales)
+```
+
+---
+
 **Documento creado por**: Cascade AI  
-**Última actualización**: Diciembre 2024
+**Última actualización**: Diciembre 2024  
+**Versión**: 2.0 (Arquitectura Unificada)

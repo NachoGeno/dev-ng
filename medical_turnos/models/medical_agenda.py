@@ -78,4 +78,3 @@ class MedicalAgenda(models.Model):
         if self.saturday: days.append(('5', 'Sábado'))
         if self.sunday: days.append(('6', 'Domingo'))
         return days
-    

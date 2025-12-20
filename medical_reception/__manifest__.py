@@ -1,6 +1,6 @@
 {
     'name': 'Medical Reception',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.0.2',
     'category': 'Healthcare',
     'summary': 'Gestión de Recepción de Pacientes',
     'description': """

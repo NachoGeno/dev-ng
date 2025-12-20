@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Menú raíz para Turnos Médicos -->
+    <menuitem id="menu_medical_root"
+              name="Turnos Médicos"
+              sequence="51"
+              web_icon="medical_turnos,static/description/icon.png"/>
+    
     <!-- Submenú Turnos -->
     <menuitem id="menu_medical_appointments"
               name="Turnos"
-              parent="medical_turnos_core.menu_medical_root"
+              parent="menu_medical_root"
               sequence="10"/>
     
     <menuitem id="menu_medical_appointment"
@@ -11,4 +17,34 @@
               parent="menu_medical_appointments"
               action="medical_appointment_action"
               sequence="10"/>
+    
+    <menuitem id="menu_medical_appointment_generate"
+              name="Generar Turnos Masivos"
+              parent="menu_medical_appointments"
+              action="medical_agenda_generate_wizard_action"
+              sequence="20"/>
+    
+    <!-- Submenú Agendas -->
+    <menuitem id="menu_medical_agendas"
+              name="Agendas"
+              parent="menu_medical_root"
+              sequence="20"/>
+    
+    <menuitem id="menu_medical_agenda"
+              name="Agendas Médicas"
+              parent="menu_medical_agendas"
+              action="medical_agenda_action"
+              sequence="10"/>
+    
+    <menuitem id="menu_medical_agenda_block"
+              name="Bloqueos"
+              parent="menu_medical_agendas"
+              action="medical_agenda_block_action"
+              sequence="20"/>
+
+    <!-- Submenú Configuración -->
+    <menuitem id="menu_medical_config"
+              name="Configuración"
+              parent="menu_medical_root"
+              sequence="90"/>
 </odoo>

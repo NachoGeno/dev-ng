@@ -8,6 +8,7 @@
                 <group>
                     <group string="Médico y Consultorio">
                         <field name="doctor_id"/>
+                        <field name="patient_id"/>
                         <field name="location_id"/>
                     </group>
                     <group string="Período">
@@ -15,6 +16,10 @@
                         <field name="date_to"/>
                         <field name="estimated_slots" readonly="1" string="Turnos Estimados"/>
                     </group>
+                </group>
+                <group string="Opciones de Filtrado">
+                    <field name="skip_weekends"/>
+                    <field name="skip_holidays"/>
                 </group>
                 <group string="Días de Atención">
                     <group>
@@ -45,6 +50,7 @@
                         <li>Solo se crearán turnos en los días seleccionados</li>
                         <li>Los turnos existentes no se duplicarán</li>
                         <li>Todos los turnos se crearán en estado "Borrador"</li>
+                        <li><strong>Paciente (opcional):</strong> Si selecciona un paciente, todos los turnos se asignarán a ese paciente. Si no, los turnos quedarán sin asignar (disponibles)</li>
                         <li>Útil para generar turnos recurrentes para pacientes o disponibilidad masiva</li>
                     </ul>
                 </div>

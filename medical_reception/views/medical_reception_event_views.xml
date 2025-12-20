@@ -43,10 +43,10 @@
                 </header>
                 <sheet>
                     <group>
-                        <group string="Turno">
+                        <group string="Paciente y Médico">
+                            <field name="patient_id"/>
+                            <field name="doctor_id"/>
                             <field name="appointment_id"/>
-                            <field name="patient_id" readonly="1"/>
-                            <field name="doctor_id" readonly="1"/>
                         </group>
                         <group string="Horario">
                             <field name="appointment_date" readonly="1"/>

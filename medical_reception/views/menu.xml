@@ -3,7 +3,7 @@
     <!-- Menú Recepción -->
     <menuitem id="menu_medical_reception"
               name="Recepción"
-              parent="medical_turnos_core.menu_medical_root"
+              parent="medical_turnos.menu_medical_root"
               sequence="15"/>
     
     <menuitem id="menu_medical_reception_today"

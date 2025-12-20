@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Feriados Nacionales Argentina 2025 -->
+        
+        <record id="holiday_ar_2025_new_year" model="medical.holiday">
+            <field name="name">Año Nuevo</field>
+            <field name="date">2025-01-01</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+        <record id="holiday_ar_2025_carnival_monday" model="medical.holiday">
+            <field name="name">Carnaval (Lunes)</field>
+            <field name="date">2025-03-03</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_carnival_tuesday" model="medical.holiday">
+            <field name="name">Carnaval (Martes)</field>
+            <field name="date">2025-03-04</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_malvinas" model="medical.holiday">
+            <field name="name">Día del Veterano y de los Caídos en la Guerra de Malvinas</field>
+            <field name="date">2025-04-02</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+        <record id="holiday_ar_2025_holy_thursday" model="medical.holiday">
+            <field name="name">Jueves Santo</field>
+            <field name="date">2025-04-17</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_good_friday" model="medical.holiday">
+            <field name="name">Viernes Santo</field>
+            <field name="date">2025-04-18</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_labor_day" model="medical.holiday">
+            <field name="name">Día del Trabajador</field>
+            <field name="date">2025-05-01</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+        <record id="holiday_ar_2025_may_revolution" model="medical.holiday">
+            <field name="name">Día de la Revolución de Mayo</field>
+            <field name="date">2025-05-25</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+        <record id="holiday_ar_2025_guemes" model="medical.holiday">
+            <field name="name">Paso a la Inmortalidad del General Martín Miguel de Güemes</field>
+            <field name="date">2025-06-16</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_belgrano" model="medical.holiday">
+            <field name="name">Paso a la Inmortalidad del General Manuel Belgrano</field>
+            <field name="date">2025-06-20</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_independence" model="medical.holiday">
+            <field name="name">Día de la Independencia</field>
+            <field name="date">2025-07-09</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+        <record id="holiday_ar_2025_san_martin" model="medical.holiday">
+            <field name="name">Paso a la Inmortalidad del General José de San Martín</field>
+            <field name="date">2025-08-18</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_diversity" model="medical.holiday">
+            <field name="name">Día del Respeto a la Diversidad Cultural</field>
+            <field name="date">2025-10-13</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_sovereignty" model="medical.holiday">
+            <field name="name">Día de la Soberanía Nacional</field>
+            <field name="date">2025-11-24</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">False</field>
+        </record>
+
+        <record id="holiday_ar_2025_immaculate" model="medical.holiday">
+            <field name="name">Inmaculada Concepción de María</field>
+            <field name="date">2025-12-08</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+        <record id="holiday_ar_2025_christmas" model="medical.holiday">
+            <field name="name">Navidad</field>
+            <field name="date">2025-12-25</field>
+            <field name="country_id" ref="base.ar"/>
+            <field name="holiday_type">national</field>
+            <field name="recurring">True</field>
+        </record>
+
+    </data>
+</odoo>

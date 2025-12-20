@@ -10,9 +10,21 @@ class MedicalAgendaGenerateWizard(models.TransientModel):
 
     # Campos principales
     doctor_id = fields.Many2one('res.partner', string='Médico', required=True, domain=[('is_doctor', '=', True)])
+    patient_id = fields.Many2one(
+        'res.partner', 
+        string='Paciente', 
+        domain=[('is_patient', '=', True)],
+        context={'default_is_patient': True, 'form_view_ref': 'extranet_patient.res_partner_patient_form'},
+        options={'no_create': True},
+        help='Opcional: Si se selecciona un paciente, todos los turnos se asignarán a este paciente'
+    )
     location_id = fields.Many2one('medical.office', string='Consultorio')
     date_from = fields.Date('Generar Desde', required=True, default=fields.Date.today)
     date_to = fields.Date('Generar Hasta', required=True)
+    
+    # Opciones de filtrado
+    skip_weekends = fields.Boolean('Omitir Fines de Semana', default=False, help='No generar turnos en sábados y domingos')
+    skip_holidays = fields.Boolean('Omitir Feriados', default=False, help='No generar turnos en días feriados configurados')
     
     # Días de la semana
     monday = fields.Boolean('Lunes', default=False)
@@ -100,6 +112,11 @@ class MedicalAgendaGenerateWizard(models.TransientModel):
         if self.sunday: days.append(('6', 'Domingo'))
         return days
     
+    def _is_holiday(self, date):
+        """Verifica si una fecha es feriado"""
+        Holiday = self.env['medical.holiday']
+        return Holiday.is_holiday(date)
+    
     def action_generate(self):
         """Genera los turnos según los parámetros configurados"""
         self.ensure_one()
@@ -119,6 +136,8 @@ class MedicalAgendaGenerateWizard(models.TransientModel):
         
         created_count = 0
         skipped_count = 0
+        skipped_weekend_count = 0
+        skipped_holiday_count = 0
         errors = []
         
         # Iterar sobre cada día en el rango
@@ -126,6 +145,18 @@ class MedicalAgendaGenerateWizard(models.TransientModel):
         while current_date <= self.date_to:
             # Verificar si este día está en los días seleccionados
             weekday = str(current_date.weekday())  # 0=Lunes, 6=Domingo
+            
+            # Verificar si es fin de semana y debe omitirse
+            if self.skip_weekends and current_date.weekday() in [5, 6]:  # 5=Sábado, 6=Domingo
+                skipped_weekend_count += 1
+                current_date += timedelta(days=1)
+                continue
+            
+            # Verificar si es feriado y debe omitirse
+            if self.skip_holidays and self._is_holiday(current_date):
+                skipped_holiday_count += 1
+                current_date += timedelta(days=1)
+                continue
             
             if weekday in [day_num for day_num, _ in selected_days]:
                 # Generar slots para este día
@@ -145,6 +176,7 @@ class MedicalAgendaGenerateWizard(models.TransientModel):
                         try:
                             vals = {
                                 'doctor_id': self.doctor_id.id,
+                                'patient_id': self.patient_id.id if self.patient_id else False,
                                 'appointment_date': current_date,
                                 'appointment_time': current_time,
                                 'duration': self.slot_duration,
@@ -169,6 +201,10 @@ class MedicalAgendaGenerateWizard(models.TransientModel):
         message = f'Generación completada:\n'
         message += f'- Turnos creados: {created_count}\n'
         message += f'- Turnos omitidos (ya existían): {skipped_count}\n'
+        if self.skip_weekends:
+            message += f'- Fines de semana omitidos: {skipped_weekend_count}\n'
+        if self.skip_holidays:
+            message += f'- Feriados omitidos: {skipped_holiday_count}\n'
         message += f'- Errores: {len(errors)}'
         
         if errors:

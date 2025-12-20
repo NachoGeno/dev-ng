@@ -1,22 +1,29 @@
 {
-    'name': 'Medical Appointment',
-    'version': '19.0.1.1.6',
+    'name': 'Turnos Médicos',
+    'version': '19.0.2.0.5',
     'category': 'Healthcare',
-    'summary': 'Gestión de Turnos Médicos',
+    'summary': 'Sistema completo de gestión de turnos médicos',
     'description': """
-        Módulo principal para la gestión de turnos médicos.
+        Sistema completo de gestión de turnos médicos.
         
         Funcionalidades:
+        - Gestión de agendas médicas
+        - Bloqueos de agenda
         - Gestión de turnos médicos
         - Estados y transiciones
         - Confirmación y recordatorios
         - Reserva web pública
+        - Generación masiva de turnos
     """,
     'author': 'Tu Empresa',
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
     'depends': [
-        'medical_turnos_core',
+        'base',
+        'extranet',
+        'extranet_doctor',
+        'extranet_patient',
+        'my_center',
         'medical_prestadora',
         'mail',
         'portal',
@@ -24,11 +31,13 @@
     'data': [
         'security/ir.model.access.csv',
         'data/ir_sequence.xml',
-        'wizard/medical_agenda_generate_wizard_views.xml',
+        'views/medical_agenda_views.xml',
+        'views/medical_agenda_block_views.xml',
         'views/medical_appointment_views.xml',
+        'wizard/medical_agenda_generate_wizard_views.xml',
         'views/menu.xml',
     ],
     'installable': True,
-    'application': False,
+    'application': True,
     'auto_install': False,
 }

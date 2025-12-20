@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Especialidades Médicas Reconocidas en Argentina -->
+        <!-- Fuente: Ministerio de Salud de la Nación - Resolución 1342/2007 -->
+        
+        <!-- ESPECIALIDADES BÁSICAS -->
+        <record id="specialty_anestesiologia" model="medical.specialty">
+            <field name="name">Anestesiología</field>
+            <field name="code">001</field>
+            <field name="description">Especialidad médica dedicada al cuidado integral del paciente quirúrgico</field>
+        </record>
+
+        <record id="specialty_cardiologia" model="medical.specialty">
+            <field name="name">Cardiología</field>
+            <field name="code">002</field>
+            <field name="description">Especialidad médica que se ocupa de las afecciones del corazón y del aparato circulatorio</field>
+        </record>
+
+        <record id="specialty_cirugia_general" model="medical.specialty">
+            <field name="name">Cirugía General</field>
+            <field name="code">003</field>
+            <field name="description">Especialidad médica de clase quirúrgica que abarca operaciones del aparato digestivo</field>
+        </record>
+
+        <record id="specialty_clinica_medica" model="medical.specialty">
+            <field name="name">Clínica Médica</field>
+            <field name="code">004</field>
+            <field name="description">Especialidad médica que se ocupa de la atención integral del adulto</field>
+        </record>
+
+        <record id="specialty_dermatologia" model="medical.specialty">
+            <field name="name">Dermatología</field>
+            <field name="code">005</field>
+            <field name="description">Especialidad médica que se ocupa del estudio de la piel y sus anexos</field>
+        </record>
+
+        <record id="specialty_diagnostico_imagenes" model="medical.specialty">
+            <field name="name">Diagnóstico por Imágenes</field>
+            <field name="code">006</field>
+            <field name="description">Especialidad médica que se ocupa de generar imágenes del interior del cuerpo</field>
+        </record>
+
+        <record id="specialty_endocrinologia" model="medical.specialty">
+            <field name="name">Endocrinología</field>
+            <field name="code">007</field>
+            <field name="description">Especialidad médica que estudia las glándulas de secreción interna</field>
+        </record>
+
+        <record id="specialty_gastroenterologia" model="medical.specialty">
+            <field name="name">Gastroenterología</field>
+            <field name="code">008</field>
+            <field name="description">Especialidad médica que se ocupa de las enfermedades del aparato digestivo</field>
+        </record>
+
+        <record id="specialty_ginecologia" model="medical.specialty">
+            <field name="name">Ginecología</field>
+            <field name="code">009</field>
+            <field name="description">Especialidad médica que trata las enfermedades del sistema reproductor femenino</field>
+        </record>
+
+        <record id="specialty_hematologia" model="medical.specialty">
+            <field name="name">Hematología</field>
+            <field name="code">010</field>
+            <field name="description">Especialidad médica que se dedica al estudio de la sangre y sus enfermedades</field>
+        </record>
+
+        <record id="specialty_infectologia" model="medical.specialty">
+            <field name="name">Infectología</field>
+            <field name="code">011</field>
+            <field name="description">Especialidad médica que se ocupa del estudio de las enfermedades infecciosas</field>
+        </record>
+
+        <record id="specialty_medicina_familiar" model="medical.specialty">
+            <field name="name">Medicina Familiar y General</field>
+            <field name="code">012</field>
+            <field name="description">Especialidad médica que proporciona atención integral a personas de todas las edades</field>
+        </record>
+
+        <record id="specialty_nefrologia" model="medical.specialty">
+            <field name="name">Nefrología</field>
+            <field name="code">013</field>
+            <field name="description">Especialidad médica que se ocupa del estudio del riñón y sus enfermedades</field>
+        </record>
+
+        <record id="specialty_neonatologia" model="medical.specialty">
+            <field name="name">Neonatología</field>
+            <field name="code">014</field>
+            <field name="description">Especialidad médica dedicada al diagnóstico y tratamiento de recién nacidos</field>
+        </record>
+
+        <record id="specialty_neumonologia" model="medical.specialty">
+            <field name="name">Neumonología</field>
+            <field name="code">015</field>
+            <field name="description">Especialidad médica que se ocupa de las enfermedades del aparato respiratorio</field>
+        </record>
+
+        <record id="specialty_neurocirugia" model="medical.specialty">
+            <field name="name">Neurocirugía</field>
+            <field name="code">016</field>
+            <field name="description">Especialidad médica que se ocupa del tratamiento quirúrgico del sistema nervioso</field>
+        </record>
+
+        <record id="specialty_neurologia" model="medical.specialty">
+            <field name="name">Neurología</field>
+            <field name="code">017</field>
+            <field name="description">Especialidad médica que trata los trastornos del sistema nervioso</field>
+        </record>
+
+        <record id="specialty_nutricion" model="medical.specialty">
+            <field name="name">Nutrición</field>
+            <field name="code">018</field>
+            <field name="description">Especialidad médica que estudia la relación entre alimentación y salud</field>
+        </record>
+
+        <record id="specialty_obstetricia" model="medical.specialty">
+            <field name="name">Obstetricia</field>
+            <field name="code">019</field>
+            <field name="description">Especialidad médica que se ocupa del embarazo, parto y puerperio</field>
+        </record>
+
+        <record id="specialty_oftalmologia" model="medical.specialty">
+            <field name="name">Oftalmología</field>
+            <field name="code">020</field>
+            <field name="description">Especialidad médica que estudia las enfermedades de los ojos</field>
+        </record>
+
+        <record id="specialty_oncologia" model="medical.specialty">
+            <field name="name">Oncología</field>
+            <field name="code">021</field>
+            <field name="description">Especialidad médica que estudia y trata las neoplasias</field>
+        </record>
+
+        <record id="specialty_ortopedia" model="medical.specialty">
+            <field name="name">Ortopedia y Traumatología</field>
+            <field name="code">022</field>
+            <field name="description">Especialidad médica dedicada al diagnóstico y tratamiento del aparato locomotor</field>
+        </record>
+
+        <record id="specialty_otorrinolaringologia" model="medical.specialty">
+            <field name="name">Otorrinolaringología</field>
+            <field name="code">023</field>
+            <field name="description">Especialidad médica que trata las enfermedades del oído, nariz y garganta</field>
+        </record>
+
+        <record id="specialty_pediatria" model="medical.specialty">
+            <field name="name">Pediatría</field>
+            <field name="code">024</field>
+            <field name="description">Especialidad médica que estudia al niño y sus enfermedades</field>
+        </record>
+
+        <record id="specialty_psiquiatria" model="medical.specialty">
+            <field name="name">Psiquiatría</field>
+            <field name="code">025</field>
+            <field name="description">Especialidad médica dedicada al estudio de los trastornos mentales</field>
+        </record>
+
+        <record id="specialty_reumatologia" model="medical.specialty">
+            <field name="name">Reumatología</field>
+            <field name="code">026</field>
+            <field name="description">Especialidad médica que se ocupa de las enfermedades del aparato locomotor</field>
+        </record>
+
+        <record id="specialty_terapia_intensiva" model="medical.specialty">
+            <field name="name">Terapia Intensiva</field>
+            <field name="code">027</field>
+            <field name="description">Especialidad médica dedicada al soporte de las funciones vitales</field>
+        </record>
+
+        <record id="specialty_traumatologia" model="medical.specialty">
+            <field name="name">Traumatología</field>
+            <field name="code">028</field>
+            <field name="description">Especialidad médica que se ocupa de las lesiones del aparato locomotor</field>
+        </record>
+
+        <record id="specialty_urologia" model="medical.specialty">
+            <field name="name">Urología</field>
+            <field name="code">029</field>
+            <field name="description">Especialidad médica que se ocupa del estudio del aparato urinario</field>
+        </record>
+
+        <!-- ESPECIALIDADES ADICIONALES RECONOCIDAS -->
+        <record id="specialty_alergia" model="medical.specialty">
+            <field name="name">Alergia e Inmunología</field>
+            <field name="code">030</field>
+            <field name="description">Especialidad médica que estudia las enfermedades alérgicas e inmunológicas</field>
+        </record>
+
+        <record id="specialty_cirugia_cardiovascular" model="medical.specialty">
+            <field name="name">Cirugía Cardiovascular</field>
+            <field name="code">031</field>
+            <field name="description">Especialidad quirúrgica del corazón y grandes vasos</field>
+        </record>
+
+        <record id="specialty_cirugia_infantil" model="medical.specialty">
+            <field name="name">Cirugía Infantil</field>
+            <field name="code">032</field>
+            <field name="description">Especialidad quirúrgica pediátrica</field>
+        </record>
+
+        <record id="specialty_cirugia_plastica" model="medical.specialty">
+            <field name="name">Cirugía Plástica y Reparadora</field>
+            <field name="code">033</field>
+            <field name="description">Especialidad quirúrgica reconstructiva y estética</field>
+        </record>
+
+        <record id="specialty_cirugia_toracica" model="medical.specialty">
+            <field name="name">Cirugía Torácica</field>
+            <field name="code">034</field>
+            <field name="description">Especialidad quirúrgica del tórax</field>
+        </record>
+
+        <record id="specialty_cirugia_vascular" model="medical.specialty">
+            <field name="name">Cirugía Vascular Periférica</field>
+            <field name="code">035</field>
+            <field name="description">Especialidad quirúrgica de los vasos sanguíneos</field>
+        </record>
+
+        <record id="specialty_coloproctologia" model="medical.specialty">
+            <field name="name">Coloproctología</field>
+            <field name="code">036</field>
+            <field name="description">Especialidad médica del colon, recto y ano</field>
+        </record>
+
+        <record id="specialty_emergentologia" model="medical.specialty">
+            <field name="name">Emergentología</field>
+            <field name="code">037</field>
+            <field name="description">Especialidad médica de urgencias y emergencias</field>
+        </record>
+
+        <record id="specialty_fisiatria" model="medical.specialty">
+            <field name="name">Fisiatría</field>
+            <field name="code">038</field>
+            <field name="description">Especialidad médica de medicina física y rehabilitación</field>
+        </record>
+
+        <record id="specialty_geriatria" model="medical.specialty">
+            <field name="name">Geriatría</field>
+            <field name="code">039</field>
+            <field name="description">Especialidad médica del adulto mayor</field>
+        </record>
+
+        <record id="specialty_hemoterapia" model="medical.specialty">
+            <field name="name">Hemoterapia e Inmunohematología</field>
+            <field name="code">040</field>
+            <field name="description">Especialidad médica de la medicina transfusional</field>
+        </record>
+
+        <record id="specialty_mastologia" model="medical.specialty">
+            <field name="name">Mastología</field>
+            <field name="code">041</field>
+            <field name="description">Especialidad médica de la glándula mamaria</field>
+        </record>
+
+        <record id="specialty_medicina_legal" model="medical.specialty">
+            <field name="name">Medicina Legal</field>
+            <field name="code">042</field>
+            <field name="description">Especialidad médica forense</field>
+        </record>
+
+        <record id="specialty_medicina_nuclear" model="medical.specialty">
+            <field name="name">Medicina Nuclear</field>
+            <field name="code">043</field>
+            <field name="description">Especialidad médica que utiliza radioisótopos</field>
+        </record>
+
+        <record id="specialty_medicina_trabajo" model="medical.specialty">
+            <field name="name">Medicina del Trabajo</field>
+            <field name="code">044</field>
+            <field name="description">Especialidad médica de salud ocupacional</field>
+        </record>
+
+        <record id="specialty_nefrologia_pediatrica" model="medical.specialty">
+            <field name="name">Nefrología Pediátrica</field>
+            <field name="code">045</field>
+            <field name="description">Especialidad médica del riñón infantil</field>
+        </record>
+
+        <record id="specialty_neuropediatria" model="medical.specialty">
+            <field name="name">Neuropediatría</field>
+            <field name="code">046</field>
+            <field name="description">Especialidad médica neurológica pediátrica</field>
+        </record>
+
+        <record id="specialty_patologia" model="medical.specialty">
+            <field name="name">Anatomía Patológica</field>
+            <field name="code">047</field>
+            <field name="description">Especialidad médica del estudio de tejidos</field>
+        </record>
+
+        <record id="specialty_radioterapia" model="medical.specialty">
+            <field name="name">Radioterapia</field>
+            <field name="code">048</field>
+            <field name="description">Especialidad médica del tratamiento con radiaciones</field>
+        </record>
+
+        <record id="specialty_salud_mental" model="medical.specialty">
+            <field name="name">Salud Mental</field>
+            <field name="code">049</field>
+            <field name="description">Especialidad médica de salud mental comunitaria</field>
+        </record>
+
+        <record id="specialty_tocoginecologia" model="medical.specialty">
+            <field name="name">Tocoginecología</field>
+            <field name="code">050</field>
+            <field name="description">Especialidad médica de ginecología y obstetricia</field>
+        </record>
+
+        <!-- ESPECIALIDADES ODONTOLÓGICAS -->
+        <record id="specialty_odontologia_general" model="medical.specialty">
+            <field name="name">Odontología General</field>
+            <field name="code">051</field>
+            <field name="description">Atención odontológica general</field>
+        </record>
+
+        <record id="specialty_ortodoncia" model="medical.specialty">
+            <field name="name">Ortodoncia</field>
+            <field name="code">052</field>
+            <field name="description">Especialidad odontológica de corrección dental</field>
+        </record>
+
+        <record id="specialty_endodoncia" model="medical.specialty">
+            <field name="name">Endodoncia</field>
+            <field name="code">053</field>
+            <field name="description">Especialidad odontológica de conductos radiculares</field>
+        </record>
+
+        <record id="specialty_periodoncia" model="medical.specialty">
+            <field name="name">Periodoncia</field>
+            <field name="code">054</field>
+            <field name="description">Especialidad odontológica de encías y tejidos de soporte</field>
+        </record>
+
+        <record id="specialty_cirugia_maxilofacial" model="medical.specialty">
+            <field name="name">Cirugía Maxilofacial</field>
+            <field name="code">055</field>
+            <field name="description">Especialidad quirúrgica de cara y maxilares</field>
+        </record>
+
+    </data>
+</odoo>

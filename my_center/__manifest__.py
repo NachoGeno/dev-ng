@@ -1,6 +1,6 @@
 {
     'name': 'My Center',
-    'version': '19.0.1.2.4',
+    'version': '19.0.1.3.0',
     'category': 'Healthcare',
     'summary': 'Gestión del Centro Médico',
     'description': """
@@ -19,6 +19,7 @@
     'depends': ['base'],
     'data': [
         'security/ir.model.access.csv',
+        'data/medical_specialty_data.xml',
         'data/medical_holiday_data.xml',
         'views/medical_specialty_views.xml',
         'views/medical_branch_views.xml',

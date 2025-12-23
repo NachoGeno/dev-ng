@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- Sucursal Principal - Centro -->
+        <record id="demo_branch_centro" model="medical.branch">
+            <field name="name">Hospital Privado Salta - Centro</field>
+            <field name="code">HPS-CENTRO</field>
+            <field name="active" eval="True"/>
+            
+            <!-- Dirección -->
+            <field name="street">Av. Sarmiento 557</field>
+            <field name="city">Salta</field>
+            <field name="state_id" ref="base.state_ar_a"/>
+            <field name="zip">4400</field>
+            <field name="country_id" ref="base.ar"/>
+            
+            <!-- Contacto -->
+            <field name="phone">+54 387 4310000</field>
+            <field name="email">info@hospitalprivadosalta.ar</field>
+            <field name="website">https://www.hospitalprivadosalta.ar</field>
+            
+            <!-- Horarios de atención -->
+            <field name="opening_hours">Lunes a Viernes: 7:00 a 20:00
+Sábados: 8:00 a 13:00</field>
+            <field name="monday_from" eval="7.0"/>
+            <field name="monday_to" eval="20.0"/>
+            <field name="tuesday_from" eval="7.0"/>
+            <field name="tuesday_to" eval="20.0"/>
+            <field name="wednesday_from" eval="7.0"/>
+            <field name="wednesday_to" eval="20.0"/>
+            <field name="thursday_from" eval="7.0"/>
+            <field name="thursday_to" eval="20.0"/>
+            <field name="friday_from" eval="7.0"/>
+            <field name="friday_to" eval="20.0"/>
+            <field name="saturday_from" eval="8.0"/>
+            <field name="saturday_to" eval="13.0"/>
+            
+            <field name="notes">Sede principal con todas las especialidades disponibles. Cuenta con estacionamiento propio y acceso para personas con movilidad reducida.</field>
+        </record>
+        
+        <!-- Sucursal Norte -->
+        <record id="demo_branch_norte" model="medical.branch">
+            <field name="name">Hospital Privado Salta - Norte</field>
+            <field name="code">HPS-NORTE</field>
+            <field name="active" eval="True"/>
+            
+            <!-- Dirección -->
+            <field name="street">Av. Paraguay 1234</field>
+            <field name="city">Salta</field>
+            <field name="state_id" ref="base.state_ar_a"/>
+            <field name="zip">4400</field>
+            <field name="country_id" ref="base.ar"/>
+            
+            <!-- Contacto -->
+            <field name="phone">+54 387 4310100</field>
+            <field name="email">norte@hospitalprivadosalta.ar</field>
+            <field name="website">https://www.hospitalprivadosalta.ar</field>
+            
+            <!-- Horarios de atención -->
+            <field name="opening_hours">Lunes a Viernes: 8:00 a 18:00
+Sábados: 9:00 a 12:00</field>
+            <field name="monday_from" eval="8.0"/>
+            <field name="monday_to" eval="18.0"/>
+            <field name="tuesday_from" eval="8.0"/>
+            <field name="tuesday_to" eval="18.0"/>
+            <field name="wednesday_from" eval="8.0"/>
+            <field name="wednesday_to" eval="18.0"/>
+            <field name="thursday_from" eval="8.0"/>
+            <field name="thursday_to" eval="18.0"/>
+            <field name="friday_from" eval="8.0"/>
+            <field name="friday_to" eval="18.0"/>
+            <field name="saturday_from" eval="9.0"/>
+            <field name="saturday_to" eval="12.0"/>
+            
+            <field name="notes">Sucursal con especialidades de atención primaria y consultorios externos.</field>
+        </record>
+        
+        <!-- Sucursal Sur -->
+        <record id="demo_branch_sur" model="medical.branch">
+            <field name="name">Hospital Privado Salta - Sur</field>
+            <field name="code">HPS-SUR</field>
+            <field name="active" eval="True"/>
+            
+            <!-- Dirección -->
+            <field name="street">Av. Virrey Toledo 2500</field>
+            <field name="city">Salta</field>
+            <field name="state_id" ref="base.state_ar_a"/>
+            <field name="zip">4400</field>
+            <field name="country_id" ref="base.ar"/>
+            
+            <!-- Contacto -->
+            <field name="phone">+54 387 4310200</field>
+            <field name="email">sur@hospitalprivadosalta.ar</field>
+            <field name="website">https://www.hospitalprivadosalta.ar</field>
+            
+            <!-- Horarios de atención -->
+            <field name="opening_hours">Lunes a Viernes: 8:00 a 19:00</field>
+            <field name="monday_from" eval="8.0"/>
+            <field name="monday_to" eval="19.0"/>
+            <field name="tuesday_from" eval="8.0"/>
+            <field name="tuesday_to" eval="19.0"/>
+            <field name="wednesday_from" eval="8.0"/>
+            <field name="wednesday_to" eval="19.0"/>
+            <field name="thursday_from" eval="8.0"/>
+            <field name="thursday_to" eval="19.0"/>
+            <field name="friday_from" eval="8.0"/>
+            <field name="friday_to" eval="19.0"/>
+            
+            <field name="notes">Sucursal con enfoque en pediatría y medicina familiar.</field>
+        </record>
+        
+        <!-- Sucursal Centro Médico Express -->
+        <record id="demo_branch_express" model="medical.branch">
+            <field name="name">Centro Médico Express</field>
+            <field name="code">CME</field>
+            <field name="active" eval="True"/>
+            
+            <!-- Dirección -->
+            <field name="street">Av. Entre Ríos 456</field>
+            <field name="city">Salta</field>
+            <field name="state_id" ref="base.state_ar_a"/>
+            <field name="zip">4400</field>
+            <field name="country_id" ref="base.ar"/>
+            
+            <!-- Contacto -->
+            <field name="phone">+54 387 4310300</field>
+            <field name="email">express@hospitalprivadosalta.ar</field>
+            <field name="website">https://www.hospitalprivadosalta.ar</field>
+            
+            <!-- Horarios de atención -->
+            <field name="opening_hours">Lunes a Sábado: 7:00 a 21:00
+Domingos y Feriados: 8:00 a 14:00</field>
+            <field name="monday_from" eval="7.0"/>
+            <field name="monday_to" eval="21.0"/>
+            <field name="tuesday_from" eval="7.0"/>
+            <field name="tuesday_to" eval="21.0"/>
+            <field name="wednesday_from" eval="7.0"/>
+            <field name="wednesday_to" eval="21.0"/>
+            <field name="thursday_from" eval="7.0"/>
+            <field name="thursday_to" eval="21.0"/>
+            <field name="friday_from" eval="7.0"/>
+            <field name="friday_to" eval="21.0"/>
+            <field name="saturday_from" eval="7.0"/>
+            <field name="saturday_to" eval="21.0"/>
+            <field name="sunday_from" eval="8.0"/>
+            <field name="sunday_to" eval="14.0"/>
+            
+            <field name="notes">Centro de atención rápida sin turno previo. Ideal para consultas urgentes no críticas.</field>
+        </record>
+        
+        <!-- Sucursal Diagnóstico por Imágenes -->
+        <record id="demo_branch_diagnostico" model="medical.branch">
+            <field name="name">Centro de Diagnóstico por Imágenes</field>
+            <field name="code">CDI</field>
+            <field name="active" eval="True"/>
+            
+            <!-- Dirección -->
+            <field name="street">Av. Belgrano 789</field>
+            <field name="city">Salta</field>
+            <field name="state_id" ref="base.state_ar_a"/>
+            <field name="zip">4400</field>
+            <field name="country_id" ref="base.ar"/>
+            
+            <!-- Contacto -->
+            <field name="phone">+54 387 4310400</field>
+            <field name="email">diagnostico@hospitalprivadosalta.ar</field>
+            <field name="website">https://www.hospitalprivadosalta.ar</field>
+            
+            <!-- Horarios de atención -->
+            <field name="opening_hours">Lunes a Viernes: 7:00 a 19:00
+Sábados: 8:00 a 12:00</field>
+            <field name="monday_from" eval="7.0"/>
+            <field name="monday_to" eval="19.0"/>
+            <field name="tuesday_from" eval="7.0"/>
+            <field name="tuesday_to" eval="19.0"/>
+            <field name="wednesday_from" eval="7.0"/>
+            <field name="wednesday_to" eval="19.0"/>
+            <field name="thursday_from" eval="7.0"/>
+            <field name="thursday_to" eval="19.0"/>
+            <field name="friday_from" eval="7.0"/>
+            <field name="friday_to" eval="19.0"/>
+            <field name="saturday_from" eval="8.0"/>
+            <field name="saturday_to" eval="12.0"/>
+            
+            <field name="notes">Centro especializado en estudios de diagnóstico: Radiografías, Ecografías, Tomografías, Resonancias Magnéticas.</field>
+        </record>
+        
+    </data>
+</odoo>

@@ -26,4 +26,11 @@
               parent="menu_my_center_root"
               action="medical_specialty_action"
               sequence="30"/>
+    
+    <!-- Feriados -->
+    <menuitem id="menu_medical_holiday"
+              name="Feriados"
+              parent="menu_my_center_root"
+              action="medical_holiday_action"
+              sequence="40"/>
 </odoo>

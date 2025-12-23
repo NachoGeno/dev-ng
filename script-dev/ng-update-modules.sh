@@ -88,6 +88,33 @@ esac
 
 echo ""
 
+# Preguntar si cargar datos demo
+echo -e "${YELLOW}[?]${NC} ¿Cargar/actualizar datos demo? (s/n)"
+read -r load_demo_response
+if [[ "$load_demo_response" =~ ^[Ss]$ ]]; then
+    LOAD_DEMO_DATA="yes"
+    echo -e "${BLUE}[i]${NC} Se cargarán datos demo durante la actualización"
+    echo -e "${YELLOW}[!]${NC} NOTA: Esto reinstalará el módulo para cargar los demos"
+else
+    LOAD_DEMO_DATA="no"
+    echo -e "${BLUE}[i]${NC} Solo se actualizará el código"
+fi
+
+echo ""
+
+# Preguntar si instalar módulos faltantes automáticamente
+echo -e "${YELLOW}[?]${NC} ¿Instalar automáticamente todos los módulos que no estén instalados? (s/n)"
+read -r auto_install_response
+if [[ "$auto_install_response" =~ ^[Ss]$ ]]; then
+    AUTO_INSTALL="yes"
+    echo -e "${BLUE}[i]${NC} Se instalarán automáticamente todos los módulos faltantes"
+else
+    AUTO_INSTALL="no"
+    echo -e "${BLUE}[i]${NC} Se preguntará por cada módulo no instalado"
+fi
+
+echo ""
+
 # Función para verificar si un módulo está instalado
 check_module_installed() {
     local module=$1
@@ -114,20 +141,71 @@ EOF
     fi
 }
 
+# Función para instalar un módulo
+install_module() {
+    local module=$1
+    echo -e "${BLUE}[→]${NC} Instalando módulo: ${GREEN}${module}${NC}"
+    
+    # Instalar módulo (siempre carga demos en instalación)
+    LOG_FILE="/tmp/ng-update/odoo-install-${module}.log"
+    $ODOO_BIN -c $ODOO_CONF -d $DB_NAME -i $module --stop-after-init --no-http --logfile="$LOG_FILE" 2>&1
+    echo -e "${BLUE}[i]${NC} Log guardado en: $LOG_FILE"
+    
+    if [ ${PIPESTATUS[0]} -eq 0 ]; then
+        echo -e "${GREEN}[✓]${NC} Módulo ${module} instalado correctamente"
+        return 0
+    else
+        echo -e "${RED}[✗]${NC} Error al instalar módulo ${module}"
+        echo -e "${YELLOW}[!]${NC} Ver log: /tmp/ng-update/odoo-install-${module}.log"
+        return 1
+    fi
+}
+
 # Función para actualizar un módulo
 update_module() {
     local module=$1
     echo -e "${BLUE}[→]${NC} Actualizando módulo: ${GREEN}${module}${NC}"
     
     # Ejecutar actualización
-    $ODOO_BIN -c $ODOO_CONF -d $DB_NAME -u $module --stop-after-init --no-http 2>&1 | tee /tmp/odoo-update-ng-${module}.log
+    if [ "$LOAD_DEMO_DATA" = "yes" ]; then
+        # Reinstalar para cargar demos (usando Python API)
+        echo -e "${YELLOW}[i]${NC} Reinstalando ${module} con datos demo..."
+        LOG_FILE="/tmp/ng-update/odoo-update-${module}.log"
+        $ODOO_BIN shell -c $ODOO_CONF -d $DB_NAME --no-http --logfile="$LOG_FILE" << EOF 2>&1
+import sys
+try:
+    # Buscar módulo
+    module = env['ir.module.module'].search([('name', '=', '${module}'), ('state', '=', 'installed')], limit=1)
+    if module:
+        # Desinstalar
+        module.button_immediate_uninstall()
+        env.cr.commit()
+        # Reinstalar
+        module = env['ir.module.module'].search([('name', '=', '${module}'), ('state', '=', 'uninstalled')], limit=1)
+        module.button_immediate_install()
+        env.cr.commit()
+        print("SUCCESS")
+    else:
+        print("ERROR: Module not found")
+        sys.exit(1)
+except Exception as e:
+    print(f"ERROR: {e}")
+    sys.exit(1)
+EOF
+        echo -e "${BLUE}[i]${NC} Log guardado en: $LOG_FILE"
+    else
+        # Solo actualizar sin demos
+        LOG_FILE="/tmp/ng-update/odoo-update-${module}.log"
+        $ODOO_BIN -c $ODOO_CONF -d $DB_NAME -u $module --stop-after-init --no-http --logfile="$LOG_FILE" 2>&1
+        echo -e "${BLUE}[i]${NC} Log guardado en: $LOG_FILE"
+    fi
     
     if [ ${PIPESTATUS[0]} -eq 0 ]; then
         echo -e "${GREEN}[✓]${NC} Módulo ${module} actualizado correctamente"
         return 0
     else
         echo -e "${RED}[✗]${NC} Error al actualizar módulo ${module}"
-        echo -e "${YELLOW}[!]${NC} Ver log: /tmp/odoo-update-ng-${module}.log"
+        echo -e "${YELLOW}[!]${NC} Ver log: /tmp/ng-update/odoo-update-${module}.log"
         return 1
     fi
 }
@@ -167,8 +245,37 @@ for module in "${SELECTED_MODULES[@]}"; do
             fi
         fi
     else
-        echo -e "${YELLOW}[⊘]${NC} Módulo ${module} no está instalado - OMITIDO"
-        ((skipped_count++))
+        echo -e "${YELLOW}[⊘]${NC} Módulo ${module} no está instalado"
+        
+        # Decidir si instalar automáticamente o preguntar
+        should_install="no"
+        if [ "$AUTO_INSTALL" = "yes" ]; then
+            should_install="yes"
+            echo -e "${BLUE}[i]${NC} Instalando automáticamente..."
+        else
+            echo -e "${YELLOW}[?]${NC} ¿Desea instalarlo ahora? (s/n)"
+            read -r install_response
+            if [[ "$install_response" =~ ^[Ss]$ ]]; then
+                should_install="yes"
+            fi
+        fi
+        
+        if [ "$should_install" = "yes" ]; then
+            if install_module "$module"; then
+                ((updated_count++))
+            else
+                ((error_count++))
+                echo -e "${RED}[!]${NC} ¿Continuar con el siguiente módulo? (s/n)"
+                read -r response
+                if [[ ! "$response" =~ ^[Ss]$ ]]; then
+                    echo -e "${RED}[✗]${NC} Proceso cancelado por el usuario"
+                    exit 1
+                fi
+            fi
+        else
+            echo -e "${YELLOW}[⊘]${NC} Módulo ${module} omitido"
+            ((skipped_count++))
+        fi
     fi
     
     echo ""

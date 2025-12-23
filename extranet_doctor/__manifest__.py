@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'ExtraNet - Médicos',
-    'version': '1.3.2',
+    'version': '1.3.3',
     'category': 'Extra Tools',
     'summary': 'Portal y gestión de médicos',
     'description': """

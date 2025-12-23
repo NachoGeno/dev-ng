@@ -33,15 +33,25 @@ Seleccione una opción:
   2) Seleccionar módulos específicos
   3) Salir
 
-Opción:
+Opción: 1
+
+[?] ¿Cargar/actualizar datos demo? (s/n)
 ```
+
+**Nota sobre datos demo:**
+- Si responde **"s"**, se cargarán/actualizarán los datos demo de los módulos
+- Si responde **"n"**, solo se actualizará el código sin tocar datos demo
+- Los datos demo son útiles para desarrollo y testing
 
 #### Características
 - ✅ **Menú interactivo** para seleccionar todos o módulos específicos
 - ✅ Actualiza módulos en orden de dependencias
 - ✅ Verifica si cada módulo está instalado antes de actualizar
 - ✅ Muestra progreso en tiempo real con colores
-- ✅ Genera logs individuales por módulo en `/tmp/odoo-update-{modulo}.log`
+- ✅ **Logs organizados** en directorios dedicados:
+  - dev-mtg: `/tmp/mtg-update/odoo-update-{modulo}.log` y `/tmp/mtg-update/odoo-install-{modulo}.log`
+  - dev-ng: `/tmp/ng-update/odoo-update-{modulo}.log` y `/tmp/ng-update/odoo-install-{modulo}.log`
+  - Los logs contienen toda la salida de Odoo (warnings, errores, info de instalación)
 - ✅ Resumen final con estadísticas
 - ✅ Opción para reiniciar servicio automáticamente
 - ✅ Manejo de errores con opción de continuar o cancelar

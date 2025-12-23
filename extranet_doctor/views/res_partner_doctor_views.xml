@@ -27,8 +27,6 @@
                 </page>
             </xpath>
             
-            <!-- Eliminar campo property_1 completamente para médicos -->
-            <xpath expr="//field[@name='property_product_pricelist']" position="replace"/>
         </field>
     </record>
 </odoo>

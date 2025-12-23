@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        
+        <!-- ========================================== -->
+        <!-- Consultorios - Sucursal Centro -->
+        <!-- ========================================== -->
+        
+        <!-- Planta Baja -->
+        <record id="demo_office_centro_101" model="medical.office">
+            <field name="name">Consultorio 101</field>
+            <field name="code">C-101</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">101</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Escritorio, Tensiómetro, Estetoscopio</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio de medicina general</field>
+        </record>
+        
+        <record id="demo_office_centro_102" model="medical.office">
+            <field name="name">Consultorio 102</field>
+            <field name="code">C-102</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">102</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Escritorio, Tensiómetro, Estetoscopio</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio de medicina general</field>
+        </record>
+        
+        <record id="demo_office_centro_103" model="medical.office">
+            <field name="name">Consultorio 103 - Pediatría</field>
+            <field name="code">C-103</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">103</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla pediátrica, Balanza, Tallímetro, Juguetes</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio especializado en pediatría</field>
+        </record>
+        
+        <!-- Primer Piso -->
+        <record id="demo_office_centro_201" model="medical.office">
+            <field name="name">Consultorio 201 - Cardiología</field>
+            <field name="code">C-201</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Primer Piso</field>
+            <field name="room_number">201</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, ECG, Tensiómetro digital, Estetoscopio</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio equipado para cardiología</field>
+        </record>
+        
+        <record id="demo_office_centro_202" model="medical.office">
+            <field name="name">Consultorio 202 - Traumatología</field>
+            <field name="code">C-202</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Primer Piso</field>
+            <field name="room_number">202</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla ortopédica, Negatoscopio, Instrumental básico</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio para traumatología</field>
+        </record>
+        
+        <record id="demo_office_centro_203" model="medical.office">
+            <field name="name">Consultorio 203 - Ginecología</field>
+            <field name="code">C-203</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Primer Piso</field>
+            <field name="room_number">203</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla ginecológica, Ecógrafo, Instrumental especializado</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio equipado para ginecología y obstetricia</field>
+        </record>
+        
+        <!-- Segundo Piso -->
+        <record id="demo_office_centro_301" model="medical.office">
+            <field name="name">Consultorio 301 - Oftalmología</field>
+            <field name="code">C-301</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Segundo Piso</field>
+            <field name="room_number">301</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Lámpara de hendidura, Optotipos, Tonómetro</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio especializado en oftalmología</field>
+        </record>
+        
+        <record id="demo_office_centro_302" model="medical.office">
+            <field name="name">Consultorio 302 - Dermatología</field>
+            <field name="code">C-302</field>
+            <field name="branch_id" ref="demo_branch_centro"/>
+            <field name="floor">Segundo Piso</field>
+            <field name="room_number">302</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Dermatoscopio, Lámpara de Wood</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio de dermatología</field>
+        </record>
+        
+        <!-- ========================================== -->
+        <!-- Consultorios - Sucursal Norte -->
+        <!-- ========================================== -->
+        
+        <record id="demo_office_norte_01" model="medical.office">
+            <field name="name">Consultorio 1</field>
+            <field name="code">N-01</field>
+            <field name="branch_id" ref="demo_branch_norte"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">1</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Escritorio, Tensiómetro</field>
+            <field name="available_for_appointments" eval="True"/>
+        </record>
+        
+        <record id="demo_office_norte_02" model="medical.office">
+            <field name="name">Consultorio 2</field>
+            <field name="code">N-02</field>
+            <field name="branch_id" ref="demo_branch_norte"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">2</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Escritorio, Tensiómetro</field>
+            <field name="available_for_appointments" eval="True"/>
+        </record>
+        
+        <record id="demo_office_norte_03" model="medical.office">
+            <field name="name">Consultorio 3</field>
+            <field name="code">N-03</field>
+            <field name="branch_id" ref="demo_branch_norte"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">3</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Escritorio, Tensiómetro</field>
+            <field name="available_for_appointments" eval="True"/>
+        </record>
+        
+        <record id="demo_office_norte_04" model="medical.office">
+            <field name="name">Consultorio 4 - Pediatría</field>
+            <field name="code">N-04</field>
+            <field name="branch_id" ref="demo_branch_norte"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">4</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla pediátrica, Balanza, Tallímetro</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio pediátrico</field>
+        </record>
+        
+        <!-- ========================================== -->
+        <!-- Consultorios - Sucursal Sur -->
+        <!-- ========================================== -->
+        
+        <record id="demo_office_sur_01" model="medical.office">
+            <field name="name">Consultorio 1 - Pediatría</field>
+            <field name="code">S-01</field>
+            <field name="branch_id" ref="demo_branch_sur"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">1</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla pediátrica, Balanza, Tallímetro, Juguetes</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio principal de pediatría</field>
+        </record>
+        
+        <record id="demo_office_sur_02" model="medical.office">
+            <field name="name">Consultorio 2 - Pediatría</field>
+            <field name="code">S-02</field>
+            <field name="branch_id" ref="demo_branch_sur"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">2</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla pediátrica, Balanza, Tallímetro</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Consultorio secundario de pediatría</field>
+        </record>
+        
+        <record id="demo_office_sur_03" model="medical.office">
+            <field name="name">Consultorio 3 - Medicina Familiar</field>
+            <field name="code">S-03</field>
+            <field name="branch_id" ref="demo_branch_sur"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">3</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Escritorio, Tensiómetro, Estetoscopio</field>
+            <field name="available_for_appointments" eval="True"/>
+        </record>
+        
+        <!-- ========================================== -->
+        <!-- Consultorios - Centro Médico Express -->
+        <!-- ========================================== -->
+        
+        <record id="demo_office_express_01" model="medical.office">
+            <field name="name">Box 1</field>
+            <field name="code">E-01</field>
+            <field name="branch_id" ref="demo_branch_express"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">1</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Tensiómetro, Oxímetro</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Box de atención rápida</field>
+        </record>
+        
+        <record id="demo_office_express_02" model="medical.office">
+            <field name="name">Box 2</field>
+            <field name="code">E-02</field>
+            <field name="branch_id" ref="demo_branch_express"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">2</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Tensiómetro, Oxímetro</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Box de atención rápida</field>
+        </record>
+        
+        <record id="demo_office_express_03" model="medical.office">
+            <field name="name">Box 3</field>
+            <field name="code">E-03</field>
+            <field name="branch_id" ref="demo_branch_express"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">3</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Camilla, Tensiómetro, Oxímetro</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Box de atención rápida</field>
+        </record>
+        
+        <!-- ========================================== -->
+        <!-- Consultorios - Centro de Diagnóstico -->
+        <!-- ========================================== -->
+        
+        <record id="demo_office_diagnostico_rx" model="medical.office">
+            <field name="name">Sala de Radiografías</field>
+            <field name="code">D-RX</field>
+            <field name="branch_id" ref="demo_branch_diagnostico"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">RX</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Equipo de rayos X digital, Chaleco plomado</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Sala equipada para radiografías</field>
+        </record>
+        
+        <record id="demo_office_diagnostico_eco" model="medical.office">
+            <field name="name">Sala de Ecografías</field>
+            <field name="code">D-ECO</field>
+            <field name="branch_id" ref="demo_branch_diagnostico"/>
+            <field name="floor">Planta Baja</field>
+            <field name="room_number">ECO</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Ecógrafo de alta resolución, Gel conductor</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Sala de ecografías general y obstétrica</field>
+        </record>
+        
+        <record id="demo_office_diagnostico_tac" model="medical.office">
+            <field name="name">Sala de Tomografía</field>
+            <field name="code">D-TAC</field>
+            <field name="branch_id" ref="demo_branch_diagnostico"/>
+            <field name="floor">Primer Piso</field>
+            <field name="room_number">TAC</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Tomógrafo multicorte, Sistema de inyección de contraste</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Sala de tomografía computada</field>
+        </record>
+        
+        <record id="demo_office_diagnostico_rm" model="medical.office">
+            <field name="name">Sala de Resonancia Magnética</field>
+            <field name="code">D-RM</field>
+            <field name="branch_id" ref="demo_branch_diagnostico"/>
+            <field name="floor">Primer Piso</field>
+            <field name="room_number">RM</field>
+            <field name="capacity" eval="1"/>
+            <field name="equipment">Resonador magnético 1.5 Tesla, Auriculares de protección</field>
+            <field name="available_for_appointments" eval="True"/>
+            <field name="notes">Sala de resonancia magnética nuclear</field>
+        </record>
+        
+    </data>
+</odoo>

@@ -13,7 +13,7 @@
         - Confirmación por email
         - Cancelación de turnos
     """,
-    'author': 'Tu Empresa',
+    'author': 'Grupo Orange',
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
     'depends': [

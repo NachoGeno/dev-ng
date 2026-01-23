@@ -13,7 +13,7 @@
         - Feriados y días no laborables
         - Información centralizada del centro médico
     """,
-    'author': 'Tu Empresa',
+    'author': 'Grupo Orange',
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
     'depends': ['base'],

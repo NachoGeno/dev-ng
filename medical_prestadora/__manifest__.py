@@ -19,7 +19,7 @@
         - Importación masiva desde fuentes oficiales
         - Búsqueda y filtrado avanzado
     """,
-    'author': 'Tu Empresa',
+    'author': 'Grupo Orange',
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
     'depends': [

@@ -8,7 +8,7 @@
         Módulo de gestión de médicos para ExtraNet.
         Proporciona menú, formulario y portal específico para médicos.
     """,
-    'author': 'Tu Empresa',
+    'author': 'Grupo Orange',
     'website': 'https://www.tuempresa.com',
     'depends': ['extranet', 'medical_prestadora', 'my_center'],
     'data': [

@@ -10,7 +10,7 @@ Portal Dxi - Sistema de Gestión de Estudios Médicos
 Portal integral para gestión de estudios médicos con integración PACS.
     """,
 
-    'author': 'IMAC Salta',
+    'author': 'Grupo Orange',
     'website': 'https://www.imacsalta.com',
     'license': 'LGPL-3',
 

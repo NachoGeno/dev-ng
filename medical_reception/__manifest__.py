@@ -11,7 +11,7 @@
         - Estados operativos (waiting, in_attention, done, no_show)
         - Métricas de tiempo de espera
     """,
-    'author': 'Tu Empresa',
+    'author': 'Grupo Orange',
     'website': 'https://www.tuempresa.com',
     'license': 'LGPL-3',
     'depends': [

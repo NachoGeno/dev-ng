@@ -17,7 +17,7 @@
         - Integración transparente sin modificar módulos base
         - Patrón reutilizable para futuras integraciones
     """,
-    'author': 'Tu Empresa',
+    'author': 'Grupo Orange',
     'website': 'https://www.tuempresa.com',
     'depends': [
         'extranet_admin',      # Portal administrativo base

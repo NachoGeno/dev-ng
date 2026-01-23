@@ -13,14 +13,13 @@
             │
             │ Many2one
             │
-┌───────────▼─────────────┐         ┌─────────────────────────┐
-│  medical.practice       │         │  product.template       │
-│  (my_center)            │         │  (Odoo core)            │
-│─────────────────────────│         │─────────────────────────│
-│ • code (unique)         │────────>│ • type = 'service'      │
-│ • name                  │ Many2one│                         │
-│ • specialty_id          │         │                         │
-│ • product_tmpl_id       │         └─────────────────────────┘
+┌───────────▼─────────────┐
+│  medical.practice       │
+│  (my_center)            │
+│─────────────────────────│
+│ • code (unique)         │
+│ • name                  │
+│ • specialty_id          │
 │ • active                │
 └───────────┬─────────────┘
             │
@@ -61,8 +60,6 @@
 │ • rnos                  │
 │ • type                  │
 └─────────────────────────┘
-
-Note: `product.product` se genera automáticamente si no hay variantes.
 ```
 
 ---
@@ -72,7 +69,7 @@ Note: `product.product` se genera automáticamente si no hay variantes.
 ### 1. `medical.practice` (my_center)
 
 #### Descripción
-Catálogo clínico maestro de prácticas médicas que ofrece el centro. No contiene información de precios ni autorizaciones, que se gestionan en el nomenclador.
+Catálogo clínico maestro de prácticas médicas que ofrece el centro. Es exclusivamente un catálogo clínico, sin información de precios, productos, facturación ni impacto contable directo. Toda la información económica y contractual se gestiona a través del nomenclador.
 
 #### Campos ESENCIALES
 
@@ -81,7 +78,6 @@ Catálogo clínico maestro de prácticas médicas que ofrece el centro. No conti
 | `code` | Char | Sí | Código interno único | `CONS01` |
 | `name` | Char | Sí | Nombre de la práctica | `Consulta Cardiología` |
 | `specialty_id` | Many2one | No | Especialidad médica | `→ medical.specialty` |
-| `product_tmpl_id` | Many2one | Sí | Plantilla de producto para facturación | `→ product.template` (type='service') |
 | `active` | Boolean | No | Activo | `True` |
 
 #### Campos OPCIONALES (agregar según necesidad futura)
@@ -92,7 +88,7 @@ Catálogo clínico maestro de prácticas médicas que ofrece el centro. No conti
 | `description` | Text | Descripción detallada | `Consulta con cardiólogo...` |
 | `snomed_code` | Char | Código SNOMED CT | `310611001` |
 | `icd10_code` | Char | Código ICD-10 | `Z00.0` |
-| **`status`** | Selection | Estado clínico (no comercial) | `draft`, `active`, `retired` |
+| **`status`** | Selection | Estado clínico | `draft`, `active`, `retired` |
 
 #### Selections
 
@@ -129,15 +125,15 @@ _sql_constraints = [
 ```python
 def get_price_for_prestadora(self, prestadora_id):
     """
-    Obtiene el precio según nomenclador de la obra social
-    Nota: Este método delega al motor de pricing (nomenclador) y no resuelve precios directamente.
+    Consulta el precio y condiciones económicas delegando siempre al nomenclador vigente del convenio.
+    No resuelve precios ni valores propios.
     """
-    
+
 def check_coverage(self, prestadora_id):
-    """Verifica si está cubierta por la obra social"""
-    
+    """Verifica si la práctica está cubierta por la obra social, consultando el nomenclador."""
+
 def get_active_nomenclator_practice(self, prestadora_id):
-    """Obtiene la práctica del nomenclador activo"""
+    """Obtiene el ítem tarifado vigente para esta práctica según nomenclador activo del convenio."""
 ```
 
 ---
@@ -145,7 +141,7 @@ def get_active_nomenclator_practice(self, prestadora_id):
 ### 2. `medical.nomenclator` (medical_prestadora)
 
 #### Descripción
-Representa un set tarifario por prestadora/plan y vigencia. Es la fuente de verdad para precios, autorizaciones y vigencias.
+Representa la combinación de convenio (obra social/prestadora), vigencia y versión. Es la **única fuente de verdad económica**: define precios, condiciones contractuales, autorizaciones y vigencias. Toda resolución económica se realiza exclusivamente a través de este modelo.
 
 #### Campos
 
@@ -209,7 +205,7 @@ def get_practice_by_code(self, code):
 ### 3. `medical.nomenclator.practice` (medical_prestadora)
 
 #### Descripción
-Ítem tarifado que representa la práctica clínica en el contexto del nomenclador, con sus precios, autorizaciones y vigencias específicas.
+Ítem tarifado que representa la práctica clínica en el contexto de un nomenclador (convenio + vigencia + versión). Todos los valores son contractuales y versionados, reflejando el snapshot histórico del acuerdo en ese momento. Los totales y condiciones no se recalculan retroactivamente.
 
 #### Campos
 
@@ -357,6 +353,8 @@ CREATE INDEX idx_nom_practice_prestadora ON medical_nomenclator_practice(nomencl
 def get_practice_price(practice_id, prestadora_id, plan_id, date=None):
     """
     Obtiene el precio de un ítem tarifado según la obra social, plan y fecha del paciente.
+    El resultado se utiliza para generar líneas descriptivas de factura, SIN product_id.
+    # No se crean productos ni servicios.
     """
     if not date:
         date = fields.Date.today()
@@ -474,6 +472,11 @@ def import_nomenclator_from_csv(nomenclator_id, file_data, mapping):
 
 ---
 
+## 📝 Notas y aclaraciones
+
+- Las prácticas médicas nunca se materializan como productos en Odoo.
+
+
 **Última actualización**: 22 de diciembre de 2024  
-**Versión**: 1.0  
-**Estado**: Modelo alineado con arquitectura sin deuda técnica
+**Versión**: 2.0  
+**Estado**: Modelo contractual sin uso de productos  

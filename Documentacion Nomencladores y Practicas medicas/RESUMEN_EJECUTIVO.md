@@ -2,7 +2,7 @@
 
 ## 🎯 Objetivo
 
-Implementar un sistema simple y escalable para gestionar prácticas médicas y nomencladores de obras sociales, con integración nativa a facturación de Odoo.
+Implementar un sistema simple y escalable para gestionar prácticas médicas, convenios y nomencladores de obras sociales, sin utilizar el módulo de productos de Odoo, manteniendo un catálogo clínico y un motor económico desacoplados.
 
 ---
 
@@ -13,18 +13,17 @@ Implementar un sistema simple y escalable para gestionar prácticas médicas y n
 - Extensión futura según necesidad
 - Enfoque iterativo: empezar simple, crecer después
 
-### 2. **Integración con Facturación**
-- **Enfoque híbrido**: `medical.practice` + `product.template` (tipo SERVICE)
-- `medical.practice` se vincula a `product.template` con `type='service'`, que funciona como catálogo clínico (no pricing)
-- `product.product` se genera automáticamente (1:1) si no hay variantes y no es la entidad principal
-- Facturación nativa sin código custom complejo
-- El precio real se define y resuelve desde el nomenclador vigente, no desde `list_price` en `product.template`
+### 2. **Facturación sin productos**
+- Las líneas de factura se generan con descripción libre y precio calculado desde el convenio, sin crear productos ni variantes.
+- El módulo de productos queda desacoplado y limpio.
+- No se crean productos ni siquiera como snapshot.
+- Facturación nativa compatible, sin contaminación del catálogo de productos.
 
 ### 3. **Códigos Duplicados: PERMITIDOS**
-- Constraint: `unique(nomenclator_id, code)` - único POR nomenclador
+- Constraint: `unique(nomenclator_id, code)` - único POR nomenclador/convenio
 - Múltiples obras sociales pueden usar el mismo código
 - Ejemplo: OSDE 310, OSDE 210 y Swiss pueden usar código "420101"
-- Sin conflictos: búsqueda siempre filtrada por nomenclador específico
+- Sin conflictos: búsqueda siempre filtrada por nomenclador/convenio específico
 
 ---
 
@@ -32,54 +31,22 @@ Implementar un sistema simple y escalable para gestionar prácticas médicas y n
 
 ```
 my_center/
-  └── medical.practice  # catálogo clínico, no pricing
+  └── medical.practice  # catálogo clínico, sin relación con productos
       ├─ code (único)
       ├─ name
-      ├─ specialty_id
-      └─ product_tmpl_id → product.template (type='service')
+      └─ specialty_id
 
 medical_prestadora/
-  ├── medical.nomenclator
+  ├── medical.convenio  # motor económico y nomenclador
   │   ├─ name
   │   ├─ prestadora_id
   │   └─ practice_ids (One2many)
   │
-  └── medical.nomenclator.practice
-      ├─ nomenclator_id
+  └── medical.convenio.practice
+      ├─ convenio_id
       ├─ practice_id
       ├─ code (código de la obra social)
       └─ price
-```
-
----
-
-## 🔑 Ejemplo de Códigos Duplicados
-
-### ✅ PERMITIDO: Mismo código en diferentes obras sociales
-
-```
-┌──────────────────┬──────────┬─────────────────────┬─────────┐
-│ Obra Social      │ Código   │ Práctica            │ Precio  │
-├──────────────────┼──────────┼─────────────────────┼─────────┤
-│ OSDE 310         │ 420101   │ Consulta Cardio     │ $15,000 │ ✅
-│ OSDE 210         │ 420101   │ Consulta Cardio     │ $10,000 │ ✅
-│ Swiss Medical    │ 420101   │ Consulta Cardio     │ $12,000 │ ✅
-└──────────────────┴──────────┴─────────────────────┴─────────┘
-
-Constraint: unique(nomenclator_id, code)
-Cada código es único DENTRO de su nomenclador
-```
-
-### ❌ NO PERMITIDO: Mismo código en el mismo nomenclador
-
-```
-┌──────────────────┬──────────┬─────────────────────┬─────────┐
-│ Nomenclador      │ Código   │ Práctica            │ Precio  │
-├──────────────────┼──────────┼─────────────────────┼─────────┤
-│ OSDE 310         │ 420101   │ Consulta Cardio     │ $15,000 │ ✅
-│ OSDE 310         │ 420101   │ Consulta Pediatría  │ $12,000 │ ❌
-└──────────────────┴──────────┴─────────────────────┴─────────┘
-                    ↑ ERROR: Código duplicado en mismo nomenclador
 ```
 
 ---
@@ -96,18 +63,10 @@ practice = medical.practice.create({
     'specialty_id': cardiologia_id
 })
 
-# Sistema auto-crea product.template tipo service (catálogo clínico)
-product_tmpl = product.template.create({
-    'name': 'Consulta Cardiología',
-    'type': 'service',  # ← SIN STOCK
-    'company_id': practice.company_id.id,
-    # El precio no se define aquí, se resuelve desde el nomenclador
-})
-
-practice.product_tmpl_id = product_tmpl.id
+# No se crea producto alguno
 ```
 
-### 2. Importar Nomenclador
+### 2. Importar Convenio/Nomenclador
 
 ```
 CSV de OSDE 310:
@@ -116,8 +75,8 @@ CSV de OSDE 310:
   
   ↓ Importar
   
-medical.nomenclator.practice:
-  - nomenclator: OSDE 310
+medical.convenio.practice:
+  - convenio: OSDE 310
   - practice: Consulta Cardio (CONS01)
   - code: 420101
   - price: 15000
@@ -130,40 +89,46 @@ medical.nomenclator.practice:
 turno.practice_id = consulta_cardio
 
 # Sistema busca precio
-nomenclator = buscar_nomenclator(osde_310)
-nom_practice = buscar_practica(nomenclator, consulta_cardio)
+convenio = buscar_convenio(osde_310)
+convenio_practice = buscar_practica(convenio, consulta_cardio)
 
-# Crear línea de factura
+# Crear línea de factura sin product_id
 invoice_line = {
-    'product_id': consulta_cardio.product_tmpl_id.product_variant_id.id,  # ← product.product generado automáticamente
-    'price_unit': nom_practice.price,  # Precio resuelto desde nomenclador vigente
-    'quantity': 1
+    'name': f"{consulta_cardio.name} ({convenio.name})",  # Descripción libre
+    'price_unit': convenio_practice.price,  # Precio resuelto desde convenio vigente
+    'quantity': 1,
+    # 'product_id': None  # No se asigna producto
 }
 ```
+
+Este enfoque es compatible con Odoo y evita contaminación del catálogo de productos.
 
 ---
 
 ## 📊 Ventajas del Diseño
 
-| Aspecto | Ventaja |
-|---------|---------|
-| **Simplicidad** | Solo 3 modelos con campos mínimos |
-| **Facturación** | Integración nativa vía `product.template` y variantes automáticas |
-| **Flexibilidad** | Códigos duplicados permitidos entre OS |
-| **Escalabilidad** | Fácil agregar campos después |
-| **Sin Stock** | `type='service'` - no maneja inventario |
-| **Mantenimiento** | Menos código custom = menos bugs |
-| **Pricing** | Pricing auditable por vigencia y obra social |
+| Aspecto               | Ventaja                                                    |
+|-----------------------|------------------------------------------------------------|
+| **Simplicidad**       | Solo 3 modelos con campos mínimos                           |
+| **Facturación**       | Líneas con descripción libre y precio desde convenios      |
+| **Flexibilidad**      | Códigos duplicados permitidos entre obras sociales         |
+| **Escalabilidad**     | Fácil agregar campos después                                |
+| **Sin Stock**         | No se utilizan productos ni variantes                       |
+| **Mantenimiento**     | Menos código custom = menos bugs                            |
+| **Pricing**           | Pricing auditable por vigencia y obra social                |
+| **Catálogo Limpio**   | Catálogo de productos limpio y desacoplado                  |
+| **Sin Deuda Técnica** | No hay deuda técnica en contabilidad ni catálogo de productos |
+| **Facturación basada en contratos** | Facturación basada en convenios, no en ítems genéricos          |
 
 ---
 
 ## 🚀 Próximos Pasos
 
 ### Fase 1: Modelos Base (Semana 1)
-1. Crear `medical.practice` en `my_center`
-2. Auto-crear `product.template` tipo service
-3. Crear `medical.nomenclator` en `medical_prestadora`
-4. Crear `medical.nomenclator.practice`
+1. Modelar catálogo clínico y motor de convenios (sin productos)
+2. Crear `medical.practice`
+3. Crear `medical.convenio`
+4. Crear `medical.convenio.practice`
 5. Vistas ABM básicas
 
 ### Fase 2: Importación (Semana 2)
@@ -174,7 +139,7 @@ invoice_line = {
 ### Fase 3: Integración Turnos (Semana 3)
 1. Vincular turnos con prácticas
 2. Cálculo automático de precios
-3. Facturación
+3. Facturación sin productos
 
 ---
 
@@ -187,6 +152,6 @@ invoice_line = {
 
 ---
 
-**Última actualización**: 12 de junio de 2024  
-**Versión**: 2.0 (Simplificada)  
-**Estado**: ✅ Modelo alineado con arquitectura sin deuda técnica
+**Última actualización**: 27 de junio de 2024  
+**Versión**: 3.0  
+**Estado**: Modelo contractual sin uso de productos

@@ -23,13 +23,11 @@ Implementar un sistema completo de gestión de nomencladores médicos y práctic
 - Extensión futura según necesidad
 - Enfoque iterativo: empezar simple, agregar después
 
-### ✅ Integración con Facturación
-- **Enfoque híbrido**: `medical.practice` + `product.template` (tipo SERVICE)
-- Cada práctica médica se vincula a un servicio (`product.template`) en Odoo con `type='service'`
-- El objeto principal de integración es `product.template` (NO `product.product`)
-- Facturación nativa sin manejar stock/inventario
-- `medical.practice` se vincula a `product.template` con `type='service'`
-- `product.product` se genera automáticamente (1:1) si no hay variantes, pero no es el objeto principal de integración
+- **NO se utilizan productos para facturación**
+    - La facturación se realiza exclusivamente con **líneas descriptivas** en la factura.
+    - No se crean productos ni servicios en Odoo para prácticas médicas.
+    - El pricing se resuelve exclusivamente desde convenios/nomencladores.
+    - El módulo de productos queda fuera del dominio médico.
 
 ### ✅ Códigos Duplicados: Permitidos Entre Obras Sociales
 - **Constraint**: `unique(nomenclator_id, code)` - único POR nomenclador
@@ -93,48 +91,24 @@ Columnas identificadas:
 ### Módulo: `my_center`
 
 #### Modelo: `medical.practice` (Práctica Médica)
-**Catálogo maestro de prácticas del centro**
+**Catálogo maestro de prácticas del centro (sin vínculo con productos)**
 
 ```python
 class MedicalPractice(models.Model):
     _name = 'medical.practice'
-    _description = 'Práctica Médica'
-    
+    _description = 'Práctica Médica (sin vínculo con productos)'
+
     # Campos ESENCIALES
     code = fields.Char('Código', required=True)  # Ej: CONS01
     name = fields.Char('Nombre', required=True)  # Ej: Consulta Cardiología
     specialty_id = fields.Many2one('medical.specialty', 'Especialidad')
-    
-    # Integración con facturación (SERVICIO, no producto físico)
-    product_tmpl_id = fields.Many2one(
-        'product.template',
-        'Servicio',
-        help='Servicio facturable (type=service)'
-    )
-    
     active = fields.Boolean(default=True)
-    
+
     _sql_constraints = [
         ('code_unique', 'unique(code)', 'El código debe ser único!')
     ]
-    
-    @api.model
-    def create(self, vals):
-        # Crear product.template (no product.product)
-        product_tmpl = self.env['product.template'].create({
-            'name': vals.get('name'),
-            'default_code': vals.get('code'),
-            'type': 'service',  # ← SERVICIO (sin stock)
-            'detailed_type': 'service',
-            'invoice_policy': 'order',
-            'list_price': 0,  # NO se usa para pricing real
-            'company_id': self.env.company.id,
-        })
-        vals['product_tmpl_id'] = product_tmpl.id
-        practice = super().create(vals)
-        return practice
-    # Nota: el método write() debe sincronizar cambios de nombre/código hacia el product.template asociado.
-    # Si se pone active=False, debe también archivar el producto relacionado.
+
+    # Solo campos clínicos y administrativos. No posee relación con productos.
 ```
 
 **Campos futuros opcionales** (agregar según necesidad):
@@ -297,7 +271,7 @@ El precio de cada práctica médica se resuelve únicamente en función de:
 
 El sistema selecciona el nomenclador válido según la combinación de obra social, plan y fecha, y opcionalmente convenio. El precio queda **congelado** en el momento de crear la orden/turno, y solo se re-liquida si el usuario lo solicita explícitamente.
 
-**Importante:** El motor de precios y las reglas de negocio residen en Odoo y en los modelos propios (`medical.nomenclator`, etc.). El estándar FHIR se utiliza solo como modelo conceptual y para exportación/interoperabilidad, **no** como fuente ni motor de precios.
+**Importante:** El precio se copia como valor fijo en la línea de factura (`account.move.line.name`, `price_unit`). La factura se compone de **líneas descriptivas** y **no tiene ninguna relación con productos ni catálogos comerciales**. Todo el pricing y las reglas de negocio residen en Odoo y en los modelos propios (`medical.nomenclator`, etc.). El estándar FHIR se utiliza solo como modelo conceptual y para exportación/interoperabilidad, **no** como fuente ni motor de precios.
 
 ---
 
@@ -588,6 +562,8 @@ Precondición: Paciente con obra social OSDE 310
 Resultado: Turno creado con precio correcto
 ```
 
+> **Nota sobre facturación:** En todos los flujos, la facturación se realiza generando **líneas de factura descriptivas** (conceptos médicos no catalogados como producto). No se utiliza facturación nativa basada en productos o servicios de Odoo.
+
 ---
 
 ## 🚀 Roadmap de Desarrollo
@@ -612,6 +588,7 @@ Ver archivo: `ROADMAP_NOMENCLADORES.md`
 ## 🏁 Conclusión / Estado
 
 - **Diseño ajustado para evitar deuda técnica en Odoo**
+- **Se descarta deliberadamente el uso de productos para prácticas médicas para evitar contaminación del módulo comercial y preservar trazabilidad contractual.**
 - **Última actualización**: 7 de junio de 2024
 - **Versión**: 1.0
 - **Estado**: Diseño aprobado - Listo para desarrollo

@@ -12,11 +12,11 @@ Desarrollo incremental del sistema de nomencladores y prácticas médicas con en
 
 #### Tareas
 - [ ] Crear modelo `medical.practice`
-  - [ ] Catálogo clínico (sin precios ni autorizaciones)
+  - [ ] Catálogo clínico puro, sin precios ni impacto contable
+  - [ ] No existe relación con productos ni servicios comerciales
   - [ ] Campos básicos (code, name, description)
   - [ ] Relación con especialidades
   - [ ] Campos de duración y recursos
-  - [ ] Vinculación automática a `product.template` (type=service)
   - [ ] Constraints y validaciones
 - [ ] Crear vistas ABM
   - [ ] Vista de lista (tree)
@@ -104,7 +104,7 @@ Desarrollo incremental del sistema de nomencladores y prácticas médicas con en
 
 #### Tareas
 - [ ] Implementar proceso de importación
-  - [ ] Crear/actualizar ítems tarifados en nomenclador (no prácticas clínicas)
+  - [ ] Crear/actualizar ítems tarifados en nomenclador (no prácticas clínicas), sin creación de productos
   - [ ] Validación/mapeo explícito contra `medical.practice` obligatorio
   - [ ] Vincular con prácticas del centro
   - [ ] Manejo de errores
@@ -134,14 +134,14 @@ Desarrollo incremental del sistema de nomencladores y prácticas médicas con en
 - [ ] Extender modelo de turnos
   - [ ] Campo `practice_id`
   - [ ] Campo `nomenclator_practice_id`
-  - [ ] Campos de precio calculado (precio se congela al crear turno/orden)
+  - [ ] Campos de precio calculado (precio se congela como snapshot contractual al crear turno/orden)
   - [ ] Campo de autorización
 - [ ] Implementar lógica de búsqueda
   - [ ] Buscar práctica en nomenclador activo
   - [ ] Error controlado / no facturable si no existe ítem tarifado
   - [ ] Cálculo de cobertura
   - [ ] Cálculo de copago
-  - [ ] Pricing basado en combinación práctica + prestadora + plan + fecha
+  - [ ] Pricing basado en combinación práctica + prestadora + plan + fecha, resuelto desde convenio + vigencia, sin generación de `product_id`
 - [ ] Actualizar vistas de turno
   - [ ] Selector de práctica
   - [ ] Mostrar información de cobertura
@@ -242,9 +242,9 @@ Desarrollo incremental del sistema de nomencladores y prácticas médicas con en
 
 #### Tareas
 - [ ] Diseñar modelo de facturación
-  - [ ] Líneas de factura por práctica usando `product.product` generado automáticamente desde `product.template`
-  - [ ] Cálculo de totales
-  - [ ] Aplicación de cobertura
+  - [ ] Líneas de factura descriptivas sin `product_id`
+  - [ ] `name` = descripción práctica + convenio
+  - [ ] `price_unit` = valor resuelto desde el nomenclador
 - [ ] Integrar con nomencladores
   - [ ] Usar precios exclusivamente del nomenclador vigente
   - [ ] Aplicar reglas de cobertura
@@ -253,6 +253,7 @@ Desarrollo incremental del sistema de nomencladores y prácticas médicas con en
   - [ ] Vista de factura
   - [ ] Detalle de prácticas
   - [ ] Resumen de coberturas
+- [ ] Aclarar que el módulo de productos queda fuera del dominio médico
 
 #### Entregable
 ✅ Base para facturación preparada
@@ -364,6 +365,11 @@ Desarrollo incremental del sistema de nomencladores y prácticas médicas con en
 **Probabilidad**: Media  
 **Mitigación**: Validaciones duras + constraints
 
+### Riesgo 6: Uso indebido de productos para prácticas médicas
+**Impacto**: Alto  
+**Probabilidad**: Media  
+**Mitigación**: Decisión arquitectónica documentada y validaciones que impiden `product_id` en facturación médica
+
 ---
 
 ## 📋 Checklist de Inicio
@@ -379,6 +385,7 @@ Antes de comenzar el desarrollo:
 - [ ] Definir convenciones de código
 - [ ] Configurar herramientas de testing
 - [ ] Definir reglas de vigencia y fallback de nomencladores
+- [ ] Confirmar que no se utilizarán productos ni servicios de Odoo en prácticas/nomencladores
 
 ---
 
@@ -393,6 +400,6 @@ git checkout -b feature/nomencladores-practicas-medicas
 
 ---
 
-**Última actualización**: 19 de junio de 2024  
-**Versión**: 1.0  
-**Estado**: Roadmap alineado con arquitectura sin deuda técnica
+**Última actualización**: 27 de junio de 2024  
+**Versión**: 2.0  
+**Estado**: Roadmap alineado con modelo contractual sin productos

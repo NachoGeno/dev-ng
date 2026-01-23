@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Agregar contador en el portal home -->
+    <template id="portal_my_home_maintenance" name="Portal My Home: Maintenance Requests" inherit_id="portal.portal_my_home" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/maintenance_equipment_qr/static/description/icon.png'"/>
+                <t t-set="title">Solicitudes de Mantenimiento</t>
+                <t t-set="url" t-value="'/my/maintenance/requests'"/>
+                <t t-set="text">Ver mis solicitudes</t>
+                <t t-set="placeholder_count" t-value="'maintenance_request_count'"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Lista de solicitudes de mantenimiento -->
+    <template id="portal_my_maintenance_requests" name="Mis Solicitudes de Mantenimiento">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">Mis Solicitudes de Mantenimiento</t>
+            </t>
+            
+            <t t-if="not requests">
+                <div class="alert alert-info" role="alert">
+                    <i class="fa fa-info-circle me-2"></i>
+                    No tienes solicitudes de mantenimiento registradas.
+                </div>
+            </t>
+            
+            <t t-if="requests">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Solicitud</th>
+                                <th>Equipo</th>
+                                <th>Fecha</th>
+                                <th>Prioridad</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="requests" t-as="req">
+                                <tr>
+                                    <td>
+                                        <a t-attf-href="/my/maintenance/request/#{req.id}">
+                                            <t t-esc="req.name"/>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <t t-if="req.equipment_id">
+                                            <t t-esc="req.equipment_id.name"/>
+                                        </t>
+                                    </td>
+                                    <td>
+                                        <t t-esc="req.request_date" t-options="{'widget': 'date'}"/>
+                                    </td>
+                                    <td>
+                                        <t t-if="req.priority_level == 'urgent'">
+                                            <span class="badge bg-danger">Urgente</span>
+                                        </t>
+                                        <t t-elif="req.priority_level == 'normal'">
+                                            <span class="badge bg-warning">Normal</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="badge bg-secondary">Baja</span>
+                                        </t>
+                                    </td>
+                                    <td>
+                                        <t t-if="req.stage_id">
+                                            <span class="badge bg-info">
+                                                <t t-esc="req.stage_id.name"/>
+                                            </span>
+                                        </t>
+                                    </td>
+                                    <td>
+                                        <a t-attf-href="/my/maintenance/request/#{req.id}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-center">
+                    <t t-call="portal.pager"/>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Detalle de una solicitud -->
+    <template id="portal_maintenance_request_detail" name="Detalle de Solicitud de Mantenimiento">
+        <t t-call="portal.portal_layout">
+            <t t-set="o_portal_fullwidth_alert" t-value="True"/>
+            
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fa fa-wrench me-2"></i>
+                            <t t-esc="request.name"/>
+                        </h4>
+                        <t t-if="request.stage_id">
+                            <span class="badge bg-light text-dark">
+                                <t t-esc="request.stage_id.name"/>
+                            </span>
+                        </t>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Información del Equipo</h5>
+                            <p t-if="request.equipment_id">
+                                <strong>Equipo:</strong> <t t-esc="request.equipment_id.name"/>
+                            </p>
+                            <p t-if="request.equipment_id.location">
+                                <strong>Ubicación:</strong> <t t-esc="request.equipment_id.location"/>
+                            </p>
+                            <p t-if="request.maintenance_team_id">
+                                <strong>Equipo de Mantenimiento:</strong> <t t-esc="request.maintenance_team_id.name"/>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Detalles de la Solicitud</h5>
+                            <p>
+                                <strong>Fecha:</strong> 
+                                <t t-esc="request.request_date" t-options="{'widget': 'date'}"/>
+                            </p>
+                            <p>
+                                <strong>Prioridad:</strong>
+                                <t t-if="request.priority_level == 'urgent'">
+                                    <span class="badge bg-danger">Urgente</span>
+                                </t>
+                                <t t-elif="request.priority_level == 'normal'">
+                                    <span class="badge bg-warning">Normal</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge bg-secondary">Baja</span>
+                                </t>
+                            </p>
+                            <p t-if="request.reporter_phone">
+                                <strong>Teléfono:</strong> <t t-esc="request.reporter_phone"/>
+                            </p>
+                            <p t-if="request.reporter_email">
+                                <strong>Email:</strong> <t t-esc="request.reporter_email"/>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr/>
+                    
+                    <h5>Descripción del Problema</h5>
+                    <div class="bg-light p-3 rounded">
+                        <t t-esc="request.description"/>
+                    </div>
+                    
+                    <t t-if="request.attachment_ids">
+                        <hr/>
+                        <h5>Fotos Adjuntas</h5>
+                        <div class="row">
+                            <t t-foreach="request.attachment_ids" t-as="attachment">
+                                <div class="col-md-3 mb-3">
+                                    <a t-attf-href="/web/content/#{attachment.id}?download=true" target="_blank">
+                                        <img t-attf-src="/web/image/#{attachment.id}" class="img-fluid rounded shadow-sm" alt="Foto adjunta"/>
+                                    </a>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </div>
+            
+            <div class="text-center">
+                <a href="/my/maintenance/requests" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left me-2"></i>
+                    Volver a mis solicitudes
+                </a>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Heredar la vista form de solicitud para mostrar campos adicionales -->
+    <record id="maintenance_request_view_form_qr" model="ir.ui.view">
+        <field name="name">maintenance.request.form.qr</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook position="inside">
+                    <page string="Información QR" name="qr_info" attrs="{'invisible': [('created_from_qr', '=', False)]}">
+                        <group>
+                            <group string="Reportado por">
+                                <field name="reporter_user_id" readonly="1"/>
+                                <field name="reporter_phone" readonly="1"/>
+                                <field name="reporter_email" readonly="1"/>
+                            </group>
+                            <group string="Detalles">
+                                <field name="priority_level"/>
+                                <field name="created_from_qr" invisible="1"/>
+                            </group>
+                        </group>
+                        <group string="Fotos del problema">
+                            <field name="attachment_ids" widget="many2many_binary" readonly="1"/>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

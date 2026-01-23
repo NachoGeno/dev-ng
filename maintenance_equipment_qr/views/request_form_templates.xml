@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Formulario web para crear solicitud de mantenimiento -->
+    <template id="request_form_template" name="Formulario de Solicitud de Mantenimiento">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <!-- Mensaje de éxito -->
+                <t t-if="success">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fa fa-check-circle me-2"></i>
+                        <strong>¡Solicitud enviada!</strong> Tu solicitud de mantenimiento ha sido registrada correctamente.
+                        El equipo de mantenimiento ha sido notificado.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </t>
+
+                <!-- Mensaje de error -->
+                <t t-if="error == 'description'">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        <strong>Error:</strong> La descripción del problema es obligatoria.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </t>
+
+                <!-- Información del equipo -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fa fa-cog me-2"></i>
+                            <t t-esc="equipment.name"/>
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p t-if="equipment.category_id">
+                                    <strong><i class="fa fa-tag me-1"></i> Categoría:</strong> 
+                                    <t t-esc="equipment.category_id.name"/>
+                                </p>
+                                <p t-if="equipment.serial_no">
+                                    <strong><i class="fa fa-barcode me-1"></i> Número de Serie:</strong> 
+                                    <t t-esc="equipment.serial_no"/>
+                                </p>
+                                <p t-if="equipment.location">
+                                    <strong><i class="fa fa-map-marker me-1"></i> Ubicación:</strong> 
+                                    <t t-esc="equipment.location"/>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p t-if="equipment.model">
+                                    <strong><i class="fa fa-info-circle me-1"></i> Modelo:</strong> 
+                                    <t t-esc="equipment.model"/>
+                                </p>
+                                <p t-if="equipment.maintenance_team_id">
+                                    <strong><i class="fa fa-users me-1"></i> Equipo de Mantenimiento:</strong> 
+                                    <t t-esc="equipment.maintenance_team_id.name"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario para crear solicitud -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-wrench me-2"></i>
+                            Nueva Solicitud de Mantenimiento
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form t-attf-action="/maintenance/equipment/#{equipment.id}/request/submit" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <!-- Datos del reportante (prellenados) -->
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label"><strong>Reportado por</strong></label>
+                                    <input type="text" class="form-control" t-att-value="user.name" readonly="readonly"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label"><strong>Email de contacto</strong></label>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           t-att-value="user.email" placeholder="tu@email.com"/>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label"><strong>Teléfono de contacto</strong></label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" 
+                                           t-att-value="user.phone" placeholder="Ej: +54 11 1234-5678"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="priority" class="form-label"><strong>Prioridad</strong></label>
+                                    <select class="form-select" id="priority" name="priority">
+                                        <option value="low">Baja</option>
+                                        <option value="normal" selected="selected">Normal</option>
+                                        <option value="urgent">Urgente</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="description" class="form-label"><strong>Descripción del problema *</strong></label>
+                                <textarea class="form-control" id="description" name="description" rows="5" 
+                                          placeholder="Describe detalladamente el problema o la solicitud de mantenimiento..." 
+                                          required="required"></textarea>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="photos" class="form-label"><strong>Fotos del problema (opcional)</strong></label>
+                                <input type="file" class="form-control" id="photos" name="photos" 
+                                       accept="image/*" multiple="multiple"/>
+                                <div class="form-text">Puedes adjuntar múltiples fotos del problema.</div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fa fa-paper-plane me-2"></i>
+                                Enviar Solicitud
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Link a mis solicitudes -->
+                <div class="text-center mt-4">
+                    <a href="/my/maintenance/requests" class="btn btn-outline-secondary">
+                        <i class="fa fa-list me-2"></i>
+                        Ver mis solicitudes anteriores
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Página para imprimir el QR -->
+    <template id="qr_print_template" name="Imprimir QR del Equipo">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="text-center">
+                    <h2 class="mb-4"><t t-esc="equipment.name"/></h2>
+                    
+                    <div class="card d-inline-block p-4 shadow">
+                        <t t-if="equipment.qr_code">
+                            <img t-att-src="'data:image/png;base64,' + equipment.qr_code.decode('utf-8')" 
+                                 alt="QR Code" 
+                                 style="width: 300px; height: 300px;"/>
+                        </t>
+                        <t t-else="">
+                            <div class="alert alert-warning">
+                                El código QR no está disponible. Por favor, regenere el QR desde el formulario del equipo.
+                            </div>
+                        </t>
+                        <p class="mt-3 mb-0">
+                            <strong>Escanea para reportar mantenimiento</strong>
+                        </p>
+                        <p class="text-muted small" t-esc="equipment.qr_code_url"/>
+                    </div>
+                    
+                    <div class="mt-4 d-print-none">
+                        <button onclick="window.print()" class="btn btn-primary btn-lg me-2">
+                            <i class="fa fa-print me-2"></i>
+                            Imprimir
+                        </button>
+                        <a t-attf-href="/web#id=#{equipment.id}&amp;model=maintenance.equipment&amp;view_type=form" class="btn btn-secondary btn-lg">
+                            <i class="fa fa-arrow-left me-2"></i>
+                            Volver al equipo
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <style type="text/css">
+                @media print {
+                    header, footer, .d-print-none { display: none !important; }
+                    .container { padding: 0 !important; }
+                    .card { box-shadow: none !important; border: 2px solid #000 !important; }
+                }
+            </style>
+        </t>
+    </template>
+</odoo>

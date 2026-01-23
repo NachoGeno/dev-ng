@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Heredar la vista form del equipo para agregar el QR -->
+    <record id="maintenance_equipment_view_form_qr" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.qr</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="hr_maintenance.maintenance_equipment_view_form_inherit_hr"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Código QR" name="qr_code">
+                    <group>
+                        <group string="Código QR">
+                            <field name="qr_code" widget="image" class="oe_avatar" readonly="1"/>
+                        </group>
+                        <group string="Acciones">
+                            <field name="qr_code_url" widget="CopyClipboardChar" readonly="1"/>
+                            <div class="mt-3">
+                                <button name="action_print_qr" 
+                                        type="object" 
+                                        string="Imprimir QR" 
+                                        class="btn-primary me-2"
+                                        icon="fa-print"/>
+                                <button name="action_regenerate_qr" 
+                                        type="object" 
+                                        string="Regenerar QR" 
+                                        class="btn-secondary"
+                                        icon="fa-refresh"/>
+                            </div>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        <strong>Instrucciones:</strong> Imprima este código QR y péguelo en el equipo físico. 
+                        Cuando alguien escanee el código, será redirigido a un formulario para crear una solicitud de mantenimiento.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

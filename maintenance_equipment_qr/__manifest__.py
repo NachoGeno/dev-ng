@@ -26,7 +26,6 @@
     ],
     'data': [
         'security/ir.model.access.csv',
-        'data/mail_template_data.xml',
         'views/maintenance_equipment_views.xml',
         'views/maintenance_request_views.xml',
         'views/portal_templates.xml',

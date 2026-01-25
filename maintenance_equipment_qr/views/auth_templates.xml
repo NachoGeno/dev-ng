@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Página de Login/Registro para Mantenimiento -->
+    <template id="auth_page_template" name="Login/Registro Mantenimiento">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <!-- Información del equipo -->
+                <div class="text-center mb-4">
+                    <h2>
+                        <i class="fa fa-cog me-2"></i>
+                        Solicitud de Mantenimiento
+                    </h2>
+                    <p class="text-muted">
+                        Equipo: <strong><t t-esc="equipment.name"/></strong>
+                    </p>
+                </div>
+
+                <!-- Mensajes de error -->
+                <t t-if="error == 'campos_requeridos'">
+                    <div class="alert alert-danger text-center">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        Todos los campos son obligatorios.
+                    </div>
+                </t>
+                <t t-if="error == 'email_invalido'">
+                    <div class="alert alert-danger text-center">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        El formato del email no es válido.
+                    </div>
+                </t>
+                <t t-if="error == 'dni_existente'">
+                    <div class="alert alert-danger text-center">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        Ya existe una cuenta con ese DNI. Por favor, inicie sesión.
+                    </div>
+                </t>
+                <t t-if="error == 'email_existente'">
+                    <div class="alert alert-danger text-center">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        Ya existe una cuenta con ese email. Por favor, inicie sesión.
+                    </div>
+                </t>
+                <t t-if="error == 'registro_fallido'">
+                    <div class="alert alert-danger text-center">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        Error al crear la cuenta. Por favor, intente nuevamente.
+                    </div>
+                </t>
+                <t t-if="error == 'login_fallido'">
+                    <div class="alert alert-danger text-center">
+                        <i class="fa fa-exclamation-circle me-2"></i>
+                        Email o contraseña incorrectos.
+                    </div>
+                </t>
+
+                <div class="row justify-content-center">
+                    <!-- Columna Login -->
+                    <div class="col-md-5">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h4 class="mb-0">
+                                    <i class="fa fa-sign-in me-2"></i>
+                                    Ya tengo cuenta
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                <form action="/web/login" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="redirect" t-att-value="redirect_url"/>
+                                    
+                                    <div class="mb-3">
+                                        <label for="login_email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="login_email" name="login" 
+                                               placeholder="tu@email.com" required="required"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="login_password" class="form-label">Contraseña</label>
+                                        <input type="password" class="form-control" id="login_password" name="password" 
+                                               placeholder="Tu contraseña" required="required"/>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fa fa-sign-in me-2"></i>
+                                        Iniciar Sesión
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Separador -->
+                    <div class="col-md-1 d-flex align-items-center justify-content-center">
+                        <div class="text-muted fw-bold">O</div>
+                    </div>
+
+                    <!-- Columna Registro -->
+                    <div class="col-md-5">
+                        <div class="card h-100">
+                            <div class="card-header bg-success text-white">
+                                <h4 class="mb-0">
+                                    <i class="fa fa-user-plus me-2"></i>
+                                    Crear cuenta nueva
+                                </h4>
+                            </div>
+                            <div class="card-body">
+                                <form t-attf-action="/maintenance/equipment/#{equipment.id}/register" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg_name" class="form-label">Nombre completo *</label>
+                                        <input type="text" class="form-control" id="reg_name" name="name" 
+                                               placeholder="Juan Pérez" required="required"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg_dni" class="form-label">DNI *</label>
+                                        <input type="text" class="form-control" id="reg_dni" name="dni" 
+                                               placeholder="12345678" required="required"/>
+                                        <div class="form-text">Se usa para evitar cuentas duplicadas.</div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg_email" class="form-label">Email *</label>
+                                        <input type="email" class="form-control" id="reg_email" name="email" 
+                                               placeholder="tu@email.com" required="required"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg_phone" class="form-label">Teléfono</label>
+                                        <input type="tel" class="form-control" id="reg_phone" name="phone" 
+                                               placeholder="+54 11 1234-5678"/>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="reg_password" class="form-label">Contraseña *</label>
+                                        <input type="password" class="form-control" id="reg_password" name="password" 
+                                               placeholder="Mínimo 8 caracteres" required="required" minlength="8"/>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fa fa-user-plus me-2"></i>
+                                        Crear Cuenta y Continuar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota informativa -->
+                <div class="text-center mt-4">
+                    <p class="text-muted small">
+                        <i class="fa fa-info-circle me-1"></i>
+                        Necesitas una cuenta para poder reportar problemas de mantenimiento y hacer seguimiento de tus solicitudes.
+                    </p>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,16 +1,22 @@
 from odoo import http, fields
 from odoo.http import request
+from odoo.exceptions import UserError
 import base64
+import re
 
 
 class MaintenanceEquipmentQRController(http.Controller):
 
-    @http.route('/maintenance/equipment/<int:equipment_id>/request', type='http', auth='user', website=True)
+    @http.route('/maintenance/equipment/<int:equipment_id>/request', type='http', auth='public', website=True)
     def request_form(self, equipment_id, **kwargs):
         """Formulario para crear solicitud de mantenimiento (requiere login)"""
         equipment = request.env['maintenance.equipment'].sudo().browse(equipment_id)
         if not equipment.exists():
             return request.not_found()
+        
+        # Si no está logueado, redirigir a página de login/registro personalizada
+        if request.env.user._is_public():
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?redirect=/maintenance/equipment/{equipment_id}/request')
         
         user = request.env.user
         values = {
@@ -20,6 +26,78 @@ class MaintenanceEquipmentQRController(http.Controller):
             'error': kwargs.get('error'),
         }
         return request.render('maintenance_equipment_qr.request_form_template', values)
+
+    @http.route('/maintenance/equipment/<int:equipment_id>/auth', type='http', auth='public', website=True)
+    def auth_page(self, equipment_id, **kwargs):
+        """Página de login/registro para mantenimiento"""
+        equipment = request.env['maintenance.equipment'].sudo().browse(equipment_id)
+        if not equipment.exists():
+            return request.not_found()
+        
+        # Si ya está logueado, redirigir al formulario
+        if not request.env.user._is_public():
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/request')
+        
+        values = {
+            'equipment': equipment,
+            'redirect_url': kwargs.get('redirect', f'/maintenance/equipment/{equipment_id}/request'),
+            'error': kwargs.get('error'),
+            'success': kwargs.get('success'),
+        }
+        return request.render('maintenance_equipment_qr.auth_page_template', values)
+
+    @http.route('/maintenance/equipment/<int:equipment_id>/register', type='http', auth='public', website=True, methods=['POST'], csrf=True)
+    def register_user(self, equipment_id, **kwargs):
+        """Registrar nuevo usuario con validación de DNI"""
+        equipment = request.env['maintenance.equipment'].sudo().browse(equipment_id)
+        if not equipment.exists():
+            return request.not_found()
+        
+        name = kwargs.get('name', '').strip()
+        email = kwargs.get('email', '').strip()
+        dni = kwargs.get('dni', '').strip()
+        password = kwargs.get('password', '').strip()
+        phone = kwargs.get('phone', '').strip()
+        
+        # Validaciones
+        if not name or not email or not dni or not password:
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=campos_requeridos')
+        
+        # Validar formato de email
+        if not re.match(r'^[^@]+@[^@]+\.[^@]+$', email):
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=email_invalido')
+        
+        # Validar que el DNI no exista
+        existing_partner = request.env['res.partner'].sudo().search([('vat', '=', dni)], limit=1)
+        if existing_partner:
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=dni_existente')
+        
+        # Validar que el email no exista
+        existing_user = request.env['res.users'].sudo().search([('login', '=', email)], limit=1)
+        if existing_user:
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=email_existente')
+        
+        try:
+            # Crear usuario
+            user_vals = {
+                'name': name,
+                'login': email,
+                'email': email,
+                'password': password,
+                'phone': phone,
+            }
+            new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
+            
+            # Actualizar el partner con el DNI
+            new_user.partner_id.sudo().write({'vat': dni})
+            
+            # Autologuear al usuario
+            request.session.authenticate(request.db, email, password)
+            
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/request')
+            
+        except Exception as e:
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=registro_fallido')
 
     @http.route('/maintenance/equipment/<int:equipment_id>/request/submit', type='http', auth='user', website=True, methods=['POST'], csrf=True)
     def submit_request(self, equipment_id, **kwargs):

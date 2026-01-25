@@ -30,6 +30,7 @@
         'views/maintenance_request_views.xml',
         'views/portal_templates.xml',
         'views/request_form_templates.xml',
+        'views/auth_templates.xml',
     ],
     'installable': True,
     'application': False,

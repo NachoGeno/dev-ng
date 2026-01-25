@@ -22,20 +22,13 @@ class MaintenanceEquipment(models.Model):
         records._generate_qr()
         return records
 
-    def write(self, vals):
-        res = super().write(vals)
-        for record in self:
-            if not record.qr_code:
-                record._generate_qr()
-        return res
-
     def _generate_qr(self):
         """Generar URL y código QR"""
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
         for equipment in self:
             if equipment.id:
                 url = f"{base_url}/maintenance/equipment/{equipment.id}/request"
-                equipment.qr_code_url = url
+                vals = {'qr_code_url': url}
                 if QR_AVAILABLE:
                     qr = qrcode.QRCode(
                         version=1,
@@ -48,7 +41,9 @@ class MaintenanceEquipment(models.Model):
                     img = qr.make_image(fill_color="black", back_color="white")
                     buffer = BytesIO()
                     img.save(buffer, format='PNG')
-                    equipment.qr_code = base64.b64encode(buffer.getvalue())
+                    vals['qr_code'] = base64.b64encode(buffer.getvalue())
+                # Usar super().write() para evitar recursión
+                super(MaintenanceEquipment, equipment).write(vals)
 
     def action_regenerate_qr(self):
         """Regenerar el código QR"""

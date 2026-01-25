@@ -15,6 +15,14 @@
                     </p>
                 </div>
 
+                <!-- Mensaje de éxito -->
+                <t t-if="success == 'cuenta_creada'">
+                    <div class="alert alert-success text-center">
+                        <i class="fa fa-check-circle me-2"></i>
+                        <strong>¡Cuenta creada exitosamente!</strong> Ahora inicie sesión con su email y contraseña.
+                    </div>
+                </t>
+
                 <!-- Mensajes de error -->
                 <t t-if="error == 'campos_requeridos'">
                     <div class="alert alert-danger text-center">

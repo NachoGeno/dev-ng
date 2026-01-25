@@ -100,20 +100,11 @@ class MaintenanceEquipmentQRController(http.Controller):
                 'partner_id': new_partner.id,
             }
             new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
-            
-            # Asignar grupo portal después de crear
-            portal_group = request.env.ref('base.group_portal')
-            new_user.sudo().write({'groups_id': [(4, portal_group.id)]})
             _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
             
-            # Autologuear al usuario
-            uid = request.session.authenticate(request.db, email, password)
-            if uid:
-                _logger.info(f"Usuario autenticado: {email} (UID: {uid})")
-                return request.redirect(f'/maintenance/equipment/{equipment_id}/request')
-            else:
-                _logger.warning(f"Autenticación falló para: {email}")
-                return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=login_fallido')
+            # Redirigir al login estándar de Odoo con mensaje de éxito
+            redirect_url = f'/maintenance/equipment/{equipment_id}/request'
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?success=cuenta_creada&redirect={redirect_url}')
             
         except Exception as e:
             _logger.error(f"Error al crear usuario: {str(e)}", exc_info=True)

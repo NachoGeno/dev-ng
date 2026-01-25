@@ -81,32 +81,43 @@ class MaintenanceEquipmentQRController(http.Controller):
             return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=email_existente')
         
         try:
-            # Crear usuario con grupos de portal
+            # Crear partner primero
+            partner_vals = {
+                'name': name,
+                'email': email,
+                'phone': phone,
+                'vat': dni,
+            }
+            new_partner = request.env['res.partner'].sudo().create(partner_vals)
+            _logger.info(f"Partner creado: {new_partner.name} (ID: {new_partner.id})")
+            
+            # Crear usuario asociado al partner
             portal_group = request.env.ref('base.group_portal')
             user_vals = {
                 'name': name,
                 'login': email,
                 'email': email,
                 'password': password,
-                'phone': phone,
+                'partner_id': new_partner.id,
                 'groups_id': [(6, 0, [portal_group.id])],
             }
             new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
             _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
             
-            # Actualizar el partner con el DNI
-            new_user.partner_id.sudo().write({'vat': dni})
-            _logger.info(f"DNI asignado al partner: {dni}")
-            
             # Autologuear al usuario
-            request.session.authenticate(request.db, email, password)
-            _logger.info(f"Usuario autenticado: {email}")
-            
-            return request.redirect(f'/maintenance/equipment/{equipment_id}/request')
+            uid = request.session.authenticate(request.db, email, password)
+            if uid:
+                _logger.info(f"Usuario autenticado: {email} (UID: {uid})")
+                return request.redirect(f'/maintenance/equipment/{equipment_id}/request')
+            else:
+                _logger.warning(f"Autenticación falló para: {email}")
+                return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=login_fallido')
             
         except Exception as e:
             _logger.error(f"Error al crear usuario: {str(e)}", exc_info=True)
-            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=registro_fallido')
+            # Mostrar error específico para debugging
+            error_msg = str(e).replace(' ', '_').replace("'", "")[:50]
+            return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=registro_fallido&detail={error_msg}')
 
     @http.route('/maintenance/equipment/<int:equipment_id>/request/submit', type='http', auth='user', website=True, methods=['POST'], csrf=True)
     def submit_request(self, equipment_id, **kwargs):

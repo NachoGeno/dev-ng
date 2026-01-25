@@ -44,6 +44,9 @@
                     <div class="alert alert-danger text-center">
                         <i class="fa fa-exclamation-circle me-2"></i>
                         Error al crear la cuenta. Por favor, intente nuevamente.
+                        <t t-if="request.params.get('detail')">
+                            <br/><small class="text-muted">Detalle: <t t-esc="request.params.get('detail')"/></small>
+                        </t>
                     </div>
                 </t>
                 <t t-if="error == 'login_fallido'">

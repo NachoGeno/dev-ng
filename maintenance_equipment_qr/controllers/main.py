@@ -3,6 +3,9 @@ from odoo.http import request
 from odoo.exceptions import UserError
 import base64
 import re
+import logging
+
+_logger = logging.getLogger(__name__)
 
 
 class MaintenanceEquipmentQRController(http.Controller):
@@ -78,25 +81,31 @@ class MaintenanceEquipmentQRController(http.Controller):
             return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=email_existente')
         
         try:
-            # Crear usuario
+            # Crear usuario con grupos de portal
+            portal_group = request.env.ref('base.group_portal')
             user_vals = {
                 'name': name,
                 'login': email,
                 'email': email,
                 'password': password,
                 'phone': phone,
+                'groups_id': [(6, 0, [portal_group.id])],
             }
             new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
+            _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
             
             # Actualizar el partner con el DNI
             new_user.partner_id.sudo().write({'vat': dni})
+            _logger.info(f"DNI asignado al partner: {dni}")
             
             # Autologuear al usuario
             request.session.authenticate(request.db, email, password)
+            _logger.info(f"Usuario autenticado: {email}")
             
             return request.redirect(f'/maintenance/equipment/{equipment_id}/request')
             
         except Exception as e:
+            _logger.error(f"Error al crear usuario: {str(e)}", exc_info=True)
             return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=registro_fallido')
 
     @http.route('/maintenance/equipment/<int:equipment_id>/request/submit', type='http', auth='user', website=True, methods=['POST'], csrf=True)

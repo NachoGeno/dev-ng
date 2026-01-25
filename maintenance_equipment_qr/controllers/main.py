@@ -92,16 +92,18 @@ class MaintenanceEquipmentQRController(http.Controller):
             _logger.info(f"Partner creado: {new_partner.name} (ID: {new_partner.id})")
             
             # Crear usuario asociado al partner
-            portal_group = request.env.ref('base.group_portal')
             user_vals = {
                 'name': name,
                 'login': email,
                 'email': email,
                 'password': password,
                 'partner_id': new_partner.id,
-                'groups_id': [(6, 0, [portal_group.id])],
             }
             new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
+            
+            # Asignar grupo portal después de crear
+            portal_group = request.env.ref('base.group_portal')
+            new_user.sudo().write({'groups_id': [(4, portal_group.id)]})
             _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
             
             # Autologuear al usuario

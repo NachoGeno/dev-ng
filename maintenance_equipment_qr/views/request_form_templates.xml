@@ -42,9 +42,9 @@
                                     <strong><i class="fa fa-barcode me-1"></i> Número de Serie:</strong> 
                                     <t t-esc="equipment.serial_no"/>
                                 </p>
-                                <p t-if="equipment.location">
+                                <p t-if="equipment.location_id">
                                     <strong><i class="fa fa-map-marker me-1"></i> Ubicación:</strong> 
-                                    <t t-esc="equipment.location"/>
+                                    <t t-esc="equipment.location_id.name"/>
                                 </p>
                             </div>
                             <div class="col-md-6">

@@ -152,6 +152,18 @@ class MedicalOrder(models.Model):
         for order in self:
             order.appointment_count = 0
 
+    def action_view_appointments(self):
+        """Ver turnos asociados - será extendido por módulos específicos"""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Turnos',
+            'res_model': 'medical.appointment',
+            'view_mode': 'tree,form',
+            'domain': [('id', '=', 0)],  # Sin resultados por defecto
+            'context': {'default_patient_id': self.patient_id.id},
+        }
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:

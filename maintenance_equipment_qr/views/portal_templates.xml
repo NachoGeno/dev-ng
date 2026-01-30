@@ -167,8 +167,8 @@
                         <div class="row">
                             <t t-foreach="request.attachment_ids" t-as="attachment">
                                 <div class="col-md-3 mb-3">
-                                    <a t-attf-href="/web/content/#{attachment.id}?download=true" target="_blank">
-                                        <img t-attf-src="/web/image/#{attachment.id}" class="img-fluid rounded shadow-sm" alt="Foto adjunta"/>
+                                    <a t-attf-href="/my/maintenance/attachment/#{attachment.id}?download=true" target="_blank">
+                                        <img t-attf-src="/my/maintenance/attachment/#{attachment.id}" class="img-fluid rounded shadow-sm" alt="Foto adjunta"/>
                                     </a>
                                 </div>
                             </t>

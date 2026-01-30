@@ -197,3 +197,37 @@ class MaintenanceEquipmentQRController(http.Controller):
             'equipment': equipment,
         }
         return request.render('maintenance_equipment_qr.qr_print_template', values)
+
+    @http.route('/my/maintenance/attachment/<int:attachment_id>', type='http', auth='user', website=True)
+    def portal_maintenance_attachment(self, attachment_id, download=False, **kwargs):
+        """Servir attachments de solicitudes de mantenimiento para usuarios portal"""
+        user = request.env.user
+        attachment = request.env['ir.attachment'].sudo().browse(attachment_id)
+        
+        if not attachment.exists():
+            return request.not_found()
+        
+        # Verificar que el attachment pertenece a una solicitud del usuario
+        if attachment.res_model != 'maintenance.request':
+            return request.not_found()
+        
+        maintenance_request = request.env['maintenance.request'].sudo().browse(attachment.res_id)
+        if not maintenance_request.exists() or maintenance_request.reporter_user_id.id != user.id:
+            return request.not_found()
+        
+        # Servir el archivo
+        if download:
+            return request.make_response(
+                base64.b64decode(attachment.datas),
+                headers=[
+                    ('Content-Type', attachment.mimetype or 'application/octet-stream'),
+                    ('Content-Disposition', f'attachment; filename="{attachment.name}"'),
+                ]
+            )
+        else:
+            return request.make_response(
+                base64.b64decode(attachment.datas),
+                headers=[
+                    ('Content-Type', attachment.mimetype or 'image/png'),
+                ]
+            )

@@ -102,14 +102,18 @@ class MaintenanceEquipmentQRController(http.Controller):
             new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
             _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
             
-            # Convertir a usuario portal usando SQL directo (workaround para Odoo 19)
+            # Convertir a usuario portal:
+            # 1. Eliminar TODOS los grupos del usuario (incluye base.group_user que consume licencia)
+            # 2. Agregar SOLO el grupo portal
             portal_group = request.env.ref('base.group_portal')
+            request.env.cr.execute("""
+                DELETE FROM res_groups_users_rel WHERE uid = %s
+            """, (new_user.id,))
             request.env.cr.execute("""
                 INSERT INTO res_groups_users_rel (gid, uid)
                 VALUES (%s, %s)
-                ON CONFLICT DO NOTHING
             """, (portal_group.id, new_user.id))
-            _logger.info(f"Usuario convertido a portal: {new_user.login}")
+            _logger.info(f"Usuario convertido a portal (grupos limpiados): {new_user.login}")
             
             # Redirigir al login estándar de Odoo con mensaje de éxito
             redirect_url = f'/maintenance/equipment/{equipment_id}/request'

@@ -120,8 +120,8 @@
                             <p t-if="maintenance_request.equipment_id">
                                 <strong>Equipo:</strong> <t t-esc="maintenance_request.equipment_id.name"/>
                             </p>
-                            <p t-if="maintenance_request.equipment_id.location">
-                                <strong>Ubicación:</strong> <t t-esc="maintenance_request.equipment_id.location"/>
+                            <p t-if="maintenance_request.equipment_id.location_id">
+                                <strong>Ubicación:</strong> <t t-esc="maintenance_request.equipment_id.location_id.name"/>
                             </p>
                             <p t-if="maintenance_request.maintenance_team_id">
                                 <strong>Equipo de Mantenimiento:</strong> <t t-esc="maintenance_request.maintenance_team_id.name"/>

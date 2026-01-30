@@ -81,6 +81,9 @@ class MaintenanceEquipmentQRController(http.Controller):
             return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?error=email_existente')
         
         try:
+            # Obtener el grupo portal
+            portal_group = request.env.ref('base.group_portal')
+            
             # Crear partner primero
             partner_vals = {
                 'name': name,
@@ -91,23 +94,30 @@ class MaintenanceEquipmentQRController(http.Controller):
             new_partner = request.env['res.partner'].sudo().create(partner_vals)
             _logger.info(f"Partner creado: {new_partner.name} (ID: {new_partner.id})")
             
-            # Usar _signup_create_user que es el método estándar de Odoo para crear usuarios portal
-            # Este método crea el usuario correctamente como portal (share=True, no consume licencia)
-            signup_values = {
-                'login': email,
-                'name': name,
-                'password': password,
-            }
-            new_user = request.env['res.users'].sudo().with_context(
-                no_reset_password=True
-            )._signup_create_user(signup_values)
+            # Crear usuario usando el template de portal (ref: base.template_portal_user_id)
+            # Este template tiene solo el grupo portal, por lo que no consume licencia
+            template_user = request.env.ref('base.template_portal_user_id', raise_if_not_found=False)
             
-            # Asociar el partner que creamos (reemplaza el que crea _signup_create_user)
-            old_partner = new_user.partner_id
-            new_user.sudo().write({'partner_id': new_partner.id})
-            # Eliminar el partner duplicado que creó _signup_create_user
-            if old_partner and old_partner.id != new_partner.id:
-                old_partner.sudo().unlink()
+            if template_user:
+                # Crear usuario basado en el template de portal
+                new_user = template_user.sudo().with_context(no_reset_password=True).copy({
+                    'name': name,
+                    'login': email,
+                    'email': email,
+                    'password': password,
+                    'partner_id': new_partner.id,
+                    'active': True,
+                })
+            else:
+                # Fallback: crear usuario y asignar grupo portal manualmente
+                new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create({
+                    'name': name,
+                    'login': email,
+                    'email': email,
+                    'password': password,
+                    'partner_id': new_partner.id,
+                    'groups_id': [(6, 0, [portal_group.id])],
+                })
             
             _logger.info(f"Usuario portal creado: {new_user.login} (ID: {new_user.id}, share: {new_user.share})")
             

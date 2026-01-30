@@ -104,11 +104,11 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <h4 class="mb-0">
                             <i class="fa fa-wrench me-2"></i>
-                            <t t-esc="request.name"/>
+                            <t t-esc="maintenance_request.name"/>
                         </h4>
-                        <t t-if="request.stage_id">
+                        <t t-if="maintenance_request.stage_id">
                             <span class="badge bg-light text-dark">
-                                <t t-esc="request.stage_id.name"/>
+                                <t t-esc="maintenance_request.stage_id.name"/>
                             </span>
                         </t>
                     </div>
@@ -117,39 +117,39 @@
                     <div class="row">
                         <div class="col-md-6">
                             <h5>Información del Equipo</h5>
-                            <p t-if="request.equipment_id">
-                                <strong>Equipo:</strong> <t t-esc="request.equipment_id.name"/>
+                            <p t-if="maintenance_request.equipment_id">
+                                <strong>Equipo:</strong> <t t-esc="maintenance_request.equipment_id.name"/>
                             </p>
-                            <p t-if="request.equipment_id.location">
-                                <strong>Ubicación:</strong> <t t-esc="request.equipment_id.location"/>
+                            <p t-if="maintenance_request.equipment_id.location">
+                                <strong>Ubicación:</strong> <t t-esc="maintenance_request.equipment_id.location"/>
                             </p>
-                            <p t-if="request.maintenance_team_id">
-                                <strong>Equipo de Mantenimiento:</strong> <t t-esc="request.maintenance_team_id.name"/>
+                            <p t-if="maintenance_request.maintenance_team_id">
+                                <strong>Equipo de Mantenimiento:</strong> <t t-esc="maintenance_request.maintenance_team_id.name"/>
                             </p>
                         </div>
                         <div class="col-md-6">
                             <h5>Detalles de la Solicitud</h5>
                             <p>
                                 <strong>Fecha:</strong> 
-                                <t t-esc="request.request_date" t-options="{'widget': 'date'}"/>
+                                <t t-esc="maintenance_request.request_date" t-options="{'widget': 'date'}"/>
                             </p>
                             <p>
                                 <strong>Prioridad:</strong>
-                                <t t-if="request.priority_level == 'urgent'">
+                                <t t-if="maintenance_request.priority_level == 'urgent'">
                                     <span class="badge bg-danger">Urgente</span>
                                 </t>
-                                <t t-elif="request.priority_level == 'normal'">
+                                <t t-elif="maintenance_request.priority_level == 'normal'">
                                     <span class="badge bg-warning">Normal</span>
                                 </t>
                                 <t t-else="">
                                     <span class="badge bg-secondary">Baja</span>
                                 </t>
                             </p>
-                            <p t-if="request.reporter_phone">
-                                <strong>Teléfono:</strong> <t t-esc="request.reporter_phone"/>
+                            <p t-if="maintenance_request.reporter_phone">
+                                <strong>Teléfono:</strong> <t t-esc="maintenance_request.reporter_phone"/>
                             </p>
-                            <p t-if="request.reporter_email">
-                                <strong>Email:</strong> <t t-esc="request.reporter_email"/>
+                            <p t-if="maintenance_request.reporter_email">
+                                <strong>Email:</strong> <t t-esc="maintenance_request.reporter_email"/>
                             </p>
                         </div>
                     </div>
@@ -158,14 +158,14 @@
                     
                     <h5>Descripción del Problema</h5>
                     <div class="bg-light p-3 rounded">
-                        <t t-esc="request.description"/>
+                        <t t-esc="maintenance_request.description"/>
                     </div>
                     
-                    <t t-if="request.attachment_ids">
+                    <t t-if="maintenance_request.attachment_ids">
                         <hr/>
                         <h5>Fotos Adjuntas</h5>
                         <div class="row">
-                            <t t-foreach="request.attachment_ids" t-as="attachment">
+                            <t t-foreach="maintenance_request.attachment_ids" t-as="attachment">
                                 <div class="col-md-3 mb-3">
                                     <a t-attf-href="/my/maintenance/attachment/#{attachment.id}?download=true" target="_blank">
                                         <img t-attf-src="/my/maintenance/attachment/#{attachment.id}" class="img-fluid rounded shadow-sm" alt="Foto adjunta"/>

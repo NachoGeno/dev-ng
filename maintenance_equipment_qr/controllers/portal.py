@@ -68,7 +68,7 @@ class MaintenancePortal(CustomerPortal):
             return request.not_found()
         
         values = {
-            'request': maintenance_request,
+            'maintenance_request': maintenance_request,
             'page_name': 'maintenance_request_detail',
         }
         return request.render('maintenance_equipment_qr.portal_maintenance_request_detail', values)

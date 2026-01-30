@@ -39,16 +39,13 @@
                                 <th>Fecha</th>
                                 <th>Prioridad</th>
                                 <th>Estado</th>
-                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             <t t-foreach="requests" t-as="req">
                                 <tr>
                                     <td>
-                                        <a t-attf-href="/my/maintenance/request/#{req.id}">
-                                            <t t-esc="req.name"/>
-                                        </a>
+                                        <t t-esc="req.name"/>
                                     </td>
                                     <td>
                                         <t t-if="req.equipment_id">
@@ -75,11 +72,6 @@
                                                 <t t-esc="req.stage_id.name"/>
                                             </span>
                                         </t>
-                                    </td>
-                                    <td>
-                                        <a t-attf-href="/my/maintenance/request/#{req.id}" class="btn btn-sm btn-outline-primary">
-                                            <i class="fa fa-eye"></i>
-                                        </a>
                                     </td>
                                 </tr>
                             </t>

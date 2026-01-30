@@ -3,6 +3,7 @@
     <!-- Formulario web para crear solicitud de mantenimiento -->
     <template id="request_form_template" name="Formulario de Solicitud de Mantenimiento">
         <t t-call="website.layout">
+            <t t-set="no_footer" t-value="True"/>
             <div class="container py-5">
                 <!-- Mensaje de éxito -->
                 <t t-if="success">

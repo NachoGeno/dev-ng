@@ -16,6 +16,7 @@
     <!-- Lista de solicitudes de mantenimiento -->
     <template id="portal_my_maintenance_requests" name="Mis Solicitudes de Mantenimiento">
         <t t-call="portal.portal_layout">
+            <t t-set="no_footer" t-value="True"/>
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
             
             <t t-call="portal.portal_searchbar">

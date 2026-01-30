@@ -91,7 +91,10 @@ class MaintenanceEquipmentQRController(http.Controller):
             new_partner = request.env['res.partner'].sudo().create(partner_vals)
             _logger.info(f"Partner creado: {new_partner.name} (ID: {new_partner.id})")
             
-            # Crear usuario asociado al partner (sin grupos inicialmente)
+            # Obtener grupo portal (usuarios portal NO consumen licencia)
+            portal_group = request.env.ref('base.group_portal')
+            
+            # Crear usuario asociado al partner
             user_vals = {
                 'name': name,
                 'login': email,
@@ -102,10 +105,9 @@ class MaintenanceEquipmentQRController(http.Controller):
             new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
             _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
             
-            # Asignar grupo portal después de crear (usuarios portal NO consumen licencia)
-            portal_group = request.env.ref('base.group_portal')
-            new_user.sudo().write({'groups_id': [(6, 0, [portal_group.id])]})
-            _logger.info(f"Usuario convertido a portal: {new_user.login}")
+            # Agregar usuario al grupo portal (a través del grupo, no del usuario)
+            portal_group.sudo().write({'users': [(4, new_user.id)]})
+            _logger.info(f"Usuario agregado a grupo portal: {new_user.login}")
             
             # Redirigir al login estándar de Odoo con mensaje de éxito
             redirect_url = f'/maintenance/equipment/{equipment_id}/request'

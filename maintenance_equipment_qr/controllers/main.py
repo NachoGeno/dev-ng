@@ -91,33 +91,25 @@ class MaintenanceEquipmentQRController(http.Controller):
             new_partner = request.env['res.partner'].sudo().create(partner_vals)
             _logger.info(f"Partner creado: {new_partner.name} (ID: {new_partner.id})")
             
-            # Crear usuario asociado al partner
-            user_vals = {
-                'name': name,
+            # Usar _signup_create_user que es el método estándar de Odoo para crear usuarios portal
+            # Este método crea el usuario correctamente como portal (share=True, no consume licencia)
+            signup_values = {
                 'login': email,
-                'email': email,
+                'name': name,
                 'password': password,
-                'partner_id': new_partner.id,
             }
-            new_user = request.env['res.users'].sudo().with_context(no_reset_password=True).create(user_vals)
-            _logger.info(f"Usuario creado: {new_user.login} (ID: {new_user.id})")
+            new_user = request.env['res.users'].sudo().with_context(
+                no_reset_password=True
+            )._signup_create_user(signup_values)
             
-            # Convertir a usuario portal:
-            # 1. Eliminar TODOS los grupos del usuario (incluye base.group_user que consume licencia)
-            # 2. Agregar SOLO el grupo portal
-            portal_group = request.env.ref('base.group_portal')
-            request.env.cr.execute("""
-                DELETE FROM res_groups_users_rel WHERE uid = %s
-            """, (new_user.id,))
-            request.env.cr.execute("""
-                INSERT INTO res_groups_users_rel (gid, uid)
-                VALUES (%s, %s)
-            """, (portal_group.id, new_user.id))
+            # Asociar el partner que creamos (reemplaza el que crea _signup_create_user)
+            old_partner = new_user.partner_id
+            new_user.sudo().write({'partner_id': new_partner.id})
+            # Eliminar el partner duplicado que creó _signup_create_user
+            if old_partner and old_partner.id != new_partner.id:
+                old_partner.sudo().unlink()
             
-            # Invalidar cache para que Odoo reconozca los cambios
-            new_user.invalidate_recordset()
-            request.env['res.groups'].invalidate_model()
-            _logger.info(f"Usuario convertido a portal (grupos limpiados): {new_user.login}")
+            _logger.info(f"Usuario portal creado: {new_user.login} (ID: {new_user.id}, share: {new_user.share})")
             
             # Redirigir al login con mensaje de éxito
             redirect_url = f'/maintenance/equipment/{equipment_id}/request'

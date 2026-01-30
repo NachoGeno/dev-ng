@@ -4,7 +4,7 @@
     <template id="portal_my_home_maintenance" name="Portal My Home: Maintenance Requests" inherit_id="portal.portal_my_home" priority="10">
         <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
             <t t-call="portal.portal_docs_entry">
-                <t t-set="icon" t-value="'/maintenance_equipment_qr/static/src/img/maintenance.svg'"/>
+                <t t-set="icon" t-value="'/maintenance_equipment_qr/static/src/img/maintenance_icon.svg'"/>
                 <t t-set="title">Solicitudes de Mantenimiento</t>
                 <t t-set="url" t-value="'/my/maintenance/requests'"/>
                 <t t-set="text">Ver mis solicitudes</t>

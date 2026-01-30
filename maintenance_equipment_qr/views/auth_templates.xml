@@ -65,99 +65,145 @@
                 </t>
 
                 <div class="row justify-content-center">
-                    <!-- Columna Login -->
-                    <div class="col-md-5">
-                        <div class="card h-100">
-                            <div class="card-header bg-primary text-white">
-                                <h4 class="mb-0">
-                                    <i class="fa fa-sign-in me-2"></i>
-                                    Ya tengo cuenta
-                                </h4>
-                            </div>
-                            <div class="card-body">
-                                <form action="/web/login" method="post">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    <input type="hidden" name="redirect" t-att-value="redirect_url"/>
-                                    
-                                    <div class="mb-3">
-                                        <label for="login_email" class="form-label">Email</label>
-                                        <input type="email" class="form-control" id="login_email" name="login" 
-                                               placeholder="tu@email.com" required="required"/>
-                                    </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="login_password" class="form-label">Contraseña</label>
-                                        <input type="password" class="form-control" id="login_password" name="password" 
-                                               placeholder="Tu contraseña" required="required"/>
-                                    </div>
-                                    
-                                    <button type="submit" class="btn btn-primary w-100">
+                    <div class="col-12 col-md-8 col-lg-6">
+                        <div class="accordion" id="authAccordion">
+                            <!-- Acordeón Login -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingLogin">
+                                    <button class="accordion-button bg-primary text-white" type="button" 
+                                            data-bs-toggle="collapse" data-bs-target="#collapseLogin" 
+                                            aria-expanded="true" aria-controls="collapseLogin">
                                         <i class="fa fa-sign-in me-2"></i>
-                                        Iniciar Sesión
+                                        Ya tengo cuenta
                                     </button>
-                                </form>
+                                </h2>
+                                <div id="collapseLogin" class="accordion-collapse collapse show" 
+                                     aria-labelledby="headingLogin" data-bs-parent="#authAccordion">
+                                    <div class="accordion-body">
+                                        <form action="/web/login" method="post">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="redirect" t-att-value="redirect_url"/>
+                                            
+                                            <div class="mb-3">
+                                                <label for="login_email" class="form-label">Email</label>
+                                                <input type="email" class="form-control" id="login_email" name="login" 
+                                                       placeholder="tu@email.com" required="required"/>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="login_password" class="form-label">Contraseña</label>
+                                                <input type="password" class="form-control" id="login_password" name="password" 
+                                                       placeholder="Tu contraseña" required="required"/>
+                                            </div>
+                                            
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                <i class="fa fa-sign-in me-2"></i>
+                                                Iniciar Sesión
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Separador -->
-                    <div class="col-md-1 d-flex align-items-center justify-content-center">
-                        <div class="text-muted fw-bold">O</div>
-                    </div>
-
-                    <!-- Columna Registro -->
-                    <div class="col-md-5">
-                        <div class="card h-100">
-                            <div class="card-header bg-success text-white">
-                                <h4 class="mb-0">
-                                    <i class="fa fa-user-plus me-2"></i>
-                                    Crear cuenta nueva
-                                </h4>
-                            </div>
-                            <div class="card-body">
-                                <form t-attf-action="/maintenance/equipment/#{equipment.id}/register" method="post">
-                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                    
-                                    <div class="mb-3">
-                                        <label for="reg_name" class="form-label">Nombre completo *</label>
-                                        <input type="text" class="form-control" id="reg_name" name="name" 
-                                               placeholder="Juan Pérez" required="required"/>
-                                    </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="reg_dni" class="form-label">DNI *</label>
-                                        <input type="text" class="form-control" id="reg_dni" name="dni" 
-                                               placeholder="12345678" required="required"/>
-                                        <div class="form-text">Se usa para evitar cuentas duplicadas.</div>
-                                    </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="reg_email" class="form-label">Email *</label>
-                                        <input type="email" class="form-control" id="reg_email" name="email" 
-                                               placeholder="tu@email.com" required="required"/>
-                                    </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="reg_phone" class="form-label">Teléfono</label>
-                                        <input type="tel" class="form-control" id="reg_phone" name="phone" 
-                                               placeholder="+54 11 1234-5678"/>
-                                    </div>
-                                    
-                                    <div class="mb-3">
-                                        <label for="reg_password" class="form-label">Contraseña *</label>
-                                        <input type="password" class="form-control" id="reg_password" name="password" 
-                                               placeholder="Mínimo 8 caracteres" required="required" minlength="8"/>
-                                    </div>
-                                    
-                                    <button type="submit" class="btn btn-success w-100">
+                            <!-- Acordeón Registro -->
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingRegister">
+                                    <button class="accordion-button collapsed bg-success text-white" type="button" 
+                                            data-bs-toggle="collapse" data-bs-target="#collapseRegister" 
+                                            aria-expanded="false" aria-controls="collapseRegister">
                                         <i class="fa fa-user-plus me-2"></i>
-                                        Crear Cuenta y Continuar
+                                        Crear cuenta nueva
                                     </button>
-                                </form>
+                                </h2>
+                                <div id="collapseRegister" class="accordion-collapse collapse" 
+                                     aria-labelledby="headingRegister" data-bs-parent="#authAccordion">
+                                    <div class="accordion-body">
+                                        <form t-attf-action="/maintenance/equipment/#{equipment.id}/register" method="post" 
+                                              id="registerForm" onsubmit="return validatePasswords()">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            
+                                            <div class="mb-3">
+                                                <label for="reg_name" class="form-label">Nombre completo *</label>
+                                                <input type="text" class="form-control" id="reg_name" name="name" 
+                                                       placeholder="Juan Pérez" required="required"/>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="reg_dni" class="form-label">DNI *</label>
+                                                <input type="text" class="form-control" id="reg_dni" name="dni" 
+                                                       placeholder="12345678" required="required"/>
+                                                <div class="form-text">Se usa para evitar cuentas duplicadas.</div>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="reg_email" class="form-label">Email *</label>
+                                                <input type="email" class="form-control" id="reg_email" name="email" 
+                                                       placeholder="tu@email.com" required="required"/>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="reg_phone" class="form-label">Teléfono</label>
+                                                <input type="tel" class="form-control" id="reg_phone" name="phone" 
+                                                       placeholder="+54 11 1234-5678"/>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="reg_password" class="form-label">Contraseña *</label>
+                                                <input type="password" class="form-control" id="reg_password" name="password" 
+                                                       placeholder="Mínimo 8 caracteres" required="required" minlength="8"/>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <label for="reg_password_confirm" class="form-label">Confirmar Contraseña *</label>
+                                                <input type="password" class="form-control" id="reg_password_confirm" 
+                                                       placeholder="Repetir contraseña" required="required" minlength="8"/>
+                                                <div class="invalid-feedback" id="passwordError">
+                                                    Las contraseñas no coinciden.
+                                                </div>
+                                            </div>
+                                            
+                                            <button type="submit" class="btn btn-success w-100">
+                                                <i class="fa fa-user-plus me-2"></i>
+                                                Crear Cuenta y Continuar
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Script para validar contraseñas -->
+                <script>
+                    function validatePasswords() {
+                        var password = document.getElementById('reg_password').value;
+                        var confirmPassword = document.getElementById('reg_password_confirm').value;
+                        var errorDiv = document.getElementById('passwordError');
+                        var confirmInput = document.getElementById('reg_password_confirm');
+                        
+                        if (password !== confirmPassword) {
+                            confirmInput.classList.add('is-invalid');
+                            errorDiv.style.display = 'block';
+                            return false;
+                        }
+                        confirmInput.classList.remove('is-invalid');
+                        errorDiv.style.display = 'none';
+                        return true;
+                    }
+                    
+                    document.getElementById('reg_password_confirm').addEventListener('input', function() {
+                        var password = document.getElementById('reg_password').value;
+                        var confirmPassword = this.value;
+                        var errorDiv = document.getElementById('passwordError');
+                        
+                        if (confirmPassword && password !== confirmPassword) {
+                            this.classList.add('is-invalid');
+                        } else {
+                            this.classList.remove('is-invalid');
+                        }
+                    });
+                </script>
 
                 <!-- Nota informativa -->
                 <div class="text-center mt-4">

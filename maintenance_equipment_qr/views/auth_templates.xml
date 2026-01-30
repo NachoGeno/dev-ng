@@ -3,6 +3,7 @@
     <!-- Página de Login/Registro para Mantenimiento -->
     <template id="auth_page_template" name="Login/Registro Mantenimiento">
         <t t-call="website.layout">
+            <t t-set="no_footer" t-value="True"/>
             <div class="container py-5">
                 <!-- Información del equipo -->
                 <div class="text-center mb-4">

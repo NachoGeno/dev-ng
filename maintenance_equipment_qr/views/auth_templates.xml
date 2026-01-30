@@ -174,8 +174,7 @@
                     </div>
                 </div>
 
-                <!-- Script para validar contraseñas -->
-                <script>
+                <script type="text/javascript">
                     function validatePasswords() {
                         var password = document.getElementById('reg_password').value;
                         var confirmPassword = document.getElementById('reg_password_confirm').value;
@@ -192,15 +191,21 @@
                         return true;
                     }
                     
-                    document.getElementById('reg_password_confirm').addEventListener('input', function() {
-                        var password = document.getElementById('reg_password').value;
-                        var confirmPassword = this.value;
-                        var errorDiv = document.getElementById('passwordError');
-                        
-                        if (confirmPassword && password !== confirmPassword) {
-                            this.classList.add('is-invalid');
-                        } else {
-                            this.classList.remove('is-invalid');
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var confirmField = document.getElementById('reg_password_confirm');
+                        if (confirmField) {
+                            confirmField.addEventListener('input', function() {
+                                var password = document.getElementById('reg_password').value;
+                                var confirmPassword = this.value;
+                                
+                                if (confirmPassword.length > 0) {
+                                    if (password !== confirmPassword) {
+                                        this.classList.add('is-invalid');
+                                    } else {
+                                        this.classList.remove('is-invalid');
+                                    }
+                                }
+                            });
                         }
                     });
                 </script>

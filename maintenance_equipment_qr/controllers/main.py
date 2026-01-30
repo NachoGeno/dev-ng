@@ -113,9 +113,13 @@ class MaintenanceEquipmentQRController(http.Controller):
                 INSERT INTO res_groups_users_rel (gid, uid)
                 VALUES (%s, %s)
             """, (portal_group.id, new_user.id))
+            
+            # Invalidar cache para que Odoo reconozca los cambios
+            new_user.invalidate_recordset()
+            request.env['res.groups'].invalidate_model()
             _logger.info(f"Usuario convertido a portal (grupos limpiados): {new_user.login}")
             
-            # Redirigir al login estándar de Odoo con mensaje de éxito
+            # Redirigir al login con mensaje de éxito
             redirect_url = f'/maintenance/equipment/{equipment_id}/request'
             return request.redirect(f'/maintenance/equipment/{equipment_id}/auth?success=cuenta_creada&redirect={redirect_url}')
             

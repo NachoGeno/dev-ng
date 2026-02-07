@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Página pública del equipo -->
+    <template id="equipment_public_page" name="Página Pública del Equipo">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <!-- Mensaje de éxito -->
+                <t t-if="success">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <strong>¡Solicitud enviada!</strong> Tu solicitud de mantenimiento ha sido registrada correctamente.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </t>
+
+                <!-- Información del equipo -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fa fa-cog me-2"></i>
+                            <t t-esc="equipment.name"/>
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p t-if="equipment.category_id">
+                                    <strong>Categoría:</strong> 
+                                    <t t-esc="equipment.category_id.name"/>
+                                </p>
+                                <p t-if="equipment.serial_no">
+                                    <strong>Número de Serie:</strong> 
+                                    <t t-esc="equipment.serial_no"/>
+                                </p>
+                                <p t-if="equipment.location">
+                                    <strong>Ubicación:</strong> 
+                                    <t t-esc="equipment.location"/>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p t-if="equipment.model">
+                                    <strong>Modelo:</strong> 
+                                    <t t-esc="equipment.model"/>
+                                </p>
+                                <p t-if="equipment.partner_id">
+                                    <strong>Proveedor:</strong> 
+                                    <t t-esc="equipment.partner_id.name"/>
+                                </p>
+                            </div>
+                        </div>
+                        <t t-if="equipment.note">
+                            <hr/>
+                            <p><strong>Notas:</strong></p>
+                            <p t-esc="equipment.note"/>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Formulario para crear solicitud -->
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h4 class="mb-0">
+                            <i class="fa fa-wrench me-2"></i>
+                            Nueva Solicitud de Mantenimiento
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="" t-attf-action="/maintenance/equipment/#{equipment.id}/request" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <div class="mb-3">
+                                <label for="reporter_name" class="form-label">Tu Nombre</label>
+                                <input type="text" class="form-control" id="reporter_name" name="reporter_name" 
+                                       placeholder="Ingresa tu nombre" required="required"/>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Título de la Solicitud</label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       t-attf-placeholder="Ej: Problema con #{equipment.name}" required="required"/>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Descripción del Problema</label>
+                                <textarea class="form-control" id="description" name="description" rows="4" 
+                                          placeholder="Describe detalladamente el problema o la solicitud de mantenimiento..." 
+                                          required="required"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="fa fa-paper-plane me-2"></i>
+                                Enviar Solicitud
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Página para imprimir el QR -->
+    <template id="equipment_qr_print" name="Imprimir QR del Equipo">
+        <t t-call="website.layout">
+            <div class="container py-5">
+                <div class="text-center">
+                    <h2 class="mb-4"><t t-esc="equipment.name"/></h2>
+                    
+                    <div class="card d-inline-block p-4">
+                        <img t-att-src="'data:image/png;base64,' + equipment.qr_code.decode('utf-8') if equipment.qr_code else ''" 
+                             alt="QR Code" 
+                             style="width: 300px; height: 300px;"/>
+                        <p class="mt-3 mb-0">
+                            <strong>Escanea para reportar mantenimiento</strong>
+                        </p>
+                        <p class="text-muted small" t-esc="equipment.qr_code_url"/>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button onclick="window.print()" class="btn btn-primary btn-lg">
+                            <i class="fa fa-print me-2"></i>
+                            Imprimir
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <style type="text/css">
+                @media print {
+                    header, footer, .btn { display: none !important; }
+                    .container { padding: 0 !important; }
+                }
+            </style>
+        </t>
+    </template>
+</odoo>

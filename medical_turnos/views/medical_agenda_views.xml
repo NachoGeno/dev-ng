@@ -6,7 +6,10 @@
         <field name="model">medical.agenda</field>
         <field name="arch" type="xml">
             <list>
-                <field name="doctor_id"/>
+                <field name="agenda_type"/>
+                <field name="doctor_id" optional="show"/>
+                <field name="specialty_id" optional="show"/>
+                <field name="modality_id" optional="show"/>
                 <field name="days_display"/>
                 <field name="time_from" widget="float_time"/>
                 <field name="time_to" widget="float_time"/>
@@ -27,8 +30,11 @@
             <form string="Agenda Médica">
                 <sheet>
                     <group>
-                        <group string="Médico">
-                            <field name="doctor_id"/>
+                        <group string="Tipo y Recurso">
+                            <field name="agenda_type" widget="radio"/>
+                            <field name="doctor_id" invisible="agenda_type == 'imaging'"/>
+                            <field name="specialty_id" invisible="agenda_type == 'imaging'"/>
+                            <field name="modality_id" invisible="agenda_type == 'consultation'"/>
                             <field name="location_id"/>
                             <field name="active"/>
                         </group>
@@ -82,6 +88,41 @@
                 <field name="days_display"/>
                 <field name="location_id"/>
             </calendar>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_agenda_view_search" model="ir.ui.view">
+        <field name="name">medical.agenda.search</field>
+        <field name="model">medical.agenda</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Agendas">
+                <field name="doctor_id"/>
+                <field name="specialty_id"/>
+                <field name="modality_id"/>
+                <field name="location_id"/>
+                <separator/>
+                <filter string="Consultas" name="consultation" domain="[('agenda_type', '=', 'consultation')]"/>
+                <filter string="Imágenes" name="imaging" domain="[('agenda_type', '=', 'imaging')]"/>
+                <filter string="Otros" name="other" domain="[('agenda_type', '=', 'other')]"/>
+                <separator/>
+                <filter string="Activas" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Vigentes" name="current" domain="['|', ('date_to', '=', False), ('date_to', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Lunes" name="monday" domain="[('monday', '=', True)]"/>
+                <filter string="Martes" name="tuesday" domain="[('tuesday', '=', True)]"/>
+                <filter string="Miércoles" name="wednesday" domain="[('wednesday', '=', True)]"/>
+                <filter string="Jueves" name="thursday" domain="[('thursday', '=', True)]"/>
+                <filter string="Viernes" name="friday" domain="[('friday', '=', True)]"/>
+                <filter string="Sábado" name="saturday" domain="[('saturday', '=', True)]"/>
+                <separator/>
+                <group>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'agenda_type'}"/>
+                    <filter string="Médico" name="group_doctor" context="{'group_by': 'doctor_id'}"/>
+                    <filter string="Modalidad" name="group_modality" context="{'group_by': 'modality_id'}"/>
+                    <filter string="Consultorio" name="group_location" context="{'group_by': 'location_id'}"/>
+                </group>
+            </search>
         </field>
     </record>
 

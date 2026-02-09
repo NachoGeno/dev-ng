@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Página de reserva de turnos -->
+    <!-- Página de reserva de turnos (pública) -->
     <template id="appointment_booking_page" name="Reservar Turno">
         <t t-call="portal.frontend_layout">
             <div class="container mt-5 mb-5">
@@ -13,96 +13,281 @@
                                 </h2>
                             </div>
                             <div class="card-body">
-                                <!-- Paso 1: Selección de Especialidad -->
+                                <!-- Paso 1: Especialidad -->
                                 <div id="step1" class="booking-step">
-                                    <h4 class="mb-3">1. Seleccione una Especialidad</h4>
+                                    <h4 class="mb-3"><span class="badge bg-primary me-2">1</span> Seleccione una Especialidad</h4>
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="specialty_select">Especialidad Médica</label>
-                                                <select id="specialty_select" class="form-select form-select-lg">
-                                                    <option value="">-- Seleccione una especialidad --</option>
-                                                    <t t-foreach="specialties" t-as="specialty">
-                                                        <option t-att-value="specialty.id">
-                                                            <t t-esc="specialty.name"/>
-                                                        </option>
-                                                    </t>
-                                                </select>
-                                            </div>
+                                            <select id="specialty_select" class="form-select form-select-lg">
+                                                <option value="">-- Seleccione una especialidad --</option>
+                                                <t t-foreach="specialties" t-as="specialty">
+                                                    <option t-att-value="specialty.id">
+                                                        <t t-esc="specialty.name"/>
+                                                    </option>
+                                                </t>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Paso 2: Selección de Médico -->
-                                <div id="step2" class="booking-step d-none">
-                                    <h4 class="mb-3">2. Seleccione un Médico</h4>
+                                <!-- Paso 2: Médico -->
+                                <div id="step2" class="booking-step d-none mt-4">
+                                    <h4 class="mb-3"><span class="badge bg-primary me-2">2</span> Seleccione un Médico</h4>
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="doctor_select">Médico</label>
-                                                <select id="doctor_select" class="form-select form-select-lg">
-                                                    <option value="">-- Seleccione un médico --</option>
-                                                </select>
-                                            </div>
+                                            <select id="doctor_select" class="form-select form-select-lg">
+                                                <option value="">-- Seleccione un médico --</option>
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Paso 3: Selección de Fecha -->
-                                <div id="step3" class="booking-step d-none">
-                                    <h4 class="mb-3">3. Seleccione Fecha y Horario</h4>
+                                <!-- Paso 3: Fecha -->
+                                <div id="step3" class="booking-step d-none mt-4">
+                                    <h4 class="mb-3"><span class="badge bg-primary me-2">3</span> Seleccione una Fecha</h4>
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label for="date_select">Fecha</label>
-                                                <input type="date" id="date_select" class="form-control form-control-lg" 
-                                                       t-att-min="datetime.date.today().strftime('%Y-%m-%d')"/>
-                                            </div>
+                                            <input type="date" id="date_select" class="form-control form-control-lg"/>
                                         </div>
                                         <div class="col-md-6">
-                                            <button id="search_btn" class="btn btn-primary btn-lg mt-4">
-                                                <i class="fa fa-search"/> Buscar Turnos Disponibles
+                                            <button id="search_btn" class="btn btn-primary btn-lg mt-2 mt-md-0">
+                                                <i class="fa fa-search"/> Buscar Horarios
                                             </button>
                                         </div>
                                     </div>
+                                    <div id="available_dates_hint" class="mt-2 text-muted small d-none">
+                                        <i class="fa fa-info-circle"/> Fechas con disponibilidad: <span id="dates_list"></span>
+                                    </div>
                                 </div>
 
-                                <!-- Paso 4: Turnos Disponibles -->
+                                <!-- Paso 4: Horarios Disponibles -->
                                 <div id="step4" class="booking-step d-none mt-4">
-                                    <h4 class="mb-3">4. Turnos Disponibles</h4>
+                                    <h4 class="mb-3"><span class="badge bg-primary me-2">4</span> Seleccione un Horario</h4>
                                     <div id="available_slots" class="row">
-                                        <!-- Se llenará dinámicamente con JS -->
                                     </div>
                                     <div id="no_slots" class="alert alert-warning d-none">
-                                        No hay turnos disponibles para la fecha seleccionada. Por favor, intente con otra fecha.
+                                        No hay horarios disponibles para esta fecha. Intente con otra fecha.
                                     </div>
                                 </div>
 
-                                <!-- Paso 5: Confirmación -->
+                                <!-- Paso 5: Datos del Paciente -->
                                 <div id="step5" class="booking-step d-none mt-4">
-                                    <h4 class="mb-3">5. Confirmar Reserva</h4>
+                                    <h4 class="mb-3"><span class="badge bg-primary me-2">5</span> Complete sus Datos</h4>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="patient_name" class="form-label">Nombre Completo *</label>
+                                            <input type="text" id="patient_name" class="form-control" placeholder="Juan Pérez" required="required"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="patient_dni" class="form-label">DNI *</label>
+                                            <input type="text" id="patient_dni" class="form-control" placeholder="12345678" maxlength="8" required="required"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="patient_email" class="form-label">Email *</label>
+                                            <input type="email" id="patient_email" class="form-control" placeholder="juan@email.com" required="required"/>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="patient_phone" class="form-label">Teléfono *</label>
+                                            <input type="tel" id="patient_phone" class="form-control" placeholder="3874123456" required="required"/>
+                                        </div>
+                                        <div class="col-12 mb-3">
+                                            <label for="patient_notes" class="form-label">Observaciones (opcional)</label>
+                                            <textarea id="patient_notes" class="form-control" rows="2" placeholder="Motivo de consulta u observaciones..."></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Paso 6: Resumen y Confirmación -->
+                                <div id="step6" class="booking-step d-none mt-4">
+                                    <h4 class="mb-3"><span class="badge bg-success me-2">✓</span> Confirmar Reserva</h4>
                                     <div class="card bg-light">
                                         <div class="card-body">
-                                            <h5>Resumen del Turno</h5>
-                                            <p><strong>Especialidad:</strong> <span id="confirm_specialty"></span></p>
-                                            <p><strong>Médico:</strong> <span id="confirm_doctor"></span></p>
-                                            <p><strong>Fecha:</strong> <span id="confirm_date"></span></p>
-                                            <p><strong>Hora:</strong> <span id="confirm_time"></span></p>
-                                            <p><strong>Consultorio:</strong> <span id="confirm_location"></span></p>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>Especialidad:</strong> <span id="confirm_specialty"></span></p>
+                                                    <p><strong>Médico:</strong> <span id="confirm_doctor"></span></p>
+                                                    <p><strong>Fecha:</strong> <span id="confirm_date"></span></p>
+                                                    <p><strong>Hora:</strong> <span id="confirm_time"></span></p>
+                                                    <p><strong>Consultorio:</strong> <span id="confirm_location"></span></p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>Paciente:</strong> <span id="confirm_patient"></span></p>
+                                                    <p><strong>DNI:</strong> <span id="confirm_dni"></span></p>
+                                                    <p><strong>Email:</strong> <span id="confirm_email"></span></p>
+                                                    <p><strong>Teléfono:</strong> <span id="confirm_phone"></span></p>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="mt-3">
                                         <button id="confirm_btn" class="btn btn-success btn-lg">
                                             <i class="fa fa-check"/> Confirmar Reserva
                                         </button>
-                                        <button id="back_btn" class="btn btn-secondary btn-lg">
+                                        <button id="back_btn" class="btn btn-secondary btn-lg ms-2">
                                             <i class="fa fa-arrow-left"/> Volver
                                         </button>
                                     </div>
                                 </div>
 
-                                <!-- Mensajes -->
+                                <!-- Paso 7: Resultado -->
+                                <div id="step7" class="booking-step d-none mt-4">
+                                    <div class="text-center py-4">
+                                        <div class="mb-3">
+                                            <i class="fa fa-check-circle text-success" style="font-size: 4rem;"></i>
+                                        </div>
+                                        <h3 class="text-success">¡Turno Reservado!</h3>
+                                        <p class="lead" id="success_message"></p>
+                                        <p class="text-muted">Número de turno: <strong id="success_turno_number"></strong></p>
+                                        <div class="alert alert-info mt-3">
+                                            <i class="fa fa-envelope"/> Se ha enviado un email de confirmación a su casilla.
+                                            <br/>Por favor confirme su turno desde el enlace del email.
+                                        </div>
+                                        <a href="/turnos/reservar" class="btn btn-primary mt-3">
+                                            <i class="fa fa-plus"/> Reservar Otro Turno
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Mensajes de error -->
                                 <div id="message_area" class="mt-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Token: Turno confirmado exitosamente -->
+    <template id="token_confirmed" name="Turno Confirmado">
+        <t t-call="portal.frontend_layout">
+            <div class="container mt-5 mb-5">
+                <div class="row">
+                    <div class="col-lg-8 offset-lg-2">
+                        <div class="card shadow text-center">
+                            <div class="card-body py-5">
+                                <i class="fa fa-check-circle text-success" style="font-size: 4rem;"></i>
+                                <h2 class="mt-3 text-success">¡Turno Confirmado!</h2>
+                                <p class="lead mt-3">Su turno ha sido confirmado exitosamente.</p>
+                                <table class="table table-borderless w-auto mx-auto mt-4 text-start">
+                                    <tr><td class="fw-bold">Turno:</td><td><t t-esc="appointment.name"/></td></tr>
+                                    <tr><td class="fw-bold">Médico:</td><td><t t-esc="appointment.doctor_id.name"/></td></tr>
+                                    <tr><td class="fw-bold">Fecha:</td><td><t t-esc="appointment.appointment_date.strftime('%d/%m/%Y')"/></td></tr>
+                                    <tr><td class="fw-bold">Hora:</td><td><t t-esc="'%02d:%02d' % (int(appointment.appointment_time), int((appointment.appointment_time % 1) * 60))"/></td></tr>
+                                    <tr t-if="appointment.location_id"><td class="fw-bold">Consultorio:</td><td><t t-esc="appointment.location_id.name"/></td></tr>
+                                </table>
+                                <div class="alert alert-info mt-3">
+                                    <i class="fa fa-info-circle"/> Recuerde llegar 10 minutos antes de su turno.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Token: Turno ya estaba confirmado -->
+    <template id="token_already_confirmed" name="Turno Ya Confirmado">
+        <t t-call="portal.frontend_layout">
+            <div class="container mt-5 mb-5">
+                <div class="row">
+                    <div class="col-lg-8 offset-lg-2">
+                        <div class="card shadow text-center">
+                            <div class="card-body py-5">
+                                <i class="fa fa-info-circle text-info" style="font-size: 4rem;"></i>
+                                <h2 class="mt-3">Turno Ya Confirmado</h2>
+                                <p class="lead mt-3">Este turno ya había sido confirmado anteriormente.</p>
+                                <table class="table table-borderless w-auto mx-auto mt-4 text-start">
+                                    <tr><td class="fw-bold">Turno:</td><td><t t-esc="appointment.name"/></td></tr>
+                                    <tr><td class="fw-bold">Fecha:</td><td><t t-esc="appointment.appointment_date.strftime('%d/%m/%Y')"/></td></tr>
+                                    <tr><td class="fw-bold">Hora:</td><td><t t-esc="'%02d:%02d' % (int(appointment.appointment_time), int((appointment.appointment_time % 1) * 60))"/></td></tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Token: Error genérico -->
+    <template id="token_error" name="Error de Token">
+        <t t-call="portal.frontend_layout">
+            <div class="container mt-5 mb-5">
+                <div class="row">
+                    <div class="col-lg-8 offset-lg-2">
+                        <div class="card shadow text-center">
+                            <div class="card-body py-5">
+                                <i class="fa fa-exclamation-triangle text-warning" style="font-size: 4rem;"></i>
+                                <h2 class="mt-3">No se pudo procesar</h2>
+                                <p class="lead mt-3"><t t-esc="message"/></p>
+                                <a href="/turnos/reservar" class="btn btn-primary mt-3">
+                                    <i class="fa fa-calendar"/> Reservar un Turno
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Token: Formulario de cancelación -->
+    <template id="token_cancel_form" name="Cancelar Turno">
+        <t t-call="portal.frontend_layout">
+            <div class="container mt-5 mb-5">
+                <div class="row">
+                    <div class="col-lg-8 offset-lg-2">
+                        <div class="card shadow">
+                            <div class="card-header bg-danger text-white">
+                                <h3 class="mb-0"><i class="fa fa-times-circle"/> Cancelar Turno</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-warning">
+                                    <strong>¿Está seguro que desea cancelar este turno?</strong>
+                                </div>
+                                <table class="table table-borderless">
+                                    <tr><td class="fw-bold">Turno:</td><td><t t-esc="appointment.name"/></td></tr>
+                                    <tr><td class="fw-bold">Médico:</td><td><t t-esc="appointment.doctor_id.name"/></td></tr>
+                                    <tr><td class="fw-bold">Fecha:</td><td><t t-esc="appointment.appointment_date.strftime('%d/%m/%Y')"/></td></tr>
+                                    <tr><td class="fw-bold">Hora:</td><td><t t-esc="'%02d:%02d' % (int(appointment.appointment_time), int((appointment.appointment_time % 1) * 60))"/></td></tr>
+                                </table>
+                                <form t-attf-action="/turnos/cancelar/#{token}" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div class="mb-3">
+                                        <label for="cancellation_reason" class="form-label">Motivo de cancelación (opcional)</label>
+                                        <textarea name="cancellation_reason" id="cancellation_reason" class="form-control" rows="3" placeholder="Indique el motivo de la cancelación..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fa fa-times"/> Confirmar Cancelación
+                                    </button>
+                                    <a href="/" class="btn btn-secondary ms-2">
+                                        <i class="fa fa-arrow-left"/> No, volver
+                                    </a>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Token: Turno cancelado exitosamente -->
+    <template id="token_canceled" name="Turno Cancelado">
+        <t t-call="portal.frontend_layout">
+            <div class="container mt-5 mb-5">
+                <div class="row">
+                    <div class="col-lg-8 offset-lg-2">
+                        <div class="card shadow text-center">
+                            <div class="card-body py-5">
+                                <i class="fa fa-times-circle text-danger" style="font-size: 4rem;"></i>
+                                <h2 class="mt-3 text-danger">Turno Cancelado</h2>
+                                <p class="lead mt-3">Su turno <strong><t t-esc="appointment.name"/></strong> ha sido cancelado.</p>
+                                <a href="/turnos/reservar" class="btn btn-primary mt-3">
+                                    <i class="fa fa-calendar"/> Reservar Nuevo Turno
+                                </a>
                             </div>
                         </div>
                     </div>

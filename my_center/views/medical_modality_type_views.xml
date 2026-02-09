@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="medical_modality_type_view_list" model="ir.ui.view">
+        <field name="name">medical.modality.type.list</field>
+        <field name="model">medical.modality.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="modality_count" string="Equipos"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_modality_type_view_form" model="ir.ui.view">
+        <field name="name">medical.modality.type.form</field>
+        <field name="model">medical.modality.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_modalities" type="object"
+                                class="oe_stat_button" icon="fa-medkit">
+                            <field name="modality_count" widget="statinfo" string="Equipos"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Ej: Tomografía Computada"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="Ej: CT"/>
+                            <field name="active" invisible="True"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Descripción del tipo de modalidad..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_modality_type_view_search" model="ir.ui.view">
+        <field name="name">medical.modality.type.search</field>
+        <field name="model">medical.modality.type</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Tipos de Modalidad">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Activos" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_modality_type_action" model="ir.actions.act_window">
+        <field name="name">Tipos de Modalidad</field>
+        <field name="res_model">medical.modality.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un tipo de modalidad médica
+            </p>
+            <p>
+                Los tipos de modalidad representan categorías de servicios de imágenes
+                y diagnóstico (Tomografía, Ecografía, Radiografía, etc.)
+            </p>
+        </field>
+    </record>
+</odoo>

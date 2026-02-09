@@ -78,21 +78,143 @@
                                                 </p>
                                             </div>
                                             
-                                            <!-- Botón -->
+                                            <!-- Botones de acción -->
                                             <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 30px 0;">
                                                 <tr>
-                                                    <td align="center">
-                                                        <a href="{{ object.get_portal_url() }}" 
-                                                           style="display: inline-block; padding: 12px 30px; background-color: #0d6efd; color: #ffffff; text-decoration: none; border-radius: 4px; font-weight: bold;">
-                                                            Ver Mi Turno
+                                                    <td align="center" style="padding: 5px;">
+                                                        <a href="{{ object.company_id.website or 'http://localhost:8069' }}/turnos/confirmar/{{ object.confirmation_token }}" 
+                                                           style="display: inline-block; padding: 14px 40px; background-color: #198754; color: #ffffff; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 16px;">
+                                                            ✓ Confirmar Mi Turno
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td align="center" style="padding: 10px 5px 5px;">
+                                                        <a href="{{ object.company_id.website or 'http://localhost:8069' }}/turnos/cancelar/{{ object.confirmation_token }}" 
+                                                           style="display: inline-block; padding: 10px 30px; background-color: #dc3545; color: #ffffff; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                                                            Cancelar Turno
                                                         </a>
                                                     </td>
                                                 </tr>
                                             </table>
                                             
                                             <p style="margin: 20px 0 0; font-size: 14px; color: #666;">
-                                                Si necesita cancelar o reprogramar su turno, puede hacerlo desde su portal de paciente.
+                                                Por favor confirme su turno haciendo click en el botón verde.
+                                                Si no puede asistir, cancele su turno para liberar el horario.
                                             </p>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Footer -->
+                                    <tr>
+                                        <td style="padding: 30px; background-color: #f8f9fa; border-radius: 0 0 8px 8px; text-align: center;">
+                                            <p style="margin: 0; font-size: 12px; color: #999;">
+                                                Este es un email automático, por favor no responda a este mensaje.
+                                            </p>
+                                            <p style="margin: 10px 0 0; font-size: 12px; color: #999;">
+                                                {{ object.company_id.name or '' }}
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </field>
+        </record>
+        <!-- Email de recordatorio de turno -->
+        <record id="mail_template_appointment_reminder" model="mail.template">
+            <field name="name">Recordatorio de Turno Médico</field>
+            <field name="model_id" ref="medical_turnos.model_medical_appointment"/>
+            <field name="subject">Recordatorio: Turno con {{ object.doctor_id.name }} - {{ format_date(object.appointment_date, date_format='dd/MM/yyyy') }}</field>
+            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_to">{{ object.patient_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0; padding: 0; font-family: Arial, sans-serif;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f4f4f4;">
+                        <tr>
+                            <td align="center" style="padding: 40px 0;">
+                                <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    <!-- Header -->
+                                    <tr>
+                                        <td align="center" style="padding: 40px 30px; background-color: #ffc107; border-radius: 8px 8px 0 0;">
+                                            <h1 style="margin: 0; color: #333333; font-size: 28px;">
+                                                ⏰ Recordatorio de Turno
+                                            </h1>
+                                        </td>
+                                    </tr>
+                                    
+                                    <!-- Body -->
+                                    <tr>
+                                        <td style="padding: 40px 30px;">
+                                            <p style="margin: 0 0 20px; font-size: 16px; color: #333333;">
+                                                Estimado/a <strong>{{ object.patient_id.name }}</strong>,
+                                            </p>
+                                            <p style="margin: 0 0 20px; font-size: 16px; color: #333333;">
+                                                Le recordamos que tiene un turno próximamente. Por favor confirme su asistencia:
+                                            </p>
+                                            
+                                            <!-- Detalles del turno -->
+                                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f8f9fa; border-radius: 4px; margin: 20px 0;">
+                                                <tr>
+                                                    <td style="padding: 20px;">
+                                                        <table border="0" cellpadding="8" cellspacing="0" width="100%">
+                                                            <tr>
+                                                                <td style="font-weight: bold; color: #555; width: 40%;">Médico:</td>
+                                                                <td style="color: #333;">{{ object.doctor_id.name }}</td>
+                                                            </tr>
+                                                            <tr t-if="object.specialty_id">
+                                                                <td style="font-weight: bold; color: #555;">Especialidad:</td>
+                                                                <td style="color: #333;">{{ object.specialty_id.name }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="font-weight: bold; color: #555;">Fecha:</td>
+                                                                <td style="color: #333; font-size: 18px; font-weight: bold;">
+                                                                    {{ format_date(object.appointment_date, date_format='dd/MM/yyyy') }}
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td style="font-weight: bold; color: #555;">Hora:</td>
+                                                                <td style="color: #333; font-size: 18px; font-weight: bold;">
+                                                                    {{ '%02d:%02d' % (int(object.appointment_time), int((object.appointment_time % 1) * 60)) }}
+                                                                </td>
+                                                            </tr>
+                                                            <tr t-if="object.location_id">
+                                                                <td style="font-weight: bold; color: #555;">Consultorio:</td>
+                                                                <td style="color: #333;">{{ object.location_id.name }}</td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            
+                                            <!-- Botones -->
+                                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 30px 0;">
+                                                <tr>
+                                                    <td align="center" style="padding: 5px;">
+                                                        <a href="{{ object.company_id.website or 'http://localhost:8069' }}/turnos/confirmar/{{ object.confirmation_token }}" 
+                                                           style="display: inline-block; padding: 14px 40px; background-color: #198754; color: #ffffff; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 16px;">
+                                                            ✓ Confirmar Mi Turno
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td align="center" style="padding: 10px 5px 5px;">
+                                                        <a href="{{ object.company_id.website or 'http://localhost:8069' }}/turnos/cancelar/{{ object.confirmation_token }}" 
+                                                           style="display: inline-block; padding: 10px 30px; background-color: #dc3545; color: #ffffff; text-decoration: none; border-radius: 4px; font-size: 14px;">
+                                                            No puedo asistir - Cancelar
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            
+                                            <div style="background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;">
+                                                <p style="margin: 0; color: #856404; font-size: 14px;">
+                                                    <strong>Importante:</strong> Si no confirma su turno, el mismo podría ser cancelado automáticamente.
+                                                    Por favor llegue 10 minutos antes de su turno.
+                                                </p>
+                                            </div>
                                         </td>
                                     </tr>
                                     

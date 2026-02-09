@@ -19,8 +19,8 @@
         - Importación masiva desde fuentes oficiales
         - Búsqueda y filtrado avanzado
     """,
-    'author': 'Grupo Orange',
-    'website': 'https://www.tuempresa.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'license': 'LGPL-3',
     'depends': [
         'extranet',

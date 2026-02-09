@@ -1,6 +1,6 @@
 {
     'name': 'Turnos Médicos',
-    'version': '19.0.2.0.5',
+    'version': '19.0.3.0.0',
     'category': 'Healthcare',
     'summary': 'Sistema completo de gestión de turnos médicos',
     'description': """
@@ -15,8 +15,8 @@
         - Reserva web pública
         - Generación masiva de turnos
     """,
-    'author': 'Grupo Orange',
-    'website': 'https://www.tuempresa.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'license': 'LGPL-3',
     'depends': [
         'base',

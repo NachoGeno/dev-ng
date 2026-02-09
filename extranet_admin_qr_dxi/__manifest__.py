@@ -17,8 +17,8 @@
         - Integración transparente sin modificar módulos base
         - Patrón reutilizable para futuras integraciones
     """,
-    'author': 'Grupo Orange',
-    'website': 'https://www.tuempresa.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'depends': [
         'extranet_admin',      # Portal administrativo base
         'medical_portal',      # ABM de códigos QR

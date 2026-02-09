@@ -8,8 +8,8 @@
         Módulo de gestión de administrativos para ExtraNet.
         Proporciona menú, formulario y portal específico para administrativos.
     """,
-    'author': 'Grupo Orange',
-    'website': 'https://www.tuempresa.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'depends': ['extranet'],
     'data': [
         'views/admin_menu.xml',

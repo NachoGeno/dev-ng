@@ -14,7 +14,7 @@
         - Notificaciones al equipo de mantenimiento
         - Portal "Mis Solicitudes" para usuarios
     """,
-    'author': 'Grupo Orange',
+    'author': 'Grupo Orange SRL',
     'website': '',
     'license': 'LGPL-3',
     'depends': [

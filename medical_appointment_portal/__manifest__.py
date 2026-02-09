@@ -1,6 +1,6 @@
 {
     'name': 'Medical Appointment Portal',
-    'version': '19.0.1.1.0',
+    'version': '19.0.2.0.0',
     'category': 'Healthcare',
     'summary': 'Portal web público para reserva de turnos médicos',
     'description': """
@@ -13,8 +13,8 @@
         - Confirmación por email
         - Cancelación de turnos
     """,
-    'author': 'Grupo Orange',
-    'website': 'https://www.tuempresa.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'license': 'LGPL-3',
     'depends': [
         'base',
@@ -27,6 +27,7 @@
     'data': [
         'security/ir.model.access.csv',
         'data/mail_template.xml',
+        'data/ir_cron.xml',
         'views/portal_templates.xml',
         'views/appointment_portal.xml',
     ],

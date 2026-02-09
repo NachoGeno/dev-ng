@@ -2,3 +2,10 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_medical_appointment_portal_user,medical.appointment.portal.user,medical_turnos.model_medical_appointment,base.group_portal,1,0,0,0
 access_medical_specialty_portal_user,medical.specialty.portal.user,my_center.model_medical_specialty,base.group_portal,1,0,0,0
 access_medical_office_portal_user,medical.office.portal.user,my_center.model_medical_office,base.group_portal,1,0,0,0
+access_medical_agenda_portal_user,medical.agenda.portal.user,medical_turnos.model_medical_agenda,base.group_portal,1,0,0,0
+access_medical_agenda_block_portal_user,medical.agenda.block.portal.user,medical_turnos.model_medical_agenda_block,base.group_portal,1,0,0,0
+access_medical_appointment_public,medical.appointment.public,medical_turnos.model_medical_appointment,base.group_public,1,0,0,0
+access_medical_specialty_public,medical.specialty.public,my_center.model_medical_specialty,base.group_public,1,0,0,0
+access_medical_agenda_public,medical.agenda.public,medical_turnos.model_medical_agenda,base.group_public,1,0,0,0
+access_medical_agenda_block_public,medical.agenda.block.public,medical_turnos.model_medical_agenda_block,base.group_public,1,0,0,0
+access_medical_office_public,medical.office.public,my_center.model_medical_office,base.group_public,1,0,0,0

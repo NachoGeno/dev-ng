@@ -7,11 +7,29 @@ class MedicalAgenda(models.Model):
     _description = 'Agenda Médica'
     _order = 'doctor_id, time_from'
 
+    agenda_type = fields.Selection([
+        ('consultation', 'Consulta Médica'),
+        ('imaging', 'Diagnóstico por Imágenes'),
+        ('other', 'Otro Servicio'),
+    ], string='Tipo de Agenda', default='consultation', required=True,
+       help='Tipo de servicio que se agenda')
+
     doctor_id = fields.Many2one(
         'res.partner', 
-        string='Médico', 
-        required=True,
-        domain=[('is_doctor', '=', True)]
+        string='Médico / Responsable', 
+        domain=[('is_doctor', '=', True)],
+        help='Médico o profesional responsable de la agenda'
+    )
+    specialty_id = fields.Many2one(
+        'medical.specialty',
+        string='Especialidad',
+        help='Especialidad atendida en esta agenda'
+    )
+    modality_id = fields.Many2one(
+        'medical.modality',
+        string='Modalidad / Equipo',
+        domain=[('available_for_appointments', '=', True)],
+        help='Equipo o modalidad médica (para agendas de imágenes)'
     )
     
     # Días de la semana (checkboxes)
@@ -46,6 +64,37 @@ class MedicalAgenda(models.Model):
             if record.saturday: days.append('Sáb')
             if record.sunday: days.append('Dom')
             record.days_display = ', '.join(days) if days else 'Sin días'
+
+    @api.onchange('doctor_id')
+    def _onchange_doctor_id(self):
+        """Auto-fill specialty from doctor's specialties"""
+        if self.doctor_id and self.doctor_id.specialty_ids:
+            if not self.specialty_id or self.specialty_id not in self.doctor_id.specialty_ids:
+                self.specialty_id = self.doctor_id.specialty_ids[0]
+        elif not self.doctor_id:
+            self.specialty_id = False
+
+    @api.onchange('agenda_type')
+    def _onchange_agenda_type(self):
+        """Clear irrelevant fields when switching agenda type"""
+        if self.agenda_type == 'consultation':
+            self.modality_id = False
+        elif self.agenda_type == 'imaging':
+            self.specialty_id = False
+
+    @api.onchange('modality_id')
+    def _onchange_modality_id(self):
+        """Auto-fill location from modality's location"""
+        if self.modality_id and self.modality_id.location_id:
+            self.location_id = self.modality_id.location_id
+
+    @api.constrains('agenda_type', 'doctor_id', 'modality_id')
+    def _check_agenda_type_fields(self):
+        for record in self:
+            if record.agenda_type == 'consultation' and not record.doctor_id:
+                raise ValidationError('Las agendas de consulta médica requieren un médico.')
+            if record.agenda_type == 'imaging' and not record.modality_id:
+                raise ValidationError('Las agendas de imágenes requieren una modalidad/equipo.')
 
     @api.constrains('time_from', 'time_to')
     def _check_times(self):

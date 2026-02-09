@@ -10,8 +10,8 @@ Portal Dxi - Sistema de Gestión de Estudios Médicos
 Portal integral para gestión de estudios médicos con integración PACS.
     """,
 
-    'author': 'Grupo Orange',
-    'website': 'https://www.imacsalta.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'license': 'LGPL-3',
 
     'depends': [

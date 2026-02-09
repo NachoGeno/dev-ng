@@ -1,7 +1,7 @@
 # ARQUITECTURA DE MÓDULOS
 ## Sistema de Gestión de Turnos Médicos - Odoo 19
 
-**Última actualización**: Diciembre 2024
+**Última actualización**: Diciembre 2025
 
 ---
 

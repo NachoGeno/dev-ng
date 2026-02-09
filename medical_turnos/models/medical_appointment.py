@@ -1,14 +1,17 @@
+import logging
 import uuid
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 
 from odoo import models, fields, api
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+
+_logger = logging.getLogger(__name__)
 
 
 class MedicalAppointment(models.Model):
     _name = 'medical.appointment'
     _description = 'Turno Médico'
-    # _inherit = ['mail.thread', 'mail.activity.mixin']  # Temporarily disabled
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'appointment_date desc, appointment_time desc'
 
     name = fields.Char(
@@ -19,10 +22,15 @@ class MedicalAppointment(models.Model):
         default='Nuevo'
     )
     
+    agenda_type = fields.Selection([
+        ('consultation', 'Consulta Médica'),
+        ('imaging', 'Diagnóstico por Imágenes'),
+        ('other', 'Otro Servicio'),
+    ], string='Tipo', default='consultation', required=True, tracking=True)
+
     doctor_id = fields.Many2one(
         'res.partner', 
-        string='Médico', 
-        required=True,
+        string='Médico / Responsable', 
         domain=[('is_doctor', '=', True)], 
         tracking=True
     )
@@ -35,6 +43,11 @@ class MedicalAppointment(models.Model):
     specialty_id = fields.Many2one(
         'medical.specialty', 
         string='Especialidad'
+    )
+    modality_id = fields.Many2one(
+        'medical.modality',
+        string='Modalidad / Equipo',
+        tracking=True
     )
     location_id = fields.Many2one(
         'medical.office', 
@@ -111,11 +124,68 @@ class MedicalAppointment(models.Model):
         'Fecha Envío Recordatorio'
     )
 
-    _sql_constraints = [
-        ('unique_appointment',
-         'unique(doctor_id, appointment_date, appointment_time)',
-         'Ya existe un turno para este médico en esta fecha y hora.')
-    ]
+    @api.onchange('doctor_id')
+    def _onchange_doctor_id(self):
+        """Auto-fill specialty from doctor's specialties"""
+        if self.doctor_id and self.doctor_id.specialty_ids:
+            if not self.specialty_id or self.specialty_id not in self.doctor_id.specialty_ids:
+                self.specialty_id = self.doctor_id.specialty_ids[0]
+        elif not self.doctor_id:
+            self.specialty_id = False
+
+    @api.onchange('modality_id')
+    def _onchange_modality_id(self):
+        """Auto-fill location from modality"""
+        if self.modality_id and self.modality_id.location_id:
+            self.location_id = self.modality_id.location_id
+
+    @api.constrains('agenda_type', 'doctor_id', 'modality_id')
+    def _check_type_fields(self):
+        for rec in self:
+            if rec.state in ('canceled', 'no_show'):
+                continue
+            if rec.agenda_type == 'consultation' and not rec.doctor_id:
+                raise ValidationError('Los turnos de consulta médica requieren un médico.')
+            if rec.agenda_type == 'imaging' and not rec.modality_id:
+                raise ValidationError('Los turnos de imágenes requieren una modalidad/equipo.')
+
+    @api.constrains('doctor_id', 'appointment_date', 'appointment_time', 'state')
+    def _check_agenda_block_overlap(self):
+        """Verify appointment doesn't overlap with confirmed agenda blocks"""
+        AgendaBlock = self.env['medical.agenda.block']
+        for rec in self:
+            if rec.state in ('canceled', 'no_show'):
+                continue
+            if not rec.doctor_id or not rec.appointment_date:
+                continue
+            blocks = AgendaBlock.search([
+                ('doctor_id', '=', rec.doctor_id.id),
+                ('state', '=', 'confirmed'),
+                ('date_from', '<=', rec.appointment_date),
+                ('date_to', '>=', rec.appointment_date),
+            ])
+            for block in blocks:
+                if block.all_day:
+                    raise ValidationError(
+                        f'El médico {rec.doctor_id.name} tiene un bloqueo de agenda '
+                        f'({block.name}) para el día {rec.appointment_date}.'
+                    )
+                if (block.time_from and block.time_to and
+                        rec.appointment_time >= block.time_from and
+                        rec.appointment_time < block.time_to):
+                    raise ValidationError(
+                        f'El médico {rec.doctor_id.name} tiene un bloqueo de agenda '
+                        f'({block.name}) en ese horario.'
+                    )
+
+    _unique_consultation = models.Constraint(
+        'UNIQUE(doctor_id, appointment_date, appointment_time)',
+        'Ya existe un turno para este médico en esta fecha y hora.',
+    )
+    _unique_imaging = models.Constraint(
+        'UNIQUE(modality_id, appointment_date, appointment_time)',
+        'Ya existe un turno para esta modalidad en esta fecha y hora.',
+    )
 
     @api.depends('appointment_date', 'appointment_time')
     def _compute_datetime(self):
@@ -195,3 +265,71 @@ class MedicalAppointment(models.Model):
             raise UserError('Solo se pueden pasar a borrador turnos cancelados.')
         self.write({'state': 'draft'})
         return True
+
+    # ─── Cron Methods ──────────────────────────────────────────────
+
+    @api.model
+    def _cron_send_reminders(self, days_before=2):
+        """Send reminder emails for appointments X days from now.
+        
+        Finds reserved (unconfirmed) appointments happening in `days_before` days
+        that haven't received a reminder yet, and sends the reminder email.
+        """
+        target_date = fields.Date.today() + timedelta(days=days_before)
+        appointments = self.search([
+            ('state', '=', 'reserved'),
+            ('appointment_date', '=', target_date),
+            ('reminder_sent', '=', False),
+        ])
+
+        if not appointments:
+            _logger.info('Cron recordatorios: no hay turnos para recordar.')
+            return
+
+        template = self.env.ref(
+            'medical_appointment_portal.mail_template_appointment_reminder',
+            raise_if_not_found=False
+        )
+
+        sent_count = 0
+        for appointment in appointments:
+            if template and appointment.patient_id and appointment.patient_id.email:
+                try:
+                    template.send_mail(appointment.id, force_send=True)
+                    sent_count += 1
+                except Exception as e:
+                    _logger.warning(
+                        'Error enviando recordatorio para turno %s: %s',
+                        appointment.name, str(e)
+                    )
+            appointment.write({
+                'reminder_sent': True,
+                'reminder_sent_date': fields.Datetime.now(),
+            })
+
+        _logger.info('Cron recordatorios: %d recordatorios enviados de %d turnos.', sent_count, len(appointments))
+
+    @api.model
+    def _cron_auto_cancel_unconfirmed(self):
+        """Auto-cancel reserved appointments whose date has passed without confirmation.
+        
+        Finds appointments in 'reserved' state where the appointment date
+        is in the past (before today) and cancels them automatically.
+        """
+        today = fields.Date.today()
+        appointments = self.search([
+            ('state', '=', 'reserved'),
+            ('appointment_date', '<', today),
+        ])
+
+        if not appointments:
+            _logger.info('Cron cancelación automática: no hay turnos para cancelar.')
+            return
+
+        for appointment in appointments:
+            appointment.write({
+                'state': 'canceled',
+                'cancellation_reason': 'Cancelado automáticamente: turno no confirmado antes de la fecha.',
+            })
+
+        _logger.info('Cron cancelación automática: %d turnos cancelados.', len(appointments))

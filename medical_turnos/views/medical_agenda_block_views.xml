@@ -7,7 +7,9 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
-                <field name="doctor_id"/>
+                <field name="block_target"/>
+                <field name="doctor_id" optional="show"/>
+                <field name="modality_id" optional="show"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="block_type"/>
@@ -32,7 +34,9 @@
                     <group>
                         <group>
                             <field name="name"/>
-                            <field name="doctor_id"/>
+                            <field name="block_target" widget="radio"/>
+                            <field name="doctor_id" invisible="block_target != 'doctor'"/>
+                            <field name="modality_id" invisible="block_target != 'modality'"/>
                             <field name="block_type"/>
                         </group>
                         <group>
@@ -54,6 +58,38 @@
                     </group>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_agenda_block_view_search" model="ir.ui.view">
+        <field name="name">medical.agenda.block.search</field>
+        <field name="model">medical.agenda.block</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Bloqueos">
+                <field name="name"/>
+                <field name="doctor_id"/>
+                <field name="modality_id"/>
+                <separator/>
+                <filter string="Médicos" name="target_doctor" domain="[('block_target', '=', 'doctor')]"/>
+                <filter string="Modalidades" name="target_modality" domain="[('block_target', '=', 'modality')]"/>
+                <separator/>
+                <filter string="Borrador" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmado" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Cancelado" name="canceled" domain="[('state', '=', 'canceled')]"/>
+                <separator/>
+                <filter string="Vigentes" name="current" domain="[('date_to', '>=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Vacaciones" name="vacation" domain="[('block_type', '=', 'vacation')]"/>
+                <filter string="Licencia" name="license" domain="[('block_type', '=', 'license')]"/>
+                <filter string="Congreso" name="conference" domain="[('block_type', '=', 'conference')]"/>
+                <separator/>
+                <group>
+                    <filter string="Médico" name="group_doctor" context="{'group_by': 'doctor_id'}"/>
+                    <filter string="Modalidad" name="group_modality" context="{'group_by': 'modality_id'}"/>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'block_type'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
         </field>
     </record>
 

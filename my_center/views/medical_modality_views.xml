@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="medical_modality_view_list" model="ir.ui.view">
+        <field name="name">medical.modality.list</field>
+        <field name="model">medical.modality</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="modality_type_id"/>
+                <field name="branch_id"/>
+                <field name="floor"/>
+                <field name="area"/>
+                <field name="location_id" optional="show"/>
+                <field name="brand" optional="hide"/>
+                <field name="model_name" optional="hide"/>
+                <field name="available_for_appointments"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_modality_view_form" model="ir.ui.view">
+        <field name="name">medical.modality.form</field>
+        <field name="model">medical.modality</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Ej: Tomógrafo Siemens 128"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Clasificación">
+                            <field name="modality_type_id"/>
+                            <field name="code" placeholder="Código interno"/>
+                            <field name="active" invisible="True"/>
+                        </group>
+                        <group string="Ubicación">
+                            <field name="branch_id"/>
+                            <field name="floor" placeholder="Ej: PB, 1, 2"/>
+                            <field name="area" placeholder="Ej: Diagnóstico por Imágenes"/>
+                            <field name="location_id"
+                                   domain="[('branch_id', '=', branch_id)]"
+                                   context="{'default_branch_id': branch_id}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Equipo">
+                            <field name="brand" placeholder="Ej: Siemens, GE, Philips"/>
+                            <field name="model_name" placeholder="Ej: SOMATOM go.Up"/>
+                            <field name="serial_number"/>
+                        </group>
+                        <group string="Disponibilidad">
+                            <field name="available_for_appointments"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales sobre el equipo..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_modality_view_search" model="ir.ui.view">
+        <field name="name">medical.modality.search</field>
+        <field name="model">medical.modality</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Modalidades">
+                <field name="name"/>
+                <field name="modality_type_id"/>
+                <field name="branch_id"/>
+                <separator/>
+                <filter string="Disponible para Turnos" name="available"
+                        domain="[('available_for_appointments', '=', True)]"/>
+                <filter string="Activos" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
+                <separator/>
+                <group>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'modality_type_id'}"/>
+                    <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Piso" name="group_floor" context="{'group_by': 'floor'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_modality_action" model="ir.actions.act_window">
+        <field name="name">Modalidades / Equipos</field>
+        <field name="res_model">medical.modality</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registrar un equipo o modalidad médica
+            </p>
+            <p>
+                Las modalidades representan equipos de diagnóstico por imágenes
+                y otros servicios médicos (tomógrafos, ecógrafos, etc.)
+            </p>
+        </field>
+    </record>
+</odoo>

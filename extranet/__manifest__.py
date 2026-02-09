@@ -13,7 +13,7 @@ Módulo para la gestión de:
 - Médicos
 - Administrativos
     """,
-    'author': 'User',
+    'author': 'Grupo Orange SRL',
     'depends': ['base', 'contacts', 'portal', 'l10n_ar'],
     'data': [
         'views/menu_root.xml',

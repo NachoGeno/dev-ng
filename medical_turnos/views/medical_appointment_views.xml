@@ -7,12 +7,14 @@
         <field name="arch" type="xml">
             <list>
                 <field name="name"/>
+                <field name="agenda_type"/>
                 <field name="appointment_date"/>
                 <field name="appointment_time" widget="float_time"/>
-                <field name="doctor_id"/>
+                <field name="doctor_id" optional="show"/>
                 <field name="patient_id"/>
-                <field name="specialty_id"/>
-                <field name="prestadora_id"/>
+                <field name="specialty_id" optional="show"/>
+                <field name="modality_id" optional="show"/>
+                <field name="prestadora_id" optional="hide"/>
                 <field name="state" widget="badge" 
                        decoration-info="state == 'draft'"
                        decoration-warning="state == 'reserved'"
@@ -56,15 +58,17 @@
                     </div>
                     <group>
                         <group string="Turno">
+                            <field name="agenda_type" widget="radio"/>
                             <field name="appointment_date"/>
                             <field name="appointment_time" widget="float_time"/>
                             <field name="duration"/>
                             <field name="location_id"/>
                         </group>
                         <group string="Participantes">
-                            <field name="doctor_id"/>
+                            <field name="doctor_id" invisible="agenda_type == 'imaging'"/>
+                            <field name="specialty_id" invisible="agenda_type == 'imaging'"/>
+                            <field name="modality_id" invisible="agenda_type == 'consultation'"/>
                             <field name="patient_id"/>
-                            <field name="specialty_id"/>
                             <field name="prestadora_id"/>
                         </group>
                     </group>
@@ -88,6 +92,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -146,6 +151,49 @@
                     </t>
                 </templates>
             </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_appointment_view_search" model="ir.ui.view">
+        <field name="name">medical.appointment.search</field>
+        <field name="model">medical.appointment</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Turnos">
+                <field name="name"/>
+                <field name="doctor_id"/>
+                <field name="patient_id"/>
+                <field name="specialty_id"/>
+                <field name="modality_id"/>
+                <field name="prestadora_id"/>
+                <separator/>
+                <filter string="Consultas" name="consultation" domain="[('agenda_type', '=', 'consultation')]"/>
+                <filter string="Imágenes" name="imaging" domain="[('agenda_type', '=', 'imaging')]"/>
+                <filter string="Otros" name="other" domain="[('agenda_type', '=', 'other')]"/>
+                <separator/>
+                <filter string="Hoy" name="today" domain="[('appointment_date', '=', context_today().strftime('%Y-%m-%d'))]" />
+                <filter string="Esta Semana" name="this_week" domain="[('appointment_date', '>=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d')), ('appointment_date', '&lt;=', (context_today() + datetime.timedelta(days=6-context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <filter string="Este Mes" name="this_month" domain="[('appointment_date', '>=', context_today().strftime('%Y-%m-01'))]"/>
+                <separator/>
+                <filter string="Borrador" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Reservado" name="reserved" domain="[('state', '=', 'reserved')]"/>
+                <filter string="Confirmado" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Finalizado" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="No Asistió" name="no_show" domain="[('state', '=', 'no_show')]"/>
+                <filter string="Cancelado" name="canceled" domain="[('state', '=', 'canceled')]"/>
+                <separator/>
+                <filter string="Sin Paciente" name="no_patient" domain="[('patient_id', '=', False)]"/>
+                <group>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'agenda_type'}"/>
+                    <filter string="Médico" name="group_doctor" context="{'group_by': 'doctor_id'}"/>
+                    <filter string="Especialidad" name="group_specialty" context="{'group_by': 'specialty_id'}"/>
+                    <filter string="Modalidad" name="group_modality" context="{'group_by': 'modality_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Fecha" name="group_date" context="{'group_by': 'appointment_date'}"/>
+                    <filter string="Obra Social" name="group_prestadora" context="{'group_by': 'prestadora_id'}"/>
+                    <filter string="Origen" name="group_source" context="{'group_by': 'booking_source'}"/>
+                </group>
+            </search>
         </field>
     </record>
 

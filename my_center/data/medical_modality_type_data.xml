@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Modalidades de imagen estándar DICOM -->
+        <record id="modality_type_ct" model="medical.modality.type">
+            <field name="name">Tomografía Computada</field>
+            <field name="code">CT</field>
+            <field name="description">Tomografía computada (TAC/TC). Utiliza rayos X para obtener imágenes transversales del cuerpo.</field>
+        </record>
+
+        <record id="modality_type_mr" model="medical.modality.type">
+            <field name="name">Resonancia Magnética</field>
+            <field name="code">MR</field>
+            <field name="description">Resonancia magnética nuclear (RMN). Utiliza campos magnéticos y ondas de radio para generar imágenes.</field>
+        </record>
+
+        <record id="modality_type_us" model="medical.modality.type">
+            <field name="name">Ecografía</field>
+            <field name="code">US</field>
+            <field name="description">Ultrasonido / Ecografía. Utiliza ondas sonoras de alta frecuencia para crear imágenes.</field>
+        </record>
+
+        <record id="modality_type_cr" model="medical.modality.type">
+            <field name="name">Radiografía Computada</field>
+            <field name="code">CR</field>
+            <field name="description">Radiografía computada. Sistema de radiografía digital indirecta.</field>
+        </record>
+
+        <record id="modality_type_dx" model="medical.modality.type">
+            <field name="name">Radiografía Digital</field>
+            <field name="code">DX</field>
+            <field name="description">Radiografía digital directa. Captura directa de la imagen radiográfica.</field>
+        </record>
+
+        <record id="modality_type_mg" model="medical.modality.type">
+            <field name="name">Mamografía</field>
+            <field name="code">MG</field>
+            <field name="description">Mamografía. Radiografía especializada de la mama.</field>
+        </record>
+
+        <record id="modality_type_nm" model="medical.modality.type">
+            <field name="name">Medicina Nuclear</field>
+            <field name="code">NM</field>
+            <field name="description">Medicina nuclear. Utiliza pequeñas cantidades de material radiactivo para diagnóstico.</field>
+        </record>
+
+        <record id="modality_type_pt" model="medical.modality.type">
+            <field name="name">PET (Tomografía por Emisión de Positrones)</field>
+            <field name="code">PT</field>
+            <field name="description">Tomografía por emisión de positrones. Imagen funcional y metabólica.</field>
+        </record>
+
+        <record id="modality_type_xa" model="medical.modality.type">
+            <field name="name">Angiografía</field>
+            <field name="code">XA</field>
+            <field name="description">Angiografía por rayos X. Estudio de vasos sanguíneos con contraste.</field>
+        </record>
+
+        <record id="modality_type_rf" model="medical.modality.type">
+            <field name="name">Radiofluoroscopía</field>
+            <field name="code">RF</field>
+            <field name="description">Fluoroscopía por rayos X. Imagen en tiempo real del interior del cuerpo.</field>
+        </record>
+
+        <record id="modality_type_dxa" model="medical.modality.type">
+            <field name="name">Densitometría Ósea</field>
+            <field name="code">DXA</field>
+            <field name="description">Absorciometría de rayos X de energía dual. Mide la densidad mineral ósea.</field>
+        </record>
+
+        <record id="modality_type_es" model="medical.modality.type">
+            <field name="name">Endoscopía</field>
+            <field name="code">ES</field>
+            <field name="description">Endoscopía. Visualización del interior del cuerpo mediante un endoscopio.</field>
+        </record>
+
+        <record id="modality_type_ecg" model="medical.modality.type">
+            <field name="name">Electrocardiografía</field>
+            <field name="code">ECG</field>
+            <field name="description">Electrocardiograma. Registro de la actividad eléctrica del corazón.</field>
+        </record>
+
+        <record id="modality_type_eeg" model="medical.modality.type">
+            <field name="name">Electroencefalografía</field>
+            <field name="code">EEG</field>
+            <field name="description">Electroencefalograma. Registro de la actividad eléctrica cerebral.</field>
+        </record>
+    </data>
+</odoo>

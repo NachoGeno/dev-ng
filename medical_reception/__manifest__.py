@@ -11,8 +11,8 @@
         - Estados operativos (waiting, in_attention, done, no_show)
         - Métricas de tiempo de espera
     """,
-    'author': 'Tu Empresa',
-    'website': 'https://www.tuempresa.com',
+    'author': 'Grupo Orange SRL',
+    'website': 'https://www.grupoorange.com.ar',
     'license': 'LGPL-3',
     'depends': [
         'medical_turnos',

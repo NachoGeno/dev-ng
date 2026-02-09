@@ -27,6 +27,19 @@
               action="medical_specialty_action"
               sequence="30"/>
     
+    <!-- Modalidades -->
+    <menuitem id="menu_medical_modality_type"
+              name="Tipos de Modalidad"
+              parent="menu_my_center_root"
+              action="medical_modality_type_action"
+              sequence="35"/>
+
+    <menuitem id="menu_medical_modality"
+              name="Modalidades / Equipos"
+              parent="menu_my_center_root"
+              action="medical_modality_action"
+              sequence="36"/>
+
     <!-- Feriados -->
     <menuitem id="menu_medical_holiday"
               name="Feriados"

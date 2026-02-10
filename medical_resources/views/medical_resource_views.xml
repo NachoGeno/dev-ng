@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="medical_resource_view_list" model="ir.ui.view">
+        <field name="name">medical.resource.list</field>
+        <field name="model">medical.resource</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="resource_type_id"/>
+                <field name="branch_id"/>
+                <field name="sector_id" optional="show"/>
+                <field name="area_id" optional="hide"/>
+                <field name="parent_id" optional="show"/>
+                <field name="operational_state" widget="badge"
+                       decoration-success="operational_state == 'in_service'"
+                       decoration-warning="operational_state == 'maintenance'"
+                       decoration-danger="operational_state == 'out_of_service'"/>
+                <field name="occupation_state" widget="badge"
+                       decoration-success="occupation_state == 'available'"
+                       decoration-danger="occupation_state == 'occupied'"/>
+                <field name="current_patient_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_resource_view_form" model="ir.ui.view">
+        <field name="name">medical.resource.form</field>
+        <field name="model">medical.resource</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_occupy" type="object"
+                            string="Ocupar" class="btn-success"
+                            invisible="occupation_state != 'available' or operational_state != 'in_service'"/>
+                    <button name="action_release" type="object"
+                            string="Liberar" class="btn-warning"
+                            invisible="occupation_state != 'occupied'"
+                            confirm="¿Está seguro de liberar este recurso? Se finalizará la ocupación activa."/>
+                    <button name="action_set_in_service" type="object"
+                            string="Poner en Servicio" class="btn-primary"
+                            invisible="operational_state == 'in_service'"/>
+                    <button name="action_set_maintenance" type="object"
+                            string="Mantenimiento" class="btn-secondary"
+                            invisible="operational_state == 'maintenance'"/>
+                    <button name="action_set_out_of_service" type="object"
+                            string="Fuera de Servicio" class="btn-danger"
+                            invisible="operational_state == 'out_of_service'"/>
+                    <field name="operational_state" widget="statusbar"
+                           statusbar_visible="in_service,maintenance,out_of_service"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_occupations" type="object"
+                                class="oe_stat_button" icon="fa-calendar">
+                            <field name="occupation_count" widget="statinfo" string="Ocupaciones"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-sitemap"
+                                invisible="child_count == 0" type="object"
+                                name="action_view_children">
+                            <field name="child_count" widget="statinfo" string="Hijos"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Ocupado"
+                            bg_color="text-bg-danger"
+                            invisible="occupation_state != 'occupied'"/>
+                    <widget name="web_ribbon" title="Mantenimiento"
+                            bg_color="text-bg-warning"
+                            invisible="operational_state != 'maintenance'"/>
+                    <widget name="web_ribbon" title="Fuera de Servicio"
+                            bg_color="text-bg-secondary"
+                            invisible="operational_state != 'out_of_service'"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="resource_type_id"/>
+                            <field name="parent_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="sector_id"/>
+                            <field name="area_id"/>
+                            <field name="floor"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Estado Actual">
+                            <field name="occupation_state" readonly="1"/>
+                            <field name="current_patient_id" readonly="1"/>
+                            <field name="current_occupation_id" readonly="1"/>
+                        </group>
+                        <group string="Compatibilidad">
+                            <field name="office_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Equipamiento" name="equipment">
+                            <field name="equipment" placeholder="Descripción del equipamiento disponible..."/>
+                        </page>
+                        <page string="Recursos Hijos" name="children">
+                            <field name="child_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="resource_type_id"/>
+                                    <field name="operational_state" widget="badge"
+                                           decoration-success="operational_state == 'in_service'"
+                                           decoration-warning="operational_state == 'maintenance'"
+                                           decoration-danger="operational_state == 'out_of_service'"/>
+                                    <field name="occupation_state" widget="badge"
+                                           decoration-success="occupation_state == 'available'"
+                                           decoration-danger="occupation_state == 'occupied'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ocupaciones" name="occupations">
+                            <field name="occupation_ids">
+                                <list>
+                                    <field name="start_datetime"/>
+                                    <field name="end_datetime"/>
+                                    <field name="patient_id"/>
+                                    <field name="doctor_id"/>
+                                    <field name="occupation_type"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'active'"
+                                           decoration-success="state == 'done'"
+                                           decoration-muted="state == 'cancelled'"/>
+                                    <field name="duration_hours" widget="float_time"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Plano Visual" name="floor_plan">
+                            <group>
+                                <group>
+                                    <field name="floor_id"/>
+                                    <field name="shape"/>
+                                    <field name="display_color" widget="color"/>
+                                </group>
+                                <group>
+                                    <field name="position_h"/>
+                                    <field name="position_v"/>
+                                    <field name="floor_width"/>
+                                    <field name="floor_height"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="medical_resource_view_kanban" model="ir.ui.view">
+        <field name="name">medical.resource.kanban</field>
+        <field name="model">medical.resource</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="operational_state">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="resource_type_id"/>
+                <field name="branch_id"/>
+                <field name="operational_state"/>
+                <field name="occupation_state"/>
+                <field name="current_patient_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <strong>
+                                <field name="name"/>
+                            </strong>
+                            <field name="occupation_state" widget="badge"
+                                   decoration-success="occupation_state == 'available'"
+                                   decoration-danger="occupation_state == 'occupied'"/>
+                        </div>
+                        <div class="text-muted small">
+                            <field name="resource_type_id"/> — <field name="branch_id"/>
+                        </div>
+                        <div t-if="record.current_patient_id.value" class="mt-1">
+                            <i class="fa fa-user-o me-1"/>
+                            <field name="current_patient_id"/>
+                        </div>
+                        <div t-if="record.code.value" class="text-muted small">
+                            <field name="code"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_resource_view_search" model="ir.ui.view">
+        <field name="name">medical.resource.search</field>
+        <field name="model">medical.resource</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="resource_type_id"/>
+                <field name="branch_id"/>
+                <field name="sector_id"/>
+                <field name="parent_id"/>
+                <field name="current_patient_id"/>
+                <separator/>
+                <filter name="in_service" string="En Servicio"
+                        domain="[('operational_state', '=', 'in_service')]"/>
+                <filter name="maintenance" string="Mantenimiento"
+                        domain="[('operational_state', '=', 'maintenance')]"/>
+                <filter name="out_of_service" string="Fuera de Servicio"
+                        domain="[('operational_state', '=', 'out_of_service')]"/>
+                <separator/>
+                <filter name="available" string="Disponibles"
+                        domain="[('occupation_state', '=', 'available')]"/>
+                <filter name="occupied" string="Ocupados"
+                        domain="[('occupation_state', '=', 'occupied')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_type" string="Tipo" context="{'group_by': 'resource_type_id'}"/>
+                    <filter name="group_branch" string="Sucursal" context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_sector" string="Sector" context="{'group_by': 'sector_id'}"/>
+                    <filter name="group_operational" string="Estado Operativo" context="{'group_by': 'operational_state'}"/>
+                    <filter name="group_occupation" string="Estado Ocupación" context="{'group_by': 'occupation_state'}"/>
+                    <filter name="group_parent" string="Recurso Padre" context="{'group_by': 'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_resource_action" model="ir.actions.act_window">
+        <field name="name">Recursos</field>
+        <field name="res_model">medical.resource</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="medical_resource_view_search"/>
+        <field name="context">{'search_default_in_service': 1}</field>
+    </record>
+
+</odoo>

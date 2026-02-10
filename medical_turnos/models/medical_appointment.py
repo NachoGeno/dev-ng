@@ -53,6 +53,27 @@ class MedicalAppointment(models.Model):
         'medical.office', 
         string='Consultorio'
     )
+    branch_id = fields.Many2one(
+        'medical.branch',
+        string='Sucursal',
+        related='location_id.branch_id',
+        store=True,
+        readonly=True
+    )
+    sector_id = fields.Many2one(
+        'medical.sector',
+        string='Sector',
+        related='location_id.sector_id',
+        store=True,
+        readonly=True
+    )
+    area_id = fields.Many2one(
+        'medical.area',
+        string='Área',
+        related='location_id.area_id',
+        store=True,
+        readonly=True
+    )
     prestadora_id = fields.Many2one(
         'medical.prestadora', 
         string='Obra Social'
@@ -82,6 +103,11 @@ class MedicalAppointment(models.Model):
     appointment_end_time = fields.Float(
         'Hora Fin',
         compute='_compute_end_time',
+        store=True
+    )
+    appointment_end_datetime = fields.Datetime(
+        'Fecha y Hora Fin',
+        compute='_compute_end_datetime',
         store=True
     )
     
@@ -206,6 +232,14 @@ class MedicalAppointment(models.Model):
                 rec.appointment_end_time = rec.appointment_time + (rec.duration / 60.0)
             else:
                 rec.appointment_end_time = False
+
+    @api.depends('appointment_datetime', 'duration')
+    def _compute_end_datetime(self):
+        for rec in self:
+            if rec.appointment_datetime and rec.duration:
+                rec.appointment_end_datetime = rec.appointment_datetime + timedelta(minutes=rec.duration)
+            else:
+                rec.appointment_end_datetime = False
 
     @api.model_create_multi
     def create(self, vals_list):

@@ -1,0 +1,55 @@
+.medical-floor-plan {
+    min-height: 0;
+}
+
+.medical-floor-map {
+    min-height: 500px;
+    position: relative;
+}
+
+.medical-floor-grid {
+    background-image:
+        linear-gradient(0deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+    z-index: 0;
+}
+
+.medical-floor-resource {
+    &:hover {
+        filter: brightness(1.05);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+    }
+}
+
+.medical-resize-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border: 2px solid #007bff;
+    border-radius: 2px;
+    cursor: se-resize;
+    z-index: 100;
+
+    &:hover {
+        background: #007bff;
+    }
+}
+
+.medical-floor-info-panel {
+    animation: slideInRight 0.2s ease-out;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}

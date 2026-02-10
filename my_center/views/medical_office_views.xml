@@ -7,10 +7,12 @@
         <field name="arch" type="xml">
             <list string="Consultorios">
                 <field name="name"/>
-                <field name="code"/>
+                <field name="code" optional="show"/>
                 <field name="branch_id"/>
-                <field name="floor"/>
-                <field name="room_number"/>
+                <field name="sector_id" optional="show"/>
+                <field name="area_id" optional="show"/>
+                <field name="floor" optional="hide"/>
+                <field name="room_number" optional="hide"/>
                 <field name="available_for_appointments"/>
                 <field name="active" column_invisible="1"/>
             </list>
@@ -25,15 +27,21 @@
             <form string="Consultorio">
                 <sheet>
                     <group>
-                        <group>
+                        <group string="Identificación">
                             <field name="name"/>
                             <field name="code"/>
-                            <field name="branch_id"/>
                             <field name="active"/>
                         </group>
-                        <group>
+                        <group string="Ubicación">
+                            <field name="branch_id"/>
+                            <field name="sector_id"/>
+                            <field name="area_id"/>
                             <field name="floor"/>
                             <field name="room_number"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Características">
                             <field name="capacity"/>
                             <field name="available_for_appointments"/>
                         </group>
@@ -48,6 +56,29 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_office_view_search" model="ir.ui.view">
+        <field name="name">medical.office.search</field>
+        <field name="model">medical.office</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Consultorios">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="branch_id"/>
+                <field name="sector_id"/>
+                <field name="area_id"/>
+                <separator/>
+                <filter string="Disponibles" name="available" domain="[('available_for_appointments', '=', True)]"/>
+                <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Sector" name="group_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Área" name="group_area" context="{'group_by': 'area_id'}"/>
+                </group>
+            </search>
         </field>
     </record>
 

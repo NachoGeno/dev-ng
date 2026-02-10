@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View -->
+    <record id="medical_sector_view_list" model="ir.ui.view">
+        <field name="name">medical.sector.list</field>
+        <field name="model">medical.sector</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code" optional="show"/>
+                <field name="branch_id"/>
+                <field name="floor" optional="show"/>
+                <field name="area_count" string="Áreas"/>
+                <field name="office_count" string="Consultorios"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_sector_view_form" model="ir.ui.view">
+        <field name="name">medical.sector.form</field>
+        <field name="model">medical.sector</field>
+        <field name="arch" type="xml">
+            <form string="Sector">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_areas"
+                                icon="fa-th-large">
+                            <field name="area_count" widget="statinfo" string="Áreas"/>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_offices"
+                                icon="fa-building-o">
+                            <field name="office_count" widget="statinfo" string="Consultorios"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nombre del sector"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="branch_id"/>
+                            <field name="floor"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group string="Descripción">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_sector_view_search" model="ir.ui.view">
+        <field name="name">medical.sector.search</field>
+        <field name="model">medical.sector</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Sectores">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="branch_id"/>
+                <separator/>
+                <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Piso" name="group_floor" context="{'group_by': 'floor'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_sector_action" model="ir.actions.act_window">
+        <field name="name">Sectores</field>
+        <field name="res_model">medical.sector</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear primer sector
+            </p>
+            <p>
+                Los sectores permiten organizar la sucursal en zonas (ej: Ala Norte, Pabellón de Imágenes).
+            </p>
+        </field>
+    </record>
+</odoo>

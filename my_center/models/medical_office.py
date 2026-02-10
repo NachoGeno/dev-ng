@@ -28,6 +28,22 @@ class MedicalOffice(models.Model):
         required=True,
         ondelete='restrict'
     )
+
+    # Ubicación jerárquica (opcionales)
+    sector_id = fields.Many2one(
+        'medical.sector',
+        string='Sector',
+        ondelete='restrict',
+        domain="[('branch_id', '=', branch_id)]",
+        help='Sector dentro de la sucursal (ej: Ala Norte, Pabellón de Imágenes)'
+    )
+    area_id = fields.Many2one(
+        'medical.area',
+        string='Área',
+        ondelete='restrict',
+        domain="[('sector_id', '=', sector_id)]",
+        help='Área dentro del sector (ej: Tomografía, Ecografía)'
+    )
     
     # Ubicación dentro de la sucursal
     floor = fields.Char(string='Piso')

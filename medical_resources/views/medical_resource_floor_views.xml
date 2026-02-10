@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="medical_resource_floor_view_list" model="ir.ui.view">
+        <field name="name">medical.resource.floor.list</field>
+        <field name="model">medical.resource.floor</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="sector_id" optional="show"/>
+                <field name="resource_count"/>
+                <field name="background_color" widget="color"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_resource_floor_view_form" model="ir.ui.view">
+        <field name="name">medical.resource.floor.form</field>
+        <field name="model">medical.resource.floor</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-th"
+                                type="object" name="action_view_resources">
+                            <field name="resource_count" widget="statinfo" string="Recursos"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="sector_id"/>
+                        </group>
+                    </group>
+                    <group string="Apariencia">
+                        <group>
+                            <field name="background_color" widget="color"/>
+                        </group>
+                        <group>
+                            <field name="background_image" widget="image" class="oe_avatar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Recursos" name="resources">
+                            <field name="resource_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="resource_type_id"/>
+                                    <field name="position_h"/>
+                                    <field name="position_v"/>
+                                    <field name="floor_width"/>
+                                    <field name="floor_height"/>
+                                    <field name="shape"/>
+                                    <field name="operational_state" widget="badge"
+                                           decoration-success="operational_state == 'in_service'"
+                                           decoration-warning="operational_state == 'maintenance'"
+                                           decoration-danger="operational_state == 'out_of_service'"/>
+                                    <field name="occupation_state" widget="badge"
+                                           decoration-success="occupation_state == 'available'"
+                                           decoration-danger="occupation_state == 'occupied'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_resource_floor_action" model="ir.actions.act_window">
+        <field name="name">Plantas Visuales</field>
+        <field name="res_model">medical.resource.floor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

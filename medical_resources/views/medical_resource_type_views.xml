@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="medical_resource_type_view_list" model="ir.ui.view">
+        <field name="name">medical.resource.type.list</field>
+        <field name="model">medical.resource.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="requires_patient"/>
+                <field name="requires_doctor"/>
+                <field name="is_bookable"/>
+                <field name="resource_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_resource_type_view_form" model="ir.ui.view">
+        <field name="name">medical.resource.type.form</field>
+        <field name="model">medical.resource.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_resources" type="object"
+                                class="oe_stat_button" icon="fa-cubes">
+                            <field name="resource_count" widget="statinfo" string="Recursos"/>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="icon"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <group string="Comportamiento de Ocupación">
+                        <group>
+                            <field name="requires_patient"/>
+                            <field name="requires_doctor"/>
+                        </group>
+                        <group>
+                            <field name="is_bookable"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_resource_type_view_search" model="ir.ui.view">
+        <field name="name">medical.resource.type.search</field>
+        <field name="model">medical.resource.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="requires_patient" string="Requiere Paciente"
+                        domain="[('requires_patient', '=', True)]"/>
+                <filter name="requires_doctor" string="Requiere Médico"
+                        domain="[('requires_doctor', '=', True)]"/>
+                <filter name="is_bookable" string="Reservable"
+                        domain="[('is_bookable', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_resource_type_action" model="ir.actions.act_window">
+        <field name="name">Tipos de Recurso</field>
+        <field name="res_model">medical.resource.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

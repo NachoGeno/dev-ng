@@ -154,43 +154,99 @@
         </field>
     </record>
 
+    <!-- Gantt View -->
+    <record id="medical_appointment_view_gantt" model="ir.ui.view">
+        <field name="name">medical.appointment.gantt</field>
+        <field name="model">medical.appointment</field>
+        <field name="arch" type="xml">
+            <gantt date_start="appointment_datetime"
+                   date_stop="appointment_end_datetime"
+                   default_group_by="doctor_id"
+                   default_range="week"
+                   default_scale="week"
+                   color="agenda_type"
+                   decoration-info="state == 'draft'"
+                   decoration-warning="state == 'reserved'"
+                   decoration-success="state in ('confirmed', 'done')"
+                   decoration-danger="state in ('no_show', 'canceled')"
+                   scales="day,week,month"
+                   precision="{'day': 'hour:quarter', 'week': 'day:half', 'month': 'day:full'}"
+                   pill_label="True"
+                   sample="1">
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="modality_id"/>
+                <field name="specialty_id"/>
+                <field name="state"/>
+                <field name="agenda_type"/>
+                <field name="location_id"/>
+            </gantt>
+        </field>
+    </record>
+
     <!-- Search View -->
     <record id="medical_appointment_view_search" model="ir.ui.view">
         <field name="name">medical.appointment.search</field>
         <field name="model">medical.appointment</field>
         <field name="arch" type="xml">
             <search string="Buscar Turnos">
-                <field name="name"/>
-                <field name="doctor_id"/>
-                <field name="patient_id"/>
-                <field name="specialty_id"/>
-                <field name="modality_id"/>
-                <field name="prestadora_id"/>
+                <!-- Campos de búsqueda rápida -->
+                <field name="name" string="Número"/>
+                <field name="patient_id" string="Paciente"/>
+                <field name="doctor_id" string="Médico"/>
+                <field name="specialty_id" string="Especialidad"/>
+                <field name="modality_id" string="Modalidad / Equipo"/>
+                <field name="location_id" string="Consultorio"/>
+                <field name="branch_id" string="Sucursal"/>
+                <field name="sector_id" string="Sector"/>
+                <field name="area_id" string="Área"/>
+                <field name="prestadora_id" string="Obra Social"/>
+
+                <!-- Tipo de servicio -->
                 <separator/>
                 <filter string="Consultas" name="consultation" domain="[('agenda_type', '=', 'consultation')]"/>
                 <filter string="Imágenes" name="imaging" domain="[('agenda_type', '=', 'imaging')]"/>
-                <filter string="Otros" name="other" domain="[('agenda_type', '=', 'other')]"/>
+                <filter string="Otros Servicios" name="other" domain="[('agenda_type', '=', 'other')]"/>
+
+                <!-- Fechas -->
                 <separator/>
-                <filter string="Hoy" name="today" domain="[('appointment_date', '=', context_today().strftime('%Y-%m-%d'))]" />
+                <filter string="Hoy" name="today" domain="[('appointment_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Mañana" name="tomorrow" domain="[('appointment_date', '=', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
                 <filter string="Esta Semana" name="this_week" domain="[('appointment_date', '>=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d')), ('appointment_date', '&lt;=', (context_today() + datetime.timedelta(days=6-context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <filter string="Próx. 7 días" name="next_7_days" domain="[('appointment_date', '>=', context_today().strftime('%Y-%m-%d')), ('appointment_date', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
                 <filter string="Este Mes" name="this_month" domain="[('appointment_date', '>=', context_today().strftime('%Y-%m-01'))]"/>
+
+                <!-- Estados activos -->
                 <separator/>
+                <filter string="Activos" name="active_states" domain="[('state', 'in', ['draft', 'reserved', 'confirmed'])]"/>
                 <filter string="Borrador" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Reservado" name="reserved" domain="[('state', '=', 'reserved')]"/>
                 <filter string="Confirmado" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
                 <filter string="Finalizado" name="done" domain="[('state', '=', 'done')]"/>
                 <filter string="No Asistió" name="no_show" domain="[('state', '=', 'no_show')]"/>
                 <filter string="Cancelado" name="canceled" domain="[('state', '=', 'canceled')]"/>
+
+                <!-- Filtros útiles -->
                 <separator/>
                 <filter string="Sin Paciente" name="no_patient" domain="[('patient_id', '=', False)]"/>
+                <filter string="Sin Confirmar" name="pending_confirmation" domain="[('requires_confirmation', '=', True), ('state', '=', 'reserved')]"/>
+                <filter string="Desde Portal" name="from_portal" domain="[('booking_source', 'in', ['portal', 'web'])]"/>
+                <filter string="Desde Backend" name="from_backend" domain="[('booking_source', '=', 'backend')]"/>
+
+                <!-- Agrupaciones -->
                 <group>
-                    <filter string="Tipo" name="group_type" context="{'group_by': 'agenda_type'}"/>
                     <filter string="Médico" name="group_doctor" context="{'group_by': 'doctor_id'}"/>
-                    <filter string="Especialidad" name="group_specialty" context="{'group_by': 'specialty_id'}"/>
                     <filter string="Modalidad" name="group_modality" context="{'group_by': 'modality_id'}"/>
+                    <filter string="Consultorio" name="group_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Sector" name="group_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Área" name="group_area" context="{'group_by': 'area_id'}"/>
+                    <filter string="Especialidad" name="group_specialty" context="{'group_by': 'specialty_id'}"/>
+                    <filter string="Tipo" name="group_type" context="{'group_by': 'agenda_type'}"/>
                     <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
                     <filter string="Fecha" name="group_date" context="{'group_by': 'appointment_date'}"/>
                     <filter string="Obra Social" name="group_prestadora" context="{'group_by': 'prestadora_id'}"/>
+                    <filter string="Paciente" name="group_patient" context="{'group_by': 'patient_id'}"/>
                     <filter string="Origen" name="group_source" context="{'group_by': 'booking_source'}"/>
                 </group>
             </search>
@@ -201,7 +257,7 @@
     <record id="medical_appointment_action" model="ir.actions.act_window">
         <field name="name">Turnos</field>
         <field name="res_model">medical.appointment</field>
-        <field name="view_mode">list,form,calendar,kanban</field>
+        <field name="view_mode">gantt,list,calendar,form,kanban</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Crear primer turno médico
@@ -210,5 +266,30 @@
                 Gestione los turnos médicos de la institución.
             </p>
         </field>
+    </record>
+
+    <record id="medical_appointment_action_view_gantt" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">gantt</field>
+        <field name="view_id" ref="medical_appointment_view_gantt"/>
+        <field name="act_window_id" ref="medical_appointment_action"/>
+    </record>
+    <record id="medical_appointment_action_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="medical_appointment_view_list"/>
+        <field name="act_window_id" ref="medical_appointment_action"/>
+    </record>
+    <record id="medical_appointment_action_view_calendar" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">calendar</field>
+        <field name="view_id" ref="medical_appointment_view_calendar"/>
+        <field name="act_window_id" ref="medical_appointment_action"/>
+    </record>
+    <record id="medical_appointment_action_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="medical_appointment_view_kanban"/>
+        <field name="act_window_id" ref="medical_appointment_action"/>
     </record>
 </odoo>

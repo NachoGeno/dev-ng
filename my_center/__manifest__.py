@@ -1,6 +1,6 @@
 {
     'name': 'My Center',
-    'version': '19.0.1.5.0',
+    'version': '19.0.1.6.0',
     'category': 'Healthcare',
     'summary': 'Gestión del Centro Médico',
     'description': """
@@ -8,7 +8,8 @@
         
         Funcionalidades:
         - Sucursales (direcciones, horarios de atención)
-        - Consultorios vinculados a sucursales
+        - Sectores y Áreas (organización jerárquica de ubicaciones)
+        - Consultorios vinculados a sucursales, sectores y áreas
         - Especialidades médicas
         - Feriados y días no laborables
         - Modalidades médicas (tipos y equipos de diagnóstico)
@@ -25,6 +26,8 @@
         'data/medical_modality_type_data.xml',
         'views/medical_specialty_views.xml',
         'views/medical_branch_views.xml',
+        'views/medical_sector_views.xml',
+        'views/medical_area_views.xml',
         'views/medical_office_views.xml',
         'views/medical_holiday_views.xml',
         'views/medical_modality_type_views.xml',

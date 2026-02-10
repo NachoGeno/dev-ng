@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Submenú Recursos dentro de My Center -->
+    <menuitem id="menu_my_center_resources"
+              name="Recursos"
+              parent="my_center.menu_my_center_root"
+              sequence="16"/>
+
+    <menuitem id="menu_medical_resource_type"
+              name="Tipos de Recurso"
+              parent="menu_my_center_resources"
+              action="medical_resource_type_action"
+              sequence="40"
+              groups="base.group_system"/>
+
+    <menuitem id="menu_medical_resource"
+              name="Recursos"
+              parent="menu_my_center_resources"
+              action="medical_resource_action"
+              sequence="10"/>
+
+    <menuitem id="menu_medical_resource_occupation"
+              name="Ocupación"
+              parent="menu_my_center_resources"
+              action="medical_resource_occupation_action"
+              sequence="20"/>
+
+    <!-- Floor Plan Client Action -->
+    <record id="medical_floor_plan_action" model="ir.actions.client">
+        <field name="name">Plano de Planta</field>
+        <field name="tag">medical_floor_plan</field>
+    </record>
+
+    <menuitem id="menu_medical_floor_plan"
+              name="Plano de Planta"
+              parent="menu_my_center_resources"
+              action="medical_floor_plan_action"
+              sequence="30"/>
+
+    <menuitem id="menu_medical_resource_floor"
+              name="Configurar Plantas"
+              parent="menu_my_center_resources"
+              action="medical_resource_floor_action"
+              sequence="50"
+              groups="base.group_system"/>
+
+</odoo>

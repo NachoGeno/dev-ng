@@ -1,6 +1,6 @@
 {
     'name': 'Turnos Médicos',
-    'version': '19.0.3.0.0',
+    'version': '19.0.3.1.0',
     'category': 'Healthcare',
     'summary': 'Sistema completo de gestión de turnos médicos',
     'description': """
@@ -27,6 +27,7 @@
         'medical_prestadora',
         'mail',
         'portal',
+        'web_gantt',
     ],
     'data': [
         'security/ir.model.access.csv',

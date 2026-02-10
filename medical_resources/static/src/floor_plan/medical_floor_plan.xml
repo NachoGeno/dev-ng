@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="medical_resources.FloorPlan">
+        <div class="medical-floor-plan d-flex flex-column h-100 bg-200">
+
+            <!-- Top Bar: Floor tabs + Edit button -->
+            <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-view">
+                <div class="d-flex gap-2 overflow-auto">
+                    <t t-foreach="state.floors" t-as="floor" t-key="floor.id">
+                        <button class="btn btn-outline-secondary btn-sm text-nowrap"
+                                t-att-class="{'active btn-primary': floor.id === state.selectedFloorId}"
+                                t-on-click="() => this.selectFloor(floor)">
+                            <t t-esc="floor.name"/>
+                            <span t-if="floor.resource_count" class="badge bg-secondary ms-1" t-esc="floor.resource_count"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="d-flex gap-2 ms-3">
+                    <button t-if="!state.isEditMode" class="btn btn-outline-secondary btn-sm"
+                            t-on-click="toggleEditMode" title="Modo Edición">
+                        <i class="fa fa-pencil me-1"/>Editar Plano
+                    </button>
+                    <button t-if="state.isEditMode" class="btn btn-primary btn-sm"
+                            t-on-click="saveEditMode">
+                        <i class="fa fa-check me-1"/>Guardar
+                    </button>
+                    <button t-if="state.isEditMode" class="btn btn-outline-secondary btn-sm"
+                            t-on-click="toggleEditMode">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+
+            <!-- No floors message -->
+            <div t-if="!state.floors.length" class="d-flex align-items-center justify-content-center flex-grow-1 text-muted fs-4">
+                <div class="text-center">
+                    <i class="fa fa-building-o fa-3x mb-3 d-block"/>
+                    <span>No hay plantas configuradas.<br/>Cree una planta desde el menú Plantas Visuales.</span>
+                </div>
+            </div>
+
+            <!-- Main content: Floor Map + Info Panel -->
+            <div t-if="state.floors.length" class="d-flex flex-grow-1 overflow-hidden">
+
+                <!-- Floor Map -->
+                <div class="medical-floor-map flex-grow-1 position-relative overflow-auto"
+                     t-attf-style="background-color: {{ activeFloor and activeFloor.background_color or '#f0f0f0' }}; {{
+                         activeFloor and activeFloor.background_image ?
+                         'background-image: url(data:image/png;base64,' + activeFloor.background_image + '); background-size: contain; background-repeat: no-repeat; background-position: center;' : ''
+                     }}"
+                     t-on-click="onClickFloorMap"
+                     t-ref="floor-map-ref">
+
+                    <!-- Edit mode grid -->
+                    <div t-if="state.isEditMode" class="medical-floor-grid position-absolute top-0 start-0 w-100 h-100" style="pointer-events: none;"/>
+
+                    <!-- No resources message -->
+                    <div t-if="!state.resources.length" class="d-flex align-items-center justify-content-center h-100 text-muted fs-5">
+                        <span>No hay recursos en esta planta.<br/>Asigne recursos desde el formulario del recurso.</span>
+                    </div>
+
+                    <!-- Resources -->
+                    <t t-foreach="state.resources" t-as="resource" t-key="resource.id">
+                        <div class="medical-floor-resource"
+                             t-att-style="getResourceStyle(resource)"
+                             t-on-click="(ev) => this.onClickResource(resource, ev)"
+                             t-on-mousedown="(ev) => this.onMouseDownResource(resource, ev)">
+
+                            <!-- Resource name -->
+                            <div class="fw-bold text-truncate w-100 px-1" style="font-size: 11px; line-height: 1.2;">
+                                <t t-esc="resource.name"/>
+                            </div>
+
+                            <!-- Status icon -->
+                            <div style="font-size: 16px; margin: 2px 0;">
+                                <i t-att-class="'fa ' + getStatusIcon(resource)"/>
+                            </div>
+
+                            <!-- Patient name if occupied -->
+                            <div t-if="resource.current_patient_id" class="text-truncate w-100 px-1" style="font-size: 9px; line-height: 1.1;">
+                                <t t-esc="resource.current_patient_id[1]"/>
+                            </div>
+
+                            <!-- Type label if not occupied -->
+                            <div t-if="!resource.current_patient_id" class="text-truncate w-100 px-1 opacity-75" style="font-size: 9px; line-height: 1.1;">
+                                <t t-esc="resource.resource_type_id[1]"/>
+                            </div>
+
+                            <!-- Resize handle (edit mode) -->
+                            <div t-if="state.isEditMode and state.selectedResourceId === resource.id"
+                                 class="medical-resize-handle"
+                                 t-on-mousedown.stop="(ev) => this.onResizeMouseDown(resource, ev)"/>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Info Panel (right sidebar) -->
+                <div t-if="selectedResource and !state.isEditMode"
+                     class="medical-floor-info-panel border-start bg-view p-3"
+                     style="width: 280px; min-width: 280px; overflow-y: auto;">
+
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5 class="mb-0" t-esc="selectedResource.name"/>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                t-on-click="() => { this.state.selectedResourceId = null; }">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+
+                    <!-- Resource info -->
+                    <div class="mb-3">
+                        <div class="text-muted small mb-1">Tipo</div>
+                        <div t-esc="selectedResource.resource_type_id[1]"/>
+                    </div>
+                    <div class="mb-3">
+                        <div class="text-muted small mb-1">Estado</div>
+                        <span class="badge"
+                              t-attf-style="background-color: {{ getResourceColor(selectedResource) }}; color: #fff;">
+                            <t t-esc="getStatusLabel(selectedResource)"/>
+                        </span>
+                    </div>
+
+                    <!-- Patient info if occupied -->
+                    <div t-if="selectedResource.current_patient_id" class="mb-3">
+                        <div class="text-muted small mb-1">Paciente</div>
+                        <div class="fw-bold">
+                            <i class="fa fa-user-o me-1"/>
+                            <t t-esc="selectedResource.current_patient_id[1]"/>
+                        </div>
+                    </div>
+
+                    <!-- Code -->
+                    <div t-if="selectedResource.code" class="mb-3">
+                        <div class="text-muted small mb-1">Código</div>
+                        <div t-esc="selectedResource.code"/>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-grid gap-2 mt-3">
+                        <!-- Occupy button -->
+                        <button t-if="selectedResource.occupation_state === 'available' and selectedResource.operational_state === 'in_service'"
+                                class="btn btn-success btn-sm"
+                                t-on-click="() => this.onOccupy(selectedResource)">
+                            <i class="fa fa-plus-circle me-1"/>Ocupar
+                        </button>
+
+                        <!-- Release button -->
+                        <button t-if="selectedResource.occupation_state === 'occupied'"
+                                class="btn btn-warning btn-sm"
+                                t-on-click="() => this.onRelease(selectedResource)">
+                            <i class="fa fa-sign-out me-1"/>Liberar
+                        </button>
+
+                        <!-- Transfer button -->
+                        <button t-if="selectedResource.occupation_state === 'occupied' and selectedResource.current_occupation_id"
+                                class="btn btn-info btn-sm text-white"
+                                t-on-click="() => this.onTransfer(selectedResource)">
+                            <i class="fa fa-exchange me-1"/>Trasladar
+                        </button>
+
+                        <!-- View occupation -->
+                        <button t-if="selectedResource.current_occupation_id"
+                                class="btn btn-outline-secondary btn-sm"
+                                t-on-click="() => this.onOpenOccupation(selectedResource)">
+                            <i class="fa fa-calendar me-1"/>Ver Ocupación
+                        </button>
+
+                        <!-- Open resource form -->
+                        <button class="btn btn-outline-secondary btn-sm"
+                                t-on-click="() => this.onOpenForm(selectedResource)">
+                            <i class="fa fa-external-link me-1"/>Abrir Recurso
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Legend bar -->
+            <div t-if="state.floors.length" class="d-flex gap-3 px-3 py-2 border-top bg-view small">
+                <div class="d-flex align-items-center gap-1">
+                    <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#28a745;"/>
+                    Disponible
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#dc3545;"/>
+                    Ocupado
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#ffc107;"/>
+                    Mantenimiento
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#6c757d;"/>
+                    Fuera de Servicio
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

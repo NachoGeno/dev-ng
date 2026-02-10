@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="group_resource_operator" model="res.groups">
+        <field name="name">Operador de Recursos Médicos</field>
+        <field name="comment">Puede crear y gestionar ocupaciones de recursos médicos (enfermería, admisiones).</field>
+    </record>
+
+</odoo>

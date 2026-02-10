@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="resource_type_habitacion" model="medical.resource.type">
+            <field name="name">Habitación</field>
+            <field name="code">HAB</field>
+            <field name="requires_patient">True</field>
+            <field name="requires_doctor">True</field>
+            <field name="is_bookable">True</field>
+            <field name="icon">fa-bed</field>
+            <field name="color">2</field>
+            <field name="description">Habitación de internación. Puede contener camas como recursos hijos.</field>
+        </record>
+
+        <record id="resource_type_cama" model="medical.resource.type">
+            <field name="name">Cama</field>
+            <field name="code">CAMA</field>
+            <field name="requires_patient">True</field>
+            <field name="requires_doctor">True</field>
+            <field name="is_bookable">False</field>
+            <field name="icon">fa-bed</field>
+            <field name="color">4</field>
+            <field name="description">Cama individual dentro de una habitación.</field>
+        </record>
+
+        <record id="resource_type_quirofano" model="medical.resource.type">
+            <field name="name">Quirófano</field>
+            <field name="code">QUIR</field>
+            <field name="requires_patient">True</field>
+            <field name="requires_doctor">True</field>
+            <field name="is_bookable">True</field>
+            <field name="icon">fa-heartbeat</field>
+            <field name="color">1</field>
+            <field name="description">Sala de cirugía con equipamiento especializado.</field>
+        </record>
+
+        <record id="resource_type_box_guardia" model="medical.resource.type">
+            <field name="name">Box de Guardia</field>
+            <field name="code">BOX</field>
+            <field name="requires_patient">True</field>
+            <field name="requires_doctor">False</field>
+            <field name="is_bookable">False</field>
+            <field name="icon">fa-plus-square</field>
+            <field name="color">3</field>
+            <field name="description">Box de atención transitoria en guardia.</field>
+        </record>
+
+        <record id="resource_type_uti" model="medical.resource.type">
+            <field name="name">Cama UTI / Terapia Intensiva</field>
+            <field name="code">UTI</field>
+            <field name="requires_patient">True</field>
+            <field name="requires_doctor">True</field>
+            <field name="is_bookable">False</field>
+            <field name="icon">fa-medkit</field>
+            <field name="color">5</field>
+            <field name="description">Cama de terapia intensiva con monitoreo y recursos críticos.</field>
+        </record>
+
+        <record id="resource_type_recepcion" model="medical.resource.type">
+            <field name="name">Recepción</field>
+            <field name="code">REC</field>
+            <field name="requires_patient">False</field>
+            <field name="requires_doctor">False</field>
+            <field name="is_bookable">False</field>
+            <field name="icon">fa-desktop</field>
+            <field name="color">7</field>
+            <field name="description">Punto de atención administrativa.</field>
+        </record>
+
+        <record id="resource_type_consultorio" model="medical.resource.type">
+            <field name="name">Consultorio</field>
+            <field name="code">CONS</field>
+            <field name="requires_patient">True</field>
+            <field name="requires_doctor">True</field>
+            <field name="is_bookable">True</field>
+            <field name="icon">fa-stethoscope</field>
+            <field name="color">10</field>
+            <field name="description">Consultorio médico para atención ambulatoria.</field>
+        </record>
+
+        <record id="resource_type_equipo" model="medical.resource.type">
+            <field name="name">Equipo</field>
+            <field name="code">EQUIP</field>
+            <field name="requires_patient">False</field>
+            <field name="requires_doctor">False</field>
+            <field name="is_bookable">False</field>
+            <field name="icon">fa-cogs</field>
+            <field name="color">8</field>
+            <field name="description">Equipo médico (respirador, ecógrafo, bomba, etc.).</field>
+        </record>
+
+        <record id="resource_type_ambulancia" model="medical.resource.type">
+            <field name="name">Ambulancia</field>
+            <field name="code">AMB</field>
+            <field name="requires_patient">False</field>
+            <field name="requires_doctor">False</field>
+            <field name="is_bookable">False</field>
+            <field name="icon">fa-ambulance</field>
+            <field name="color">9</field>
+            <field name="description">Vehículo de emergencia o traslado.</field>
+        </record>
+
+    </data>
+</odoo>

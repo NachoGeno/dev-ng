@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_resource_type_user,medical.resource.type.user,model_medical_resource_type,base.group_user,1,0,0,0
+access_medical_resource_type_operator,medical.resource.type.operator,model_medical_resource_type,medical_resources.group_resource_operator,1,0,0,0
+access_medical_resource_type_admin,medical.resource.type.admin,model_medical_resource_type,base.group_system,1,1,1,1
+access_medical_resource_user,medical.resource.user,model_medical_resource,base.group_user,1,0,0,0
+access_medical_resource_operator,medical.resource.operator,model_medical_resource,medical_resources.group_resource_operator,1,1,0,0
+access_medical_resource_admin,medical.resource.admin,model_medical_resource,base.group_system,1,1,1,1
+access_medical_resource_occupation_user,medical.resource.occupation.user,model_medical_resource_occupation,base.group_user,1,0,0,0
+access_medical_resource_occupation_operator,medical.resource.occupation.operator,model_medical_resource_occupation,medical_resources.group_resource_operator,1,1,1,0
+access_medical_resource_occupation_admin,medical.resource.occupation.admin,model_medical_resource_occupation,base.group_system,1,1,1,1
+access_medical_resource_floor_user,medical.resource.floor.user,model_medical_resource_floor,base.group_user,1,0,0,0
+access_medical_resource_floor_operator,medical.resource.floor.operator,model_medical_resource_floor,medical_resources.group_resource_operator,1,0,0,0
+access_medical_resource_floor_admin,medical.resource.floor.admin,model_medical_resource_floor,base.group_system,1,1,1,1
+access_medical_resource_transfer_operator,medical.resource.transfer.operator,model_medical_resource_transfer,medical_resources.group_resource_operator,1,1,1,0
+access_medical_resource_transfer_admin,medical.resource.transfer.admin,model_medical_resource_transfer,base.group_system,1,1,1,1

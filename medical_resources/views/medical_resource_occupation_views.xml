@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="medical_resource_occupation_view_list" model="ir.ui.view">
+        <field name="name">medical.resource.occupation.list</field>
+        <field name="model">medical.resource.occupation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="resource_id"/>
+                <field name="resource_type_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="occupation_type"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="planned_end_datetime" optional="hide"/>
+                <field name="duration_hours" widget="float_time" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'active'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="branch_id" optional="hide"/>
+                <field name="sector_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_resource_occupation_view_form" model="ir.ui.view">
+        <field name="name">medical.resource.occupation.form</field>
+        <field name="model">medical.resource.occupation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_finalize" type="object"
+                            string="Finalizar" class="btn-primary"
+                            invisible="state != 'active'"/>
+                    <button name="action_transfer" type="object"
+                            string="Trasladar" class="btn-info"
+                            invisible="state != 'active'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancelar" class="btn-secondary"
+                            invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="active,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Recurso">
+                            <field name="resource_id" readonly="state != 'active'"/>
+                            <field name="resource_type_id" readonly="1"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="sector_id" readonly="1"/>
+                        </group>
+                        <group string="Asignación">
+                            <field name="patient_id" readonly="state != 'active'"/>
+                            <field name="doctor_id" readonly="state != 'active'"/>
+                            <field name="occupation_type" readonly="state != 'active'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Fechas">
+                            <field name="start_datetime" readonly="state != 'active'"/>
+                            <field name="end_datetime" readonly="1"/>
+                            <field name="planned_end_datetime" readonly="state != 'active'"/>
+                            <field name="duration_hours" widget="float_time" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Diagnóstico / Motivo" name="diagnosis">
+                            <field name="diagnosis" placeholder="Diagnóstico o motivo de la ocupación..."/>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_resource_occupation_view_search" model="ir.ui.view">
+        <field name="name">medical.resource.occupation.search</field>
+        <field name="model">medical.resource.occupation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="resource_id"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="resource_type_id"/>
+                <field name="branch_id"/>
+                <separator/>
+                <filter name="active_occupations" string="Activas"
+                        domain="[('state', '=', 'active')]"/>
+                <filter name="done_occupations" string="Finalizadas"
+                        domain="[('state', '=', 'done')]"/>
+                <filter name="cancelled_occupations" string="Canceladas"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="type_internacion" string="Internación"
+                        domain="[('occupation_type', '=', 'internacion')]"/>
+                <filter name="type_cirugia" string="Cirugía"
+                        domain="[('occupation_type', '=', 'cirugia')]"/>
+                <filter name="type_guardia" string="Guardia"
+                        domain="[('occupation_type', '=', 'guardia')]"/>
+                <filter name="type_terapia" string="Terapia Intensiva"
+                        domain="[('occupation_type', '=', 'terapia_intensiva')]"/>
+                <separator/>
+                <filter name="today" string="Hoy"
+                        domain="[('start_datetime', '&gt;=', (context_today()).strftime('%Y-%m-%d')),
+                                 ('start_datetime', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group>
+                    <filter name="group_resource" string="Recurso" context="{'group_by': 'resource_id'}"/>
+                    <filter name="group_type" string="Tipo de Recurso" context="{'group_by': 'resource_type_id'}"/>
+                    <filter name="group_occupation_type" string="Tipo de Ocupación" context="{'group_by': 'occupation_type'}"/>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_branch" string="Sucursal" context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_doctor" string="Médico" context="{'group_by': 'doctor_id'}"/>
+                    <filter name="group_start" string="Fecha Inicio" context="{'group_by': 'start_datetime:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Gantt View -->
+    <record id="medical_resource_occupation_view_gantt" model="ir.ui.view">
+        <field name="name">medical.resource.occupation.gantt</field>
+        <field name="model">medical.resource.occupation</field>
+        <field name="arch" type="xml">
+            <gantt date_start="start_datetime"
+                   date_stop="gantt_end_datetime"
+                   default_group_by="resource_id"
+                   color="occupation_type"
+                   default_scale="day">
+            </gantt>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_resource_occupation_action" model="ir.actions.act_window">
+        <field name="name">Ocupación</field>
+        <field name="res_model">medical.resource.occupation</field>
+        <field name="view_mode">list,gantt,form</field>
+        <field name="search_view_id" ref="medical_resource_occupation_view_search"/>
+        <field name="context">{'search_default_active_occupations': 1}</field>
+    </record>
+
+</odoo>

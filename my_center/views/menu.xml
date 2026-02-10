@@ -13,12 +13,29 @@
               action="medical_branch_action"
               sequence="10"/>
     
-    <!-- Submenú Consultorios -->
+    <!-- Submenú Ubicaciones -->
+    <menuitem id="menu_my_center_locations"
+              name="Ubicaciones"
+              parent="menu_my_center_root"
+              sequence="15"/>
+
+    <menuitem id="menu_my_center_sectors"
+              name="Sectores"
+              parent="menu_my_center_locations"
+              action="medical_sector_action"
+              sequence="10"/>
+
+    <menuitem id="menu_my_center_areas"
+              name="Áreas"
+              parent="menu_my_center_locations"
+              action="medical_area_action"
+              sequence="20"/>
+
     <menuitem id="menu_my_center_offices"
               name="Consultorios"
-              parent="menu_my_center_root"
+              parent="menu_my_center_locations"
               action="medical_office_action"
-              sequence="20"/>
+              sequence="30"/>
     
     <!-- Especialidades Médicas -->
     <menuitem id="menu_medical_specialty"

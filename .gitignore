@@ -43,3 +43,11 @@ ENV/
 *.backup
 *.dump
 *.sql
+
+# =========================
+# Odoo Source Code (NO SUBIR)
+# =========================
+odoo-enterprise-19/
+odoo-enterprise/
+odoo/
+enterprise/

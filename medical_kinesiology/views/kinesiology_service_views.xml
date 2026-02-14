@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="kinesiology_service_view_list" model="ir.ui.view">
+        <field name="name">kinesiology.service.list</field>
+        <field name="model">kinesiology.service</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code" optional="show"/>
+                <field name="name"/>
+                <field name="default_duration"/>
+                <field name="default_sessions"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="kinesiology_service_view_form" model="ir.ui.view">
+        <field name="name">kinesiology.service.form</field>
+        <field name="model">kinesiology.service</field>
+        <field name="arch" type="xml">
+            <form string="Prestación de Kinesiología">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Nombre de la prestación"/></h1>
+                    </div>
+                    <group>
+                        <group string="Datos">
+                            <field name="code"/>
+                            <field name="default_duration"/>
+                            <field name="default_sessions"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="Descripción de la prestación..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="kinesiology_service_view_search" model="ir.ui.view">
+        <field name="name">kinesiology.service.search</field>
+        <field name="model">kinesiology.service</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Prestaciones">
+                <field name="name" string="Nombre"/>
+                <field name="code" string="Código"/>
+                <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="kinesiology_service_action" model="ir.actions.act_window">
+        <field name="name">Prestaciones</field>
+        <field name="res_model">kinesiology.service</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear primera prestación de kinesiología
+            </p>
+        </field>
+    </record>
+</odoo>

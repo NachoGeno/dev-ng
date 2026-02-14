@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="kinesiology_generate_wizard_view_form" model="ir.ui.view">
+        <field name="name">kinesiology.generate.wizard.form</field>
+        <field name="model">kinesiology.generate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generar Turnos de Kinesiología">
+                <group>
+                    <group string="Orden">
+                        <field name="order_id" readonly="1"/>
+                        <field name="sessions_to_generate"/>
+                    </group>
+                    <group string="Kinesiólogo">
+                        <field name="therapist_id" context="{'default_is_doctor': True}"/>
+                        <field name="has_agenda" invisible="1"/>
+                    </group>
+                </group>
+
+                <!-- Info de la agenda del kinesiólogo -->
+                <group string="Agenda del Kinesiólogo"
+                       invisible="not therapist_id">
+                    <field name="agenda_info" readonly="1" nolabel="1"
+                           widget="text" colspan="2"/>
+                    <field name="available_slots_info" readonly="1" nolabel="1"
+                           colspan="2"/>
+                </group>
+
+                <!-- Programación: solo visible si tiene agenda -->
+                <group string="Programación del Turno"
+                       invisible="not has_agenda">
+                    <group>
+                        <field name="date_start"/>
+                        <field name="appointment_time" widget="float_time"/>
+                    </group>
+                </group>
+
+                <!-- Días de la semana: solo los que tiene agenda habilitados -->
+                <group string="Días de la Semana (seleccione en cuáles generar)"
+                       invisible="not has_agenda">
+                    <field name="agenda_monday" invisible="1"/>
+                    <field name="agenda_tuesday" invisible="1"/>
+                    <field name="agenda_wednesday" invisible="1"/>
+                    <field name="agenda_thursday" invisible="1"/>
+                    <field name="agenda_friday" invisible="1"/>
+                    <field name="agenda_saturday" invisible="1"/>
+                    <field name="agenda_sunday" invisible="1"/>
+                    <group>
+                        <field name="monday"
+                               readonly="not agenda_monday"/>
+                        <field name="tuesday"
+                               readonly="not agenda_tuesday"/>
+                        <field name="wednesday"
+                               readonly="not agenda_wednesday"/>
+                        <field name="thursday"
+                               readonly="not agenda_thursday"/>
+                    </group>
+                    <group>
+                        <field name="friday"
+                               readonly="not agenda_friday"/>
+                        <field name="saturday"
+                               readonly="not agenda_saturday"/>
+                        <field name="sunday"
+                               readonly="not agenda_sunday"/>
+                    </group>
+                </group>
+
+                <!-- Vista previa -->
+                <group string="Vista Previa"
+                       invisible="not has_agenda">
+                    <field name="preview_info" readonly="1" nolabel="1"
+                           widget="text" colspan="2"/>
+                </group>
+
+                <footer>
+                    <button name="action_generate" string="Generar Turnos"
+                            type="object" class="btn-primary"
+                            invisible="not has_agenda"/>
+                    <button string="Cancelar" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

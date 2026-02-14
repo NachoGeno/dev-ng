@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extensión del formulario de res.partner: pestaña Historia Clínica -->
+    <record id="view_partner_form_clinical" model="ir.ui.view">
+        <field name="name">res.partner.form.clinical</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Historia Clínica" name="clinical_record"
+                      invisible="not is_patient">
+
+                    <!-- Datos clínicos del paciente -->
+                    <group>
+                        <group string="Datos Clínicos">
+                            <field name="patient_sex"/>
+                            <field name="patient_gender"/>
+                            <field name="patient_age"/>
+                        </group>
+                    </group>
+
+                    <!-- Alergias -->
+                    <separator string="Alergias"/>
+                    <field name="allergy_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="allergen"/>
+                            <field name="reaction_type"/>
+                            <field name="severity"/>
+                            <field name="confirmed"/>
+                            <field name="active"/>
+                            <field name="notes"/>
+                        </list>
+                    </field>
+
+                    <!-- Antecedentes -->
+                    <separator string="Antecedentes"/>
+                    <field name="antecedent_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="type_id"/>
+                            <field name="description"/>
+                            <field name="date"/>
+                            <field name="active"/>
+                            <field name="notes"/>
+                        </list>
+                    </field>
+
+                    <!-- Medicación Crónica -->
+                    <separator string="Medicación Crónica"/>
+                    <field name="chronic_medication_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="medication"/>
+                            <field name="dose"/>
+                            <field name="frequency"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="prescriber"/>
+                            <field name="active"/>
+                        </list>
+                    </field>
+
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

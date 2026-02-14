@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Capítulo I: Ciertas enfermedades infecciosas y parasitarias (A00-B99) -->
+        <record id="cie10_a00" model="medical.cie10">
+            <field name="code">A00</field>
+            <field name="name">Cólera</field>
+            <field name="chapter">I</field>
+            <field name="category">A00-A09</field>
+        </record>
+        <record id="cie10_a09" model="medical.cie10">
+            <field name="code">A09</field>
+            <field name="name">Diarrea y gastroenteritis de presunto origen infeccioso</field>
+            <field name="chapter">I</field>
+            <field name="category">A00-A09</field>
+        </record>
+
+        <!-- Capítulo II: Tumores (C00-D48) -->
+        <record id="cie10_c50" model="medical.cie10">
+            <field name="code">C50</field>
+            <field name="name">Tumor maligno de la mama</field>
+            <field name="chapter">II</field>
+            <field name="category">C50</field>
+        </record>
+
+        <!-- Capítulo IV: Enfermedades endocrinas, nutricionales y metabólicas (E00-E90) -->
+        <record id="cie10_e10" model="medical.cie10">
+            <field name="code">E10</field>
+            <field name="name">Diabetes mellitus insulinodependiente</field>
+            <field name="chapter">IV</field>
+            <field name="category">E10-E14</field>
+        </record>
+        <record id="cie10_e11" model="medical.cie10">
+            <field name="code">E11</field>
+            <field name="name">Diabetes mellitus no insulinodependiente</field>
+            <field name="chapter">IV</field>
+            <field name="category">E10-E14</field>
+        </record>
+        <record id="cie10_e66" model="medical.cie10">
+            <field name="code">E66</field>
+            <field name="name">Obesidad</field>
+            <field name="chapter">IV</field>
+            <field name="category">E65-E68</field>
+        </record>
+        <record id="cie10_e78" model="medical.cie10">
+            <field name="code">E78</field>
+            <field name="name">Trastornos del metabolismo de las lipoproteínas y otras lipidemias</field>
+            <field name="chapter">IV</field>
+            <field name="category">E70-E90</field>
+        </record>
+
+        <!-- Capítulo V: Trastornos mentales y del comportamiento (F00-F99) -->
+        <record id="cie10_f32" model="medical.cie10">
+            <field name="code">F32</field>
+            <field name="name">Episodio depresivo</field>
+            <field name="chapter">V</field>
+            <field name="category">F30-F39</field>
+        </record>
+        <record id="cie10_f41" model="medical.cie10">
+            <field name="code">F41</field>
+            <field name="name">Otros trastornos de ansiedad</field>
+            <field name="chapter">V</field>
+            <field name="category">F40-F48</field>
+        </record>
+
+        <!-- Capítulo IX: Enfermedades del sistema circulatorio (I00-I99) -->
+        <record id="cie10_i10" model="medical.cie10">
+            <field name="code">I10</field>
+            <field name="name">Hipertensión esencial (primaria)</field>
+            <field name="chapter">IX</field>
+            <field name="category">I10-I15</field>
+        </record>
+        <record id="cie10_i20" model="medical.cie10">
+            <field name="code">I20</field>
+            <field name="name">Angina de pecho</field>
+            <field name="chapter">IX</field>
+            <field name="category">I20-I25</field>
+        </record>
+        <record id="cie10_i21" model="medical.cie10">
+            <field name="code">I21</field>
+            <field name="name">Infarto agudo de miocardio</field>
+            <field name="chapter">IX</field>
+            <field name="category">I20-I25</field>
+        </record>
+        <record id="cie10_i50" model="medical.cie10">
+            <field name="code">I50</field>
+            <field name="name">Insuficiencia cardíaca</field>
+            <field name="chapter">IX</field>
+            <field name="category">I50</field>
+        </record>
+        <record id="cie10_i63" model="medical.cie10">
+            <field name="code">I63</field>
+            <field name="name">Infarto cerebral</field>
+            <field name="chapter">IX</field>
+            <field name="category">I60-I69</field>
+        </record>
+
+        <!-- Capítulo X: Enfermedades del sistema respiratorio (J00-J99) -->
+        <record id="cie10_j00" model="medical.cie10">
+            <field name="code">J00</field>
+            <field name="name">Rinofaringitis aguda (resfriado común)</field>
+            <field name="chapter">X</field>
+            <field name="category">J00-J06</field>
+        </record>
+        <record id="cie10_j06" model="medical.cie10">
+            <field name="code">J06</field>
+            <field name="name">Infecciones agudas de las vías respiratorias superiores</field>
+            <field name="chapter">X</field>
+            <field name="category">J00-J06</field>
+        </record>
+        <record id="cie10_j18" model="medical.cie10">
+            <field name="code">J18</field>
+            <field name="name">Neumonía, organismo no especificado</field>
+            <field name="chapter">X</field>
+            <field name="category">J09-J18</field>
+        </record>
+        <record id="cie10_j45" model="medical.cie10">
+            <field name="code">J45</field>
+            <field name="name">Asma</field>
+            <field name="chapter">X</field>
+            <field name="category">J40-J47</field>
+        </record>
+
+        <!-- Capítulo XI: Enfermedades del aparato digestivo (K00-K93) -->
+        <record id="cie10_k21" model="medical.cie10">
+            <field name="code">K21</field>
+            <field name="name">Enfermedad del reflujo gastroesofágico</field>
+            <field name="chapter">XI</field>
+            <field name="category">K20-K31</field>
+        </record>
+        <record id="cie10_k35" model="medical.cie10">
+            <field name="code">K35</field>
+            <field name="name">Apendicitis aguda</field>
+            <field name="chapter">XI</field>
+            <field name="category">K35-K38</field>
+        </record>
+
+        <!-- Capítulo XIII: Enfermedades del sistema osteomuscular (M00-M99) -->
+        <record id="cie10_m54" model="medical.cie10">
+            <field name="code">M54</field>
+            <field name="name">Dorsalgia</field>
+            <field name="chapter">XIII</field>
+            <field name="category">M50-M54</field>
+        </record>
+
+        <!-- Capítulo XIV: Enfermedades del aparato genitourinario (N00-N99) -->
+        <record id="cie10_n39" model="medical.cie10">
+            <field name="code">N39</field>
+            <field name="name">Otros trastornos del sistema urinario (incluye ITU)</field>
+            <field name="chapter">XIV</field>
+            <field name="category">N30-N39</field>
+        </record>
+
+        <!-- Capítulo XVIII: Síntomas y signos (R00-R99) -->
+        <record id="cie10_r10" model="medical.cie10">
+            <field name="code">R10</field>
+            <field name="name">Dolor abdominal y pélvico</field>
+            <field name="chapter">XVIII</field>
+            <field name="category">R10-R19</field>
+        </record>
+        <record id="cie10_r50" model="medical.cie10">
+            <field name="code">R50</field>
+            <field name="name">Fiebre de origen desconocido</field>
+            <field name="chapter">XVIII</field>
+            <field name="category">R50-R69</field>
+        </record>
+        <record id="cie10_r51" model="medical.cie10">
+            <field name="code">R51</field>
+            <field name="name">Cefalea</field>
+            <field name="chapter">XVIII</field>
+            <field name="category">R50-R69</field>
+        </record>
+
+        <!-- Capítulo XIX: Traumatismos (S00-T98) -->
+        <record id="cie10_s52" model="medical.cie10">
+            <field name="code">S52</field>
+            <field name="name">Fractura del antebrazo</field>
+            <field name="chapter">XIX</field>
+            <field name="category">S50-S59</field>
+        </record>
+
+        <!-- Capítulo XXI: Factores que influyen en el estado de salud (Z00-Z99) -->
+        <record id="cie10_z00" model="medical.cie10">
+            <field name="code">Z00</field>
+            <field name="name">Examen general e investigación de personas sin quejas</field>
+            <field name="chapter">XXI</field>
+            <field name="category">Z00-Z13</field>
+        </record>
+        <record id="cie10_z01" model="medical.cie10">
+            <field name="code">Z01</field>
+            <field name="name">Otros exámenes especiales e investigaciones</field>
+            <field name="chapter">XXI</field>
+            <field name="category">Z00-Z13</field>
+        </record>
+
+    </data>
+</odoo>

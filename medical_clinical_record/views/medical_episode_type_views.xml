@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista Lista -->
+    <record id="medical_episode_type_view_list" model="ir.ui.view">
+        <field name="name">medical.episode.type.list</field>
+        <field name="model">medical.episode.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="has_evolution"/>
+                <field name="has_vital_signs"/>
+                <field name="has_diagnosis"/>
+                <field name="has_indications"/>
+                <field name="has_orders"/>
+                <field name="has_nursing"/>
+                <field name="requires_signature"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Formulario -->
+    <record id="medical_episode_type_view_form" model="ir.ui.view">
+        <field name="name">medical.episode.type.form</field>
+        <field name="model">medical.episode.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Ej: Consulta Ambulatoria"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Datos Generales">
+                            <field name="code"/>
+                            <field name="description"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Secciones Habilitadas">
+                            <field name="has_evolution"/>
+                            <field name="has_vital_signs"/>
+                            <field name="has_diagnosis"/>
+                            <field name="has_indications"/>
+                            <field name="has_orders"/>
+                            <field name="has_nursing"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Reglas">
+                            <field name="requires_signature"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="medical_episode_type_action" model="ir.actions.act_window">
+        <field name="name">Tipos de Episodio</field>
+        <field name="res_model">medical.episode.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear tipo de episodio
+            </p>
+            <p>
+                Configure los tipos de episodio disponibles (Consulta, Guardia, Internación, etc.)
+            </p>
+        </field>
+    </record>
+
+</odoo>

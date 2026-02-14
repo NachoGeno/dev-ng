@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Herencia del formulario de turno: mostrar vínculo a episodio si existe -->
+    <record id="view_appointment_form_clinical" model="ir.ui.view">
+        <field name="name">medical.appointment.form.clinical</field>
+        <field name="model">medical.appointment</field>
+        <field name="inherit_id" ref="medical_turnos.medical_appointment_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Campo episode_id en el notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Historia Clínica" name="clinical_episode"
+                      invisible="not episode_id">
+                    <group>
+                        <field name="episode_id" readonly="1"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

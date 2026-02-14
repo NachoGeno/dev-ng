@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Grupo: Recepción -->
+        <record id="group_medical_reception" model="res.groups">
+            <field name="name">HCE / Recepción</field>
+            <field name="comment">Puede crear episodios y ver datos básicos. No puede editar contenido clínico.</field>
+        </record>
+
+        <!-- Grupo: Enfermería -->
+        <record id="group_medical_nursing" model="res.groups">
+            <field name="name">HCE / Enfermería</field>
+            <field name="implied_ids" eval="[(4, ref('group_medical_reception'))]"/>
+            <field name="comment">Puede registrar actos de enfermería: signos vitales, evoluciones de enfermería, administración de medicación.</field>
+        </record>
+
+        <!-- Grupo: Médico -->
+        <record id="group_medical_doctor" model="res.groups">
+            <field name="name">HCE / Médico</field>
+            <field name="implied_ids" eval="[(4, ref('group_medical_reception'))]"/>
+            <field name="comment">Puede registrar y firmar contenido médico propio: evoluciones, diagnósticos, indicaciones, órdenes.</field>
+        </record>
+
+        <!-- Grupo: Auditoría Médica -->
+        <record id="group_medical_audit" model="res.groups">
+            <field name="name">HCE / Auditoría Médica</field>
+            <field name="comment">Solo lectura de todo el contenido clínico. Acceso a reportes.</field>
+        </record>
+
+        <!-- Grupo: Administrador Clínico -->
+        <record id="group_medical_admin" model="res.groups">
+            <field name="name">HCE / Administrador Clínico</field>
+            <field name="implied_ids" eval="[(4, ref('group_medical_doctor')), (4, ref('group_medical_nursing')), (4, ref('group_medical_audit'))]"/>
+            <field name="comment">Acceso total al módulo de Historia Clínica. Configuración y administración.</field>
+        </record>
+
+    </data>
+</odoo>

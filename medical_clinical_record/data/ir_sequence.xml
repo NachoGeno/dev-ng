@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="seq_medical_episode" model="ir.sequence">
+            <field name="name">Episodio de Atención</field>
+            <field name="code">medical.episode</field>
+            <field name="prefix">EP-</field>
+            <field name="padding">6</field>
+        </record>
+
+    </data>
+</odoo>

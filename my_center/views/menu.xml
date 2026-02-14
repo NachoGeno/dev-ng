@@ -5,14 +5,14 @@
               name="My Center"
               sequence="50"
               web_icon="my_center,static/description/icon.png"/>
-    
+
     <!-- Submenú Sucursales -->
     <menuitem id="menu_my_center_branches"
               name="Sucursales"
               parent="menu_my_center_root"
               action="medical_branch_action"
               sequence="10"/>
-    
+
     <!-- Submenú Ubicaciones -->
     <menuitem id="menu_my_center_locations"
               name="Ubicaciones"
@@ -20,7 +20,7 @@
               sequence="15"/>
 
     <menuitem id="menu_my_center_sectors"
-              name="Sectores"
+              name="Pisos"
               parent="menu_my_center_locations"
               action="medical_sector_action"
               sequence="10"/>
@@ -36,31 +36,49 @@
               parent="menu_my_center_locations"
               action="medical_office_action"
               sequence="30"/>
-    
-    <!-- Especialidades Médicas -->
+
+    <!-- ============================================ -->
+    <!-- Configuración (Tablas de datos)              -->
+    <!-- ============================================ -->
+    <menuitem id="menu_my_center_config"
+              name="Configuración"
+              parent="menu_my_center_root"
+              sequence="90"/>
+
+    <!-- Especialidades -->
     <menuitem id="menu_medical_specialty"
               name="Especialidades Médicas"
-              parent="menu_my_center_root"
+              parent="menu_my_center_config"
               action="medical_specialty_action"
-              sequence="30"/>
-    
-    <!-- Modalidades -->
+              sequence="10"/>
+
+    <!-- Modalidades (submenú) -->
+    <menuitem id="menu_my_center_config_modalities"
+              name="Modalidades"
+              parent="menu_my_center_config"
+              sequence="20"/>
+
     <menuitem id="menu_medical_modality_type"
               name="Tipos de Modalidad"
-              parent="menu_my_center_root"
+              parent="menu_my_center_config_modalities"
               action="medical_modality_type_action"
-              sequence="35"/>
+              sequence="10"/>
 
     <menuitem id="menu_medical_modality"
               name="Modalidades / Equipos"
-              parent="menu_my_center_root"
+              parent="menu_my_center_config_modalities"
               action="medical_modality_action"
-              sequence="36"/>
+              sequence="20"/>
 
-    <!-- Feriados -->
+    <!-- Calendario (submenú) -->
+    <menuitem id="menu_my_center_config_calendar"
+              name="Calendario"
+              parent="menu_my_center_config"
+              sequence="30"/>
+
     <menuitem id="menu_medical_holiday"
               name="Feriados"
-              parent="menu_my_center_root"
+              parent="menu_my_center_config_calendar"
               action="medical_holiday_action"
-              sequence="40"/>
+              sequence="10"/>
 </odoo>

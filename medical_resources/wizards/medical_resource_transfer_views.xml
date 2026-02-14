@@ -15,7 +15,7 @@
                     </group>
                     <group string="Destino">
                         <field name="target_resource_id"/>
-                        <field name="new_doctor_id"/>
+                        <field name="new_doctor_id" domain="[('is_doctor', '=', True)]"/>
                         <field name="new_occupation_type"/>
                     </group>
                 </group>

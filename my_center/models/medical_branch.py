@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 
 
 class MedicalBranch(models.Model):
@@ -14,8 +14,14 @@ class MedicalBranch(models.Model):
     )
     code = fields.Char(
         string='Código',
-        help='Código identificador de la sucursal'
+        copy=False,
+        readonly=False,
+        help='Código identificador de la sucursal (auto-generado, editable)'
     )
+
+    _sql_constraints = [
+        ('code_uniq', 'unique(code)', 'El código de sucursal debe ser único.'),
+    ]
     active = fields.Boolean(
         string='Activo',
         default=True
@@ -63,6 +69,19 @@ class MedicalBranch(models.Model):
     sunday_to = fields.Float(string='Domingo Hasta')
     
     # Relaciones
+    sector_ids = fields.One2many(
+        'medical.sector',
+        'branch_id',
+        string='Pisos'
+    )
+    sector_count = fields.Integer(
+        string='Cantidad de Pisos',
+        compute='_compute_counts'
+    )
+    area_count = fields.Integer(
+        string='Cantidad de Áreas',
+        compute='_compute_counts'
+    )
     office_ids = fields.One2many(
         'medical.office',
         'branch_id',
@@ -70,17 +89,48 @@ class MedicalBranch(models.Model):
     )
     office_count = fields.Integer(
         string='Cantidad de Consultorios',
-        compute='_compute_office_count'
+        compute='_compute_counts'
     )
     
     # Notas
     notes = fields.Text(string='Notas')
     
-    @api.depends('office_ids')
-    def _compute_office_count(self):
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('code'):
+                vals['code'] = self.env['ir.sequence'].next_by_code('medical.branch')
+        return super().create(vals_list)
+
+    @api.depends('sector_ids', 'sector_ids.area_ids', 'office_ids')
+    def _compute_counts(self):
         for branch in self:
+            branch.sector_count = len(branch.sector_ids)
+            branch.area_count = sum(len(s.area_ids) for s in branch.sector_ids)
             branch.office_count = len(branch.office_ids)
-    
+
+    def action_view_sectors(self):
+        self.ensure_one()
+        return {
+            'name': 'Pisos',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.sector',
+            'view_mode': 'list,form',
+            'domain': [('branch_id', '=', self.id)],
+            'context': {'default_branch_id': self.id},
+        }
+
+    def action_view_areas(self):
+        self.ensure_one()
+        return {
+            'name': 'Áreas',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.area',
+            'view_mode': 'list,form',
+            'domain': [('sector_id.branch_id', '=', self.id)],
+            'context': {'default_branch_id': self.id},
+        }
+
     def action_view_offices(self):
         self.ensure_one()
         return {

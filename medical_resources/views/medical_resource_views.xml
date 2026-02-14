@@ -81,11 +81,11 @@
                             <field name="parent_id"/>
                             <field name="active" invisible="1"/>
                         </group>
-                        <group>
+                        <group string="Ubicación">
                             <field name="branch_id"/>
                             <field name="sector_id"/>
                             <field name="area_id"/>
-                            <field name="floor"/>
+                            <field name="floor_id" string="Planta Visual"/>
                         </group>
                     </group>
                     <group>
@@ -93,9 +93,6 @@
                             <field name="occupation_state" readonly="1"/>
                             <field name="current_patient_id" readonly="1"/>
                             <field name="current_occupation_id" readonly="1"/>
-                        </group>
-                        <group string="Compatibilidad">
-                            <field name="office_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -227,7 +224,7 @@
                 <group>
                     <filter name="group_type" string="Tipo" context="{'group_by': 'resource_type_id'}"/>
                     <filter name="group_branch" string="Sucursal" context="{'group_by': 'branch_id'}"/>
-                    <filter name="group_sector" string="Sector" context="{'group_by': 'sector_id'}"/>
+                    <filter name="group_sector" string="Piso" context="{'group_by': 'sector_id'}"/>
                     <filter name="group_operational" string="Estado Operativo" context="{'group_by': 'operational_state'}"/>
                     <filter name="group_occupation" string="Estado Ocupación" context="{'group_by': 'occupation_state'}"/>
                     <filter name="group_parent" string="Recurso Padre" context="{'group_by': 'parent_id'}"/>

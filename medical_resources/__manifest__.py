@@ -28,17 +28,21 @@
     'data': [
         'security/medical_resources_groups.xml',
         'security/ir.model.access.csv',
+        'data/ir_sequence_data.xml',
         'data/medical_resource_type_data.xml',
         'views/medical_resource_type_views.xml',
         'views/medical_resource_floor_views.xml',
         'views/medical_resource_views.xml',
         'views/medical_resource_occupation_views.xml',
+        'views/medical_cleaning_order_views.xml',
+        'views/medical_cleaning_round_views.xml',
         'wizards/medical_resource_transfer_views.xml',
         'views/menu.xml',
     ],
     'assets': {
         'web.assets_backend': [
             'medical_resources/static/src/floor_plan/**/*',
+            'medical_resources/static/src/dashboard/**/*',
         ],
     },
     'installable': True,

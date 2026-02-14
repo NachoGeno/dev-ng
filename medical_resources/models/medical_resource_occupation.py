@@ -214,6 +214,19 @@ class MedicalResourceOccupation(models.Model):
             'state': 'done',
             'end_datetime': fields.Datetime.now(),
         })
+        # Crear orden de limpieza automática
+        self._create_cleaning_order()
+
+    def _create_cleaning_order(self):
+        """Crea una orden de limpieza post-ocupación para el recurso."""
+        self.ensure_one()
+        order = self.env['medical.cleaning.order'].create({
+            'resource_id': self.resource_id.id,
+            'occupation_id': self.id,
+            'cleaning_type': 'post_occupation',
+        })
+        # Vincular la orden activa al recurso para activar estado 'cleaning'
+        self.resource_id.write({'cleaning_order_id': order.id})
 
     def action_cancel(self):
         self.ensure_one()

@@ -21,6 +21,7 @@
     'depends': ['base'],
     'data': [
         'security/ir.model.access.csv',
+        'data/ir_sequence_data.xml',
         'data/medical_specialty_data.xml',
         'data/medical_holiday_data.xml',
         'data/medical_modality_type_data.xml',

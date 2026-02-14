@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="medical_resources.ResourceDashboard">
+        <div class="o_action medical-resource-dashboard">
+
+            <!-- Header -->
+            <div class="dashboard-header d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2 border-bottom bg-view">
+                <h3 class="mb-0 flex-shrink-0"><i class="fa fa-dashboard me-2 text-primary"/>Dashboard de Recursos</h3>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <select class="form-select form-select-sm dashboard-filter-select"
+                            t-on-change="onChangeBranch">
+                        <option value="">Todas las Sucursales</option>
+                        <t t-foreach="state.branches" t-as="b" t-key="b.id">
+                            <option t-att-value="b.id"
+                                    t-att-selected="state.filterBranchId === b.id">
+                                <t t-esc="b.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <select class="form-select form-select-sm dashboard-filter-select"
+                            t-on-change="onChangeSector">
+                        <option value="">Todos los Pisos</option>
+                        <t t-foreach="filteredSectors" t-as="s" t-key="s.id">
+                            <option t-att-value="s.id"
+                                    t-att-selected="state.filterSectorId === s.id">
+                                <t t-esc="s.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <select class="form-select form-select-sm dashboard-filter-select"
+                            t-on-change="onChangeType">
+                        <option value="">Todos los Tipos</option>
+                        <t t-foreach="state.resourceTypes" t-as="rt" t-key="rt.id">
+                            <option t-att-value="rt.id"
+                                    t-att-selected="state.filterTypeId === rt.id">
+                                <t t-esc="rt.name"/>
+                            </option>
+                        </t>
+                    </select>
+                    <button class="btn btn-sm btn-outline-secondary" t-on-click="onRefresh" title="Actualizar">
+                        <i class="fa fa-refresh"/>
+                    </button>
+                    <button class="btn btn-sm btn-outline-primary" t-on-click="onClickFloorPlan">
+                        <i class="fa fa-map me-1"/><span class="d-none d-md-inline">Plano de Planta</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading -->
+            <div t-if="state.loading" class="d-flex justify-content-center align-items-center p-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div t-if="!state.loading" class="p-3 overflow-auto" style="height: calc(100vh - 120px);">
+
+                <!-- KPI Cards Row -->
+                <div class="row g-3 mb-4">
+                    <!-- Total -->
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="text-muted small text-uppercase mb-1">Total Recursos</div>
+                                <div class="display-5 fw-bold text-dark" t-esc="state.totalResources"/>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Available -->
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm dashboard-card-clickable"
+                             style="cursor:pointer;" t-on-click="() => this.onClickCard('available')">
+                            <div class="card-body text-center">
+                                <div class="text-muted small text-uppercase mb-1">
+                                    <i class="fa fa-check-circle text-success me-1"/>Disponibles
+                                </div>
+                                <div class="display-5 fw-bold text-success" t-esc="state.available"/>
+                                <div class="mt-1">
+                                    <span class="badge text-bg-success fs-6" t-esc="state.availablePct + '%'"/>
+                                </div>
+                                <div class="progress mt-2" style="height:6px;">
+                                    <div class="progress-bar bg-success" t-attf-style="width: {{ state.availablePct }}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Occupied -->
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm dashboard-card-clickable"
+                             style="cursor:pointer;" t-on-click="() => this.onClickCard('occupied')">
+                            <div class="card-body text-center">
+                                <div class="text-muted small text-uppercase mb-1">
+                                    <i class="fa fa-user text-danger me-1"/>Ocupados
+                                </div>
+                                <div class="display-5 fw-bold text-danger" t-esc="state.occupied"/>
+                                <div class="mt-1">
+                                    <span class="badge text-bg-danger fs-6" t-esc="state.occupiedPct + '%'"/>
+                                </div>
+                                <div class="progress mt-2" style="height:6px;">
+                                    <div class="progress-bar bg-danger" t-attf-style="width: {{ state.occupiedPct }}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Cleaning -->
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm dashboard-card-clickable"
+                             style="cursor:pointer;" t-on-click="() => this.onClickCard('cleaning')">
+                            <div class="card-body text-center">
+                                <div class="text-muted small text-uppercase mb-1">
+                                    <i class="fa fa-shower me-1" style="color:#fd7e14;"/>En Limpieza
+                                </div>
+                                <div class="display-5 fw-bold" style="color:#fd7e14;" t-esc="state.cleaning"/>
+                                <div class="mt-1">
+                                    <span class="badge fs-6" style="background:#fd7e14;" t-esc="state.cleaningPct + '%'"/>
+                                </div>
+                                <div class="progress mt-2" style="height:6px;">
+                                    <div class="progress-bar" style="background:#fd7e14;" t-attf-style="width: {{ state.cleaningPct }}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Maintenance -->
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm dashboard-card-clickable"
+                             style="cursor:pointer;" t-on-click="() => this.onClickCard('maintenance')">
+                            <div class="card-body text-center">
+                                <div class="text-muted small text-uppercase mb-1">
+                                    <i class="fa fa-wrench text-warning me-1"/>Mantenimiento
+                                </div>
+                                <div class="display-5 fw-bold text-warning" t-esc="state.maintenance"/>
+                                <div class="mt-1">
+                                    <span class="badge text-bg-warning fs-6" t-esc="state.maintenancePct + '%'"/>
+                                </div>
+                                <div class="progress mt-2" style="height:6px;">
+                                    <div class="progress-bar bg-warning" t-attf-style="width: {{ state.maintenancePct }}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Out of Service -->
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm dashboard-card-clickable"
+                             style="cursor:pointer;" t-on-click="() => this.onClickCard('out_of_service')">
+                            <div class="card-body text-center">
+                                <div class="text-muted small text-uppercase mb-1">
+                                    <i class="fa fa-ban text-secondary me-1"/>Fuera de Servicio
+                                </div>
+                                <div class="display-5 fw-bold text-secondary" t-esc="state.outOfService"/>
+                                <div class="mt-1">
+                                    <span class="badge text-bg-secondary fs-6" t-esc="state.outOfServicePct + '%'"/>
+                                </div>
+                                <div class="progress mt-2" style="height:6px;">
+                                    <div class="progress-bar bg-secondary" t-attf-style="width: {{ state.outOfServicePct }}%"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Occupation + Cleaning Metrics Row -->
+                <div class="row g-3 mb-4">
+                    <!-- Occupation Metrics -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fa fa-bed text-danger me-2"/>Ocupación</h6>
+                                <button class="btn btn-sm btn-outline-secondary" t-on-click="onClickOccupations">
+                                    Ver todas <i class="fa fa-arrow-right ms-1"/>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col">
+                                        <div class="text-muted small">Activas</div>
+                                        <div class="fs-3 fw-bold text-danger" t-esc="state.activeOccupations"/>
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-muted small">Ingresos Hoy</div>
+                                        <div class="fs-3 fw-bold text-primary" t-esc="state.occupationsToday"/>
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-muted small">Egresos Hoy</div>
+                                        <div class="fs-3 fw-bold text-success" t-esc="state.releasesToday"/>
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-muted small">Duración Prom.</div>
+                                        <div class="fs-3 fw-bold text-info">
+                                            <t t-esc="state.avgOccupationHours"/>
+                                            <small class="text-muted fs-6">hs</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Cleaning Metrics -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0"><i class="fa fa-shower me-2" style="color:#fd7e14;"/>Limpieza</h6>
+                                <button class="btn btn-sm btn-outline-secondary" t-on-click="onClickCleaningOrders">
+                                    Ver todas <i class="fa fa-arrow-right ms-1"/>
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center">
+                                    <div class="col">
+                                        <div class="text-muted small">Pendientes</div>
+                                        <div class="fs-3 fw-bold text-warning" t-esc="state.pendingCleaningOrders"/>
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-muted small">En Proceso</div>
+                                        <div class="fs-3 fw-bold text-info" t-esc="state.inProgressCleaningOrders"/>
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-muted small">Completadas Hoy</div>
+                                        <div class="fs-3 fw-bold text-success" t-esc="state.completedCleaningToday"/>
+                                    </div>
+                                    <div class="col">
+                                        <div class="text-muted small">Duración Prom.</div>
+                                        <div class="fs-3 fw-bold" style="color:#fd7e14;">
+                                            <t t-esc="state.avgCleaningMinutes"/>
+                                            <small class="text-muted fs-6">min</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Breakdown Tables Row -->
+                <div class="row g-3 mb-4">
+                    <!-- By Type -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent">
+                                <h6 class="mb-0"><i class="fa fa-th-large text-primary me-2"/>Por Tipo de Recurso</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Tipo</th>
+                                            <th class="text-center">Total</th>
+                                            <th class="text-center text-success">Disp.</th>
+                                            <th class="text-center text-danger">Ocup.</th>
+                                            <th class="text-center" style="color:#fd7e14;">Limp.</th>
+                                            <th class="text-center text-warning">Mant.</th>
+                                            <th class="text-center text-secondary">F/S</th>
+                                            <th style="width:120px;">Ocupación</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.byType" t-as="row" t-key="row.id">
+                                            <tr>
+                                                <td class="fw-semibold" t-esc="row.name"/>
+                                                <td class="text-center" t-esc="row.total"/>
+                                                <td class="text-center text-success" t-esc="row.available"/>
+                                                <td class="text-center text-danger" t-esc="row.occupied"/>
+                                                <td class="text-center" style="color:#fd7e14;" t-esc="row.cleaning"/>
+                                                <td class="text-center text-warning" t-esc="row.maintenance"/>
+                                                <td class="text-center text-secondary" t-esc="row.outOfService"/>
+                                                <td>
+                                                    <div class="progress" style="height:14px;">
+                                                        <div class="progress-bar bg-danger" t-attf-style="width: {{ typePct(row, 'occupied') }}%"
+                                                             t-att-title="typePct(row, 'occupied') + '% ocupado'"/>
+                                                        <div class="progress-bar" style="background:#fd7e14;" t-attf-style="width: {{ typePct(row, 'cleaning') }}%"/>
+                                                        <div class="progress-bar bg-warning" t-attf-style="width: {{ typePct(row, 'maintenance') }}%"/>
+                                                        <div class="progress-bar bg-secondary" t-attf-style="width: {{ typePct(row, 'outOfService') }}%"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.byType.length">
+                                            <td colspan="8" class="text-center text-muted py-3">Sin datos</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- By Branch -->
+                    <div class="col-md-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent">
+                                <h6 class="mb-0"><i class="fa fa-building text-primary me-2"/>Por Sucursal</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Sucursal</th>
+                                            <th class="text-center">Total</th>
+                                            <th class="text-center text-success">Disp.</th>
+                                            <th class="text-center text-danger">Ocup.</th>
+                                            <th class="text-center" style="color:#fd7e14;">Limp.</th>
+                                            <th class="text-center text-warning">Mant.</th>
+                                            <th class="text-center text-secondary">F/S</th>
+                                            <th style="width:120px;">Ocupación</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.byBranch" t-as="row" t-key="row.id">
+                                            <tr>
+                                                <td class="fw-semibold" t-esc="row.name"/>
+                                                <td class="text-center" t-esc="row.total"/>
+                                                <td class="text-center text-success" t-esc="row.available"/>
+                                                <td class="text-center text-danger" t-esc="row.occupied"/>
+                                                <td class="text-center" style="color:#fd7e14;" t-esc="row.cleaning"/>
+                                                <td class="text-center text-warning" t-esc="row.maintenance"/>
+                                                <td class="text-center text-secondary" t-esc="row.outOfService"/>
+                                                <td>
+                                                    <div class="progress" style="height:14px;">
+                                                        <div class="progress-bar bg-danger" t-attf-style="width: {{ typePct(row, 'occupied') }}%"/>
+                                                        <div class="progress-bar" style="background:#fd7e14;" t-attf-style="width: {{ typePct(row, 'cleaning') }}%"/>
+                                                        <div class="progress-bar bg-warning" t-attf-style="width: {{ typePct(row, 'maintenance') }}%"/>
+                                                        <div class="progress-bar bg-secondary" t-attf-style="width: {{ typePct(row, 'outOfService') }}%"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.byBranch.length">
+                                            <td colspan="8" class="text-center text-muted py-3">Sin datos</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Activity Row -->
+                <div class="row g-3 mb-4">
+                    <!-- Top Occupied (longest) -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent">
+                                <h6 class="mb-0"><i class="fa fa-clock-o text-danger me-2"/>Ocupaciones más largas</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Recurso</th>
+                                            <th>Paciente</th>
+                                            <th class="text-end">Horas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.topOccupied" t-as="occ" t-key="occ.id">
+                                            <tr>
+                                                <td class="text-truncate" style="max-width:120px;" t-esc="occ.resourceName"/>
+                                                <td class="text-truncate" style="max-width:120px;" t-esc="occ.patientName"/>
+                                                <td class="text-end">
+                                                    <span class="badge text-bg-danger" t-esc="occ.hoursElapsed + 'h'"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.topOccupied.length">
+                                            <td colspan="3" class="text-center text-muted py-3">Sin ocupaciones activas</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Recent Occupations -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent">
+                                <h6 class="mb-0"><i class="fa fa-history text-primary me-2"/>Últimas Ocupaciones</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Recurso</th>
+                                            <th>Paciente</th>
+                                            <th>Fecha</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.recentOccupations" t-as="occ" t-key="occ.id">
+                                            <tr>
+                                                <td class="text-truncate" style="max-width:100px;" t-esc="occ.resourceName"/>
+                                                <td class="text-truncate" style="max-width:100px;" t-esc="occ.patientName"/>
+                                                <td class="small" t-esc="occ.startStr"/>
+                                                <td>
+                                                    <span class="badge" t-att-class="stateBadgeClass(occ.state)"
+                                                          t-esc="stateLabel(occ.state)"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.recentOccupations.length">
+                                            <td colspan="4" class="text-center text-muted py-3">Sin actividad</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Recent Cleaning -->
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-transparent">
+                                <h6 class="mb-0"><i class="fa fa-shower me-2" style="color:#fd7e14;"/>Últimas Limpiezas</h6>
+                            </div>
+                            <div class="card-body p-0">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Ref.</th>
+                                            <th>Recurso</th>
+                                            <th>Tipo</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.recentCleaningOrders" t-as="cl" t-key="cl.id">
+                                            <tr>
+                                                <td class="small" t-esc="cl.name"/>
+                                                <td class="text-truncate" style="max-width:100px;" t-esc="cl.resourceName"/>
+                                                <td class="small" t-esc="cleaningTypeLabel(cl.cleaning_type)"/>
+                                                <td>
+                                                    <span class="badge" t-att-class="stateBadgeClass(cl.state)"
+                                                          t-esc="stateLabel(cl.state)"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <tr t-if="!state.recentCleaningOrders.length">
+                                            <td colspan="4" class="text-center text-muted py-3">Sin actividad</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+
+</templates>

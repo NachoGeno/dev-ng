@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 
 
 class MedicalModality(models.Model):
@@ -14,8 +14,14 @@ class MedicalModality(models.Model):
     )
     code = fields.Char(
         string='Código',
-        help='Código interno del equipo'
+        copy=False,
+        readonly=False,
+        help='Código identificador del equipo (auto-generado, editable)'
     )
+
+    _sql_constraints = [
+        ('code_uniq', 'unique(code)', 'El código de modalidad debe ser único.'),
+    ]
     active = fields.Boolean(
         string='Activo',
         default=True
@@ -37,13 +43,19 @@ class MedicalModality(models.Model):
         required=True,
         ondelete='restrict'
     )
-    floor = fields.Char(
+    sector_id = fields.Many2one(
+        'medical.sector',
         string='Piso',
+        ondelete='restrict',
+        domain="[('branch_id', '=', branch_id)]",
         help='Piso donde se encuentra el equipo'
     )
-    area = fields.Char(
-        string='Área / Sector',
-        help='Área o sector dentro de la sucursal'
+    area_id = fields.Many2one(
+        'medical.area',
+        string='Área',
+        ondelete='restrict',
+        domain="[('sector_id', '=', sector_id)]",
+        help='Área dentro del piso'
     )
     location_id = fields.Many2one(
         'medical.office',
@@ -74,6 +86,13 @@ class MedicalModality(models.Model):
 
     # Notas
     notes = fields.Text(string='Notas')
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('code'):
+                vals['code'] = self.env['ir.sequence'].next_by_code('medical.modality')
+        return super().create(vals_list)
 
     @api.depends('name', 'modality_type_id', 'branch_id')
     def _compute_display_name(self):

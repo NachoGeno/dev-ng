@@ -198,7 +198,7 @@
                 <field name="modality_id" string="Modalidad / Equipo"/>
                 <field name="location_id" string="Consultorio"/>
                 <field name="branch_id" string="Sucursal"/>
-                <field name="sector_id" string="Sector"/>
+                <field name="sector_id" string="Piso"/>
                 <field name="area_id" string="Área"/>
                 <field name="prestadora_id" string="Obra Social"/>
 
@@ -239,7 +239,7 @@
                     <filter string="Modalidad" name="group_modality" context="{'group_by': 'modality_id'}"/>
                     <filter string="Consultorio" name="group_location" context="{'group_by': 'location_id'}"/>
                     <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
-                    <filter string="Sector" name="group_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Piso" name="group_sector" context="{'group_by': 'sector_id'}"/>
                     <filter string="Área" name="group_area" context="{'group_by': 'area_id'}"/>
                     <filter string="Especialidad" name="group_specialty" context="{'group_by': 'specialty_id'}"/>
                     <filter string="Tipo" name="group_type" context="{'group_by': 'agenda_type'}"/>

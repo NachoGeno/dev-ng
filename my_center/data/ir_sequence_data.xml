@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Secuencia para Sucursales -->
+        <record id="seq_medical_branch" model="ir.sequence">
+            <field name="name">Sucursal</field>
+            <field name="code">medical.branch</field>
+            <field name="prefix">SUC-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Secuencia para Pisos -->
+        <record id="seq_medical_sector" model="ir.sequence">
+            <field name="name">Piso</field>
+            <field name="code">medical.sector</field>
+            <field name="prefix">PIS-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Secuencia para Áreas -->
+        <record id="seq_medical_area" model="ir.sequence">
+            <field name="name">Área</field>
+            <field name="code">medical.area</field>
+            <field name="prefix">ARE-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Secuencia para Consultorios -->
+        <record id="seq_medical_office" model="ir.sequence">
+            <field name="name">Consultorio</field>
+            <field name="code">medical.office</field>
+            <field name="prefix">CON-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Secuencia para Especialidades -->
+        <record id="seq_medical_specialty" model="ir.sequence">
+            <field name="name">Especialidad</field>
+            <field name="code">medical.specialty</field>
+            <field name="prefix">ESP-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Secuencia para Modalidades / Equipos -->
+        <record id="seq_medical_modality" model="ir.sequence">
+            <field name="name">Modalidad / Equipo</field>
+            <field name="code">medical.modality</field>
+            <field name="prefix">MOD-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

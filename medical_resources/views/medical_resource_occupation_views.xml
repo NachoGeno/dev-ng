@@ -54,8 +54,8 @@
                             <field name="sector_id" readonly="1"/>
                         </group>
                         <group string="Asignación">
-                            <field name="patient_id" readonly="state != 'active'"/>
-                            <field name="doctor_id" readonly="state != 'active'"/>
+                            <field name="patient_id" readonly="state != 'active'" domain="[('is_patient', '=', True)]"/>
+                            <field name="doctor_id" readonly="state != 'active'" domain="[('is_doctor', '=', True)]"/>
                             <field name="occupation_type" readonly="state != 'active'"/>
                         </group>
                     </group>

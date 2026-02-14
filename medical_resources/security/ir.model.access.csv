@@ -13,3 +13,12 @@ access_medical_resource_floor_operator,medical.resource.floor.operator,model_med
 access_medical_resource_floor_admin,medical.resource.floor.admin,model_medical_resource_floor,base.group_system,1,1,1,1
 access_medical_resource_transfer_operator,medical.resource.transfer.operator,model_medical_resource_transfer,medical_resources.group_resource_operator,1,1,1,0
 access_medical_resource_transfer_admin,medical.resource.transfer.admin,model_medical_resource_transfer,base.group_system,1,1,1,1
+access_medical_cleaning_order_user,medical.cleaning.order.user,model_medical_cleaning_order,base.group_user,1,0,0,0
+access_medical_cleaning_order_operator,medical.cleaning.order.operator,model_medical_cleaning_order,medical_resources.group_resource_operator,1,1,1,0
+access_medical_cleaning_order_admin,medical.cleaning.order.admin,model_medical_cleaning_order,base.group_system,1,1,1,1
+access_medical_cleaning_checklist_user,medical.cleaning.checklist.user,model_medical_cleaning_checklist,base.group_user,1,0,0,0
+access_medical_cleaning_checklist_operator,medical.cleaning.checklist.operator,model_medical_cleaning_checklist,medical_resources.group_resource_operator,1,1,1,0
+access_medical_cleaning_checklist_admin,medical.cleaning.checklist.admin,model_medical_cleaning_checklist,base.group_system,1,1,1,1
+access_medical_cleaning_round_user,medical.cleaning.round.user,model_medical_cleaning_round,base.group_user,1,0,0,0
+access_medical_cleaning_round_operator,medical.cleaning.round.operator,model_medical_cleaning_round,medical_resources.group_resource_operator,1,1,1,0
+access_medical_cleaning_round_admin,medical.cleaning.round.admin,model_medical_cleaning_round,base.group_system,1,1,1,1

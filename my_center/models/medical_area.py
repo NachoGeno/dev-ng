@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 
 
 class MedicalArea(models.Model):
@@ -14,8 +14,14 @@ class MedicalArea(models.Model):
     )
     code = fields.Char(
         string='Código',
-        help='Código identificador del área'
+        copy=False,
+        readonly=False,
+        help='Código identificador del área (auto-generado, editable)'
     )
+
+    _sql_constraints = [
+        ('code_uniq', 'unique(code)', 'El código de área debe ser único.'),
+    ]
     active = fields.Boolean(
         string='Activo',
         default=True
@@ -25,10 +31,10 @@ class MedicalArea(models.Model):
         default=10
     )
 
-    # Relación con sector
+    # Relación con piso
     sector_id = fields.Many2one(
         'medical.sector',
-        string='Sector',
+        string='Piso',
         required=True,
         ondelete='restrict'
     )
@@ -58,10 +64,27 @@ class MedicalArea(models.Model):
         compute='_compute_office_count'
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('code'):
+                vals['code'] = self.env['ir.sequence'].next_by_code('medical.area')
+        return super().create(vals_list)
+
     @api.depends('office_ids')
     def _compute_office_count(self):
         for rec in self:
             rec.office_count = len(rec.office_ids)
+
+    def action_view_sector(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Piso',
+            'res_model': 'medical.sector',
+            'view_mode': 'form',
+            'res_id': self.sector_id.id,
+        }
 
     def action_view_offices(self):
         return {

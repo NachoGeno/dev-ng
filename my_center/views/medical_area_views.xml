@@ -25,6 +25,13 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button class="oe_stat_button" type="object"
+                                name="action_view_sector"
+                                icon="fa-th-large">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Piso</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object"
                                 name="action_view_offices"
                                 icon="fa-building-o">
                             <field name="office_count" widget="statinfo" string="Consultorios"/>
@@ -65,7 +72,7 @@
                 <separator/>
                 <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
                 <group>
-                    <filter string="Sector" name="group_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Piso" name="group_sector" context="{'group_by': 'sector_id'}"/>
                     <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
                 </group>
             </search>
@@ -82,7 +89,7 @@
                 Crear primera área
             </p>
             <p>
-                Las áreas subdividen los sectores (ej: Tomografía, Ecografía, Laboratorio Zona A).
+                Las áreas subdividen los pisos (ej: UTI, Consultorios, Recepción).
             </p>
         </field>
     </record>

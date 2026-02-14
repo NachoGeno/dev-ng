@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from odoo import models, fields, api
+from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
 
@@ -16,8 +16,11 @@ class MedicalResource(models.Model):
     )
     code = fields.Char(
         string='Código',
-        help='Código único identificador del recurso'
+        copy=False,
+        readonly=False,
+        help='Código identificador del recurso (auto-generado, editable)'
     )
+
     active = fields.Boolean(
         string='Activo',
         default=True
@@ -42,7 +45,7 @@ class MedicalResource(models.Model):
     )
     sector_id = fields.Many2one(
         'medical.sector',
-        string='Sector',
+        string='Piso',
         ondelete='restrict',
         domain="[('branch_id', '=', branch_id)]"
     )
@@ -52,10 +55,6 @@ class MedicalResource(models.Model):
         ondelete='restrict',
         domain="[('sector_id', '=', sector_id)]"
     )
-    floor = fields.Char(
-        string='Piso'
-    )
-
     # Jerarquía padre/hijo
     parent_id = fields.Many2one(
         'medical.resource',
@@ -124,14 +123,20 @@ class MedicalResource(models.Model):
     occupation_state = fields.Selection([
         ('available', 'Disponible'),
         ('occupied', 'Ocupado'),
+        ('cleaning', 'En Limpieza'),
     ], string='Estado de Ocupación', compute='_compute_occupation_state', store=True, index=True)
 
-    # Compatibilidad con medical.office
-    office_id = fields.Many2one(
-        'medical.office',
-        string='Consultorio Vinculado',
+    # Limpieza
+    cleaning_order_id = fields.Many2one(
+        'medical.cleaning.order',
+        string='Orden de Limpieza Activa',
         ondelete='set null',
-        help='Consultorio equivalente en el sistema de turnos (opcional)'
+        help='Orden de limpieza activa que mantiene el recurso en estado de limpieza',
+    )
+    cleaning_order_ids = fields.One2many(
+        'medical.cleaning.order',
+        'resource_id',
+        string='Órdenes de Limpieza',
     )
 
     notes = fields.Text(string='Notas')
@@ -164,16 +169,28 @@ class MedicalResource(models.Model):
         'Ya existe un recurso con este código.',
     )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('code'):
+                vals['code'] = self.env['ir.sequence'].next_by_code('medical.resource')
+        return super().create(vals_list)
+
     @api.depends('child_ids')
     def _compute_child_count(self):
         for rec in self:
             rec.child_count = len(rec.child_ids)
 
-    @api.depends('occupation_ids.state')
+    @api.depends('occupation_ids.state', 'cleaning_order_id')
     def _compute_occupation_state(self):
         for rec in self:
             active_occupation = rec.occupation_ids.filtered(lambda o: o.state == 'active')
-            rec.occupation_state = 'occupied' if active_occupation else 'available'
+            if active_occupation:
+                rec.occupation_state = 'occupied'
+            elif rec.cleaning_order_id and rec.cleaning_order_id.state in ('pending', 'in_progress'):
+                rec.occupation_state = 'cleaning'
+            else:
+                rec.occupation_state = 'available'
 
     @api.depends('occupation_ids.state')
     def _compute_current_occupation(self):

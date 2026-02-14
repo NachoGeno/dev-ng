@@ -62,7 +62,7 @@ class MedicalAppointment(models.Model):
     )
     sector_id = fields.Many2one(
         'medical.sector',
-        string='Sector',
+        string='Piso',
         related='location_id.sector_id',
         store=True,
         readonly=True

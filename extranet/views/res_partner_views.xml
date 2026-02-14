@@ -1,5 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+    <!-- ================================================== -->
+    <!-- Roles en formulario BASE de contactos (para todos) -->
+    <!-- ================================================== -->
+    <record id="view_partner_form_roles" model="ir.ui.view">
+        <field name="name">res.partner.form.roles</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <!-- Insertar checkboxes de roles debajo del company_type -->
+            <field name="company_type" position="after">
+                <div class="d-flex gap-4 mt-1 mb-1">
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <field name="is_patient" widget="boolean"/>
+                        <span>Paciente</span>
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <field name="is_doctor" widget="boolean"/>
+                        <span>Médico</span>
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <field name="is_administrative" widget="boolean"/>
+                        <span>Administrativo</span>
+                    </span>
+                </div>
+            </field>
+        </field>
+    </record>
+
+    <!-- ================================================== -->
+    <!-- Formulario de Extranet (hereda del base ya con roles) -->
+    <!-- ================================================== -->
     <record id="view_partner_extranet_form" model="ir.ui.view">
         <field name="name">res.partner.extranet.form</field>
         <field name="model">res.partner</field>
@@ -7,16 +40,6 @@
         <field name="mode">primary</field>
         <field name="priority">50</field>
         <field name="arch" type="xml">
-            <!-- Roles Checkboxes -->
-            <div name="button_box" position="before">
-                <group>
-                    <group>
-                        <field name="is_patient"/>
-                        <field name="is_doctor"/>
-                        <field name="is_administrative"/>
-                    </group>
-                </group>
-            </div>
 
             <!-- Ocultar Tipo de Compañía (Radio) -->
             <field name="company_type" position="attributes">
@@ -42,11 +65,11 @@
             <page name="sales_purchases" position="attributes">
                 <attribute name="invisible">1</attribute>
             </page>
-            
+
             <page name="accounting" position="attributes">
                 <attribute name="invisible">1</attribute>
             </page>
-            
+
             <page name="internal_notes" position="attributes">
                 <attribute name="invisible">1</attribute>
             </page>
@@ -75,7 +98,7 @@
                 <header>
                 </header>
             </xpath>
-            
+
         </field>
     </record>
 </odoo>

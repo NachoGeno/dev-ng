@@ -1,0 +1,133 @@
+.medical-resource-dashboard {
+    background-color: $o-webclient-background-color;
+    height: 100%;
+
+    .dashboard-card-clickable {
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba($o-shadow-color, 0.15) !important;
+        }
+    }
+
+    .card {
+        border-radius: 10px;
+        background-color: $o-view-background-color;
+        border-color: $o-gray-300;
+    }
+
+    .card-header {
+        border-bottom: 1px solid $o-gray-300;
+        background-color: transparent !important;
+    }
+
+    .display-5 {
+        font-size: 2.2rem;
+    }
+
+    .table {
+        font-size: 0.85rem;
+
+        th {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td {
+            vertical-align: middle;
+        }
+    }
+
+    .table-light {
+        --bs-table-bg: #{mix($o-view-background-color, $o-gray-300, 70%)};
+    }
+
+    .dashboard-filter-select {
+        width: 170px;
+    }
+
+    .progress {
+        border-radius: 4px;
+        background-color: $o-gray-300;
+    }
+
+    .shadow-sm {
+        box-shadow: 0 1px 4px rgba($o-shadow-color, 0.1) !important;
+    }
+
+    // Responsive: mobile
+    @media (max-width: 767.98px) {
+        .dashboard-header {
+            h3 {
+                font-size: 1.1rem;
+                width: 100%;
+            }
+        }
+
+        .dashboard-filter-select {
+            width: 100% !important;
+            flex: 1 1 calc(50% - 0.5rem);
+            min-width: 120px;
+        }
+
+        .row.g-3 > [class*="col"] {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+
+        // KPI cards: 2 per row on mobile, smaller text
+        .row.g-3.mb-4:first-of-type > .col {
+            flex: 0 0 50%;
+            max-width: 50%;
+
+            .display-5 {
+                font-size: 1.6rem;
+            }
+
+            .text-uppercase {
+                font-size: 0.65rem;
+            }
+        }
+
+        // Metrics row: stack
+        .col-md-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        // Activity row: stack
+        .col-md-4 {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+
+        // Tables: scroll horizontal
+        .card-body.p-0 {
+            overflow-x: auto;
+
+            .table {
+                min-width: 400px;
+            }
+        }
+
+        // Occupation/Cleaning metrics: 2x2 grid
+        .card-body > .row.text-center > .col {
+            flex: 0 0 50%;
+            max-width: 50%;
+            margin-bottom: 0.5rem;
+
+            .fs-3 {
+                font-size: 1.3rem !important;
+            }
+        }
+    }
+
+    // Small phones
+    @media (max-width: 479.98px) {
+        .row.g-3.mb-4:first-of-type > .col {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+    }
+}

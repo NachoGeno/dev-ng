@@ -11,7 +11,6 @@
                 <field name="branch_id"/>
                 <field name="sector_id" optional="show"/>
                 <field name="area_id" optional="show"/>
-                <field name="floor" optional="hide"/>
                 <field name="room_number" optional="hide"/>
                 <field name="available_for_appointments"/>
                 <field name="active" column_invisible="1"/>
@@ -26,6 +25,22 @@
         <field name="arch" type="xml">
             <form string="Consultorio">
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_sector"
+                                icon="fa-th-large">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Piso</span>
+                            </div>
+                        </button>
+                        <button class="oe_stat_button" type="object"
+                                name="action_view_area"
+                                icon="fa-th">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Área</span>
+                            </div>
+                        </button>
+                    </div>
                     <group>
                         <group string="Identificación">
                             <field name="name"/>
@@ -36,7 +51,6 @@
                             <field name="branch_id"/>
                             <field name="sector_id"/>
                             <field name="area_id"/>
-                            <field name="floor"/>
                             <field name="room_number"/>
                         </group>
                     </group>
@@ -75,7 +89,7 @@
                 <filter string="Archivados" name="archived" domain="[('active', '=', False)]"/>
                 <group>
                     <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
-                    <filter string="Sector" name="group_sector" context="{'group_by': 'sector_id'}"/>
+                    <filter string="Piso" name="group_sector" context="{'group_by': 'sector_id'}"/>
                     <filter string="Área" name="group_area" context="{'group_by': 'area_id'}"/>
                 </group>
             </search>

@@ -30,7 +30,7 @@ class MedicalResourceFloor(models.Model):
     )
     sector_id = fields.Many2one(
         'medical.sector',
-        string='Sector',
+        string='Piso',
         ondelete='restrict',
         domain="[('branch_id', '=', branch_id)]"
     )
@@ -74,4 +74,22 @@ class MedicalResourceFloor(models.Model):
             'view_mode': 'list,form',
             'domain': [('floor_id', '=', self.id)],
             'context': {'default_floor_id': self.id, 'default_branch_id': self.branch_id.id},
+        }
+
+    def action_assign_resources(self):
+        self.ensure_one()
+        return {
+            'name': 'Asignar Recursos a Planta',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.resource',
+            'view_mode': 'list,form',
+            'domain': [
+                ('branch_id', '=', self.branch_id.id),
+                ('floor_id', '=', False),
+            ],
+            'context': {
+                'default_floor_id': self.id,
+                'default_branch_id': self.branch_id.id,
+            },
+            'target': 'current',
         }

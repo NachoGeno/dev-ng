@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- Dashboard Client Action -->
+    <record id="medical_resource_dashboard_action" model="ir.actions.client">
+        <field name="name">Dashboard de Recursos</field>
+        <field name="tag">medical_resource_dashboard</field>
+    </record>
+
     <!-- Submenú Recursos dentro de My Center -->
     <menuitem id="menu_my_center_resources"
               name="Recursos"
               parent="my_center.menu_my_center_root"
               sequence="16"/>
+
+    <menuitem id="menu_medical_resource_dashboard"
+              name="Dashboard"
+              parent="menu_my_center_resources"
+              action="medical_resource_dashboard_action"
+              sequence="1"/>
 
     <menuitem id="menu_medical_resource_type"
               name="Tipos de Recurso"
@@ -37,6 +49,24 @@
               parent="menu_my_center_resources"
               action="medical_floor_plan_action"
               sequence="30"/>
+
+    <!-- Limpieza -->
+    <menuitem id="menu_my_center_cleaning"
+              name="Limpieza"
+              parent="menu_my_center_resources"
+              sequence="35"/>
+
+    <menuitem id="menu_medical_cleaning_order"
+              name="Órdenes de Limpieza"
+              parent="menu_my_center_cleaning"
+              action="medical_cleaning_order_action"
+              sequence="10"/>
+
+    <menuitem id="menu_medical_cleaning_round"
+              name="Rondas de Limpieza"
+              parent="menu_my_center_cleaning"
+              action="medical_cleaning_round_action"
+              sequence="20"/>
 
     <menuitem id="menu_medical_resource_floor"
               name="Configurar Plantas"

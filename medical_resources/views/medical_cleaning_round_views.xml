@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="medical_cleaning_round_view_list" model="ir.ui.view">
+        <field name="name">medical.cleaning.round.list</field>
+        <field name="model">medical.cleaning.round</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="sector_id" optional="show"/>
+                <field name="frequency"/>
+                <field name="cleaning_type"/>
+                <field name="assigned_to" widget="many2one_avatar_user"/>
+                <field name="order_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_cleaning_round_view_form" model="ir.ui.view">
+        <field name="name">medical.cleaning.round.form</field>
+        <field name="model">medical.cleaning.round</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate_orders" type="object"
+                            string="Generar Órdenes" class="btn-primary"
+                            confirm="Se crearán órdenes de limpieza para todos los recursos de esta ronda. ¿Continuar?"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivada" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_orders" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="order_count" widget="statinfo" string="Órdenes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Ej: Ronda matutina Piso 2"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Ubicación">
+                            <field name="branch_id"/>
+                            <field name="sector_id"/>
+                        </group>
+                        <group string="Configuración">
+                            <field name="frequency"/>
+                            <field name="cleaning_type"/>
+                            <field name="assigned_to" widget="many2one_avatar_user"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Recursos" name="resources">
+                            <field name="resource_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Plantilla de Checklist" name="checklist_template">
+                            <field name="checklist_template"
+                                   placeholder="Una tarea por línea. Ej:&#10;Desinfectar superficies&#10;Limpiar pisos&#10;Vaciar cestos&#10;Reponer insumos"/>
+                        </page>
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_cleaning_round_view_search" model="ir.ui.view">
+        <field name="name">medical.cleaning.round.search</field>
+        <field name="model">medical.cleaning.round</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="sector_id"/>
+                <field name="assigned_to"/>
+                <separator/>
+                <filter name="daily" string="Diarias" domain="[('frequency', '=', 'daily')]"/>
+                <filter name="weekly" string="Semanales" domain="[('frequency', '=', 'weekly')]"/>
+                <filter name="monthly" string="Mensuales" domain="[('frequency', '=', 'monthly')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_branch" string="Sucursal" context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_frequency" string="Frecuencia" context="{'group_by': 'frequency'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_cleaning_round_action" model="ir.actions.act_window">
+        <field name="name">Rondas de Limpieza</field>
+        <field name="res_model">medical.cleaning.round</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="medical_cleaning_round_view_search"/>
+    </record>
+
+</odoo>

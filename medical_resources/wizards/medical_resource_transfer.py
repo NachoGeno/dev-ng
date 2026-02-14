@@ -96,11 +96,4 @@ class MedicalResourceTransfer(models.TransientModel):
             'state': 'active',
         })
 
-        return {
-            'name': 'Ocupación',
-            'type': 'ir.actions.act_window',
-            'res_model': 'medical.resource.occupation',
-            'res_id': new_occupation.id,
-            'view_mode': 'form',
-            'target': 'current',
-        }
+        return {'type': 'ir.actions.act_window_close'}

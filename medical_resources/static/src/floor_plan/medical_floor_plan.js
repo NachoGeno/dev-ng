@@ -10,6 +10,7 @@ const POLL_INTERVAL = 30000; // 30 seconds
 const STATE_COLORS = {
     available: "#28a745",
     occupied: "#dc3545",
+    cleaning: "#fd7e14",
     maintenance: "#ffc107",
     out_of_service: "#6c757d",
 };
@@ -33,9 +34,13 @@ export class MedicalFloorPlan extends Component {
             dragging: null,
             resizing: null,
             selectedResourceId: null,
+            filterBranchId: null,
+            filterSectorId: null,
         });
 
         this._pollTimer = null;
+        this._editSnapshot = {};
+        this._pendingChanges = {};
 
         onWillStart(async () => {
             await this._loadFloors();
@@ -80,6 +85,7 @@ export class MedicalFloorPlan extends Component {
                 "name", "code", "resource_type_id",
                 "operational_state", "occupation_state",
                 "current_patient_id", "current_occupation_id",
+                "cleaning_order_id",
                 "position_h", "position_v", "floor_width", "floor_height",
                 "shape", "display_color", "parent_id",
             ],
@@ -106,6 +112,59 @@ export class MedicalFloorPlan extends Component {
         }
     }
 
+    // --- Filters ---
+
+    get branches() {
+        const map = new Map();
+        for (const f of this.state.floors) {
+            if (f.branch_id && !map.has(f.branch_id[0])) {
+                map.set(f.branch_id[0], f.branch_id[1]);
+            }
+        }
+        return [...map.entries()].map(([id, name]) => ({ id, name }));
+    }
+
+    get sectors() {
+        const map = new Map();
+        for (const f of this.state.floors) {
+            if (f.sector_id) {
+                if (this.state.filterBranchId && f.branch_id[0] !== this.state.filterBranchId) continue;
+                if (!map.has(f.sector_id[0])) {
+                    map.set(f.sector_id[0], f.sector_id[1]);
+                }
+            }
+        }
+        return [...map.entries()].map(([id, name]) => ({ id, name }));
+    }
+
+    get filteredFloors() {
+        return this.state.floors.filter((f) => {
+            if (this.state.filterBranchId && f.branch_id[0] !== this.state.filterBranchId) return false;
+            if (this.state.filterSectorId && (!f.sector_id || f.sector_id[0] !== this.state.filterSectorId)) return false;
+            return true;
+        });
+    }
+
+    onFilterBranch(ev) {
+        const val = ev.target.value;
+        this.state.filterBranchId = val ? parseInt(val) : null;
+        this.state.filterSectorId = null;
+        // Auto-select first visible floor
+        const visible = this.filteredFloors;
+        if (visible.length && (!this.state.selectedFloorId || !visible.find(f => f.id === this.state.selectedFloorId))) {
+            this.selectFloor(visible[0]);
+        }
+    }
+
+    onFilterSector(ev) {
+        const val = ev.target.value;
+        this.state.filterSectorId = val ? parseInt(val) : null;
+        const visible = this.filteredFloors;
+        if (visible.length && (!this.state.selectedFloorId || !visible.find(f => f.id === this.state.selectedFloorId))) {
+            this.selectFloor(visible[0]);
+        }
+    }
+
     // --- Floor Selection ---
 
     get activeFloor() {
@@ -116,6 +175,32 @@ export class MedicalFloorPlan extends Component {
         this.state.selectedFloorId = floor.id;
         this.state.selectedResourceId = null;
         await this._loadResources();
+    }
+
+    // --- Quick Create Resource ---
+
+    async onCreateResource() {
+        const floor = this.activeFloor;
+        if (!floor) return;
+        const context = {
+            default_floor_id: floor.id,
+            default_branch_id: floor.branch_id[0],
+        };
+        if (floor.sector_id) {
+            context.default_sector_id = floor.sector_id[0];
+        }
+        await this.actionService.doAction({
+            type: "ir.actions.act_window",
+            res_model: "medical.resource",
+            view_mode: "form",
+            views: [[false, "form"]],
+            target: "new",
+            context,
+        }, {
+            onClose: async () => {
+                await this._loadFloors();
+            },
+        });
     }
 
     // --- Resource Colors ---
@@ -133,6 +218,9 @@ export class MedicalFloorPlan extends Component {
         if (resource.occupation_state === "occupied") {
             return STATE_COLORS.occupied;
         }
+        if (resource.occupation_state === "cleaning") {
+            return STATE_COLORS.cleaning;
+        }
         return STATE_COLORS.available;
     }
 
@@ -143,7 +231,7 @@ export class MedicalFloorPlan extends Component {
 
     getResourceStyle(resource) {
         const color = this.getResourceColor(resource);
-        const isOccupied = resource.occupation_state === "occupied";
+        const isFilled = resource.occupation_state === "occupied" || resource.occupation_state === "cleaning";
         const isSelected = this.state.selectedResourceId === resource.id;
         const borderRadius = resource.shape === "round" ? "50%" : "8px";
         return `
@@ -154,8 +242,8 @@ export class MedicalFloorPlan extends Component {
             height: ${resource.floor_height}px;
             border: 3px solid ${color};
             border-radius: ${borderRadius};
-            background: ${isOccupied ? color : "rgba(255,255,255,0.85)"};
-            color: ${isOccupied ? "#fff" : "#333"};
+            background: ${isFilled ? color : "rgba(255,255,255,0.85)"};
+            color: ${isFilled ? "#fff" : "#333"};
             cursor: pointer;
             user-select: none;
             display: flex;
@@ -202,9 +290,13 @@ export class MedicalFloorPlan extends Component {
             res_model: "medical.resource.occupation",
             view_mode: "form",
             views: [[false, "form"]],
-            target: "current",
+            target: "new",
             context: {
                 default_resource_id: resource.id,
+            },
+        }, {
+            onClose: async () => {
+                await this._loadResources();
             },
         });
     }
@@ -232,6 +324,10 @@ export class MedicalFloorPlan extends Component {
             context: {
                 default_occupation_id: occupationId,
             },
+        }, {
+            onClose: async () => {
+                await this._loadResources();
+            },
         });
     }
 
@@ -242,7 +338,11 @@ export class MedicalFloorPlan extends Component {
             res_id: resource.id,
             view_mode: "form",
             views: [[false, "form"]],
-            target: "current",
+            target: "new",
+        }, {
+            onClose: async () => {
+                await this._loadResources();
+            },
         });
     }
 
@@ -254,19 +354,116 @@ export class MedicalFloorPlan extends Component {
             res_id: resource.current_occupation_id[0],
             view_mode: "form",
             views: [[false, "form"]],
-            target: "current",
+            target: "new",
+        }, {
+            onClose: async () => {
+                await this._loadResources();
+            },
+        });
+    }
+
+    // --- Operational State ---
+
+    async onSetMaintenance(resource) {
+        await this.orm.write("medical.resource", [resource.id], { operational_state: "maintenance" });
+        this.notification.add(_t("Recurso en mantenimiento"), { type: "warning" });
+        await this._loadResources();
+    }
+
+    async onSetOutOfService(resource) {
+        await this.orm.write("medical.resource", [resource.id], { operational_state: "out_of_service" });
+        this.notification.add(_t("Recurso fuera de servicio"), { type: "danger" });
+        await this._loadResources();
+    }
+
+    async onSetInService(resource) {
+        await this.orm.write("medical.resource", [resource.id], { operational_state: "in_service" });
+        this.notification.add(_t("Recurso vuelto a servicio"), { type: "success" });
+        await this._loadResources();
+    }
+
+    // --- Cleaning Actions ---
+
+    async onOpenCleaningOrder(resource) {
+        if (!resource.cleaning_order_id) return;
+        await this.actionService.doAction({
+            type: "ir.actions.act_window",
+            res_model: "medical.cleaning.order",
+            res_id: resource.cleaning_order_id[0],
+            view_mode: "form",
+            views: [[false, "form"]],
+            target: "new",
+        }, {
+            onClose: async () => {
+                await this._loadResources();
+            },
+        });
+    }
+
+    async onCompleteCleaning(resource) {
+        if (!resource.cleaning_order_id) return;
+        await this.orm.call("medical.cleaning.order", "action_start", [resource.cleaning_order_id[0]]).catch(() => {});
+        await this.orm.call("medical.cleaning.order", "action_done", [resource.cleaning_order_id[0]]);
+        this.notification.add(_t("Limpieza completada. Recurso disponible."), { type: "success" });
+        await this._loadResources();
+    }
+
+    async onRequestCleaning(resource) {
+        const orderId = await this.orm.create("medical.cleaning.order", [{
+            resource_id: resource.id,
+            cleaning_type: "routine",
+        }]);
+        this.notification.add(_t("Orden de limpieza creada"), { type: "info" });
+        await this._loadResources();
+        // Open the order in a modal so the user can set type, priority, assign, etc.
+        await this.actionService.doAction({
+            type: "ir.actions.act_window",
+            res_model: "medical.cleaning.order",
+            res_id: orderId,
+            view_mode: "form",
+            views: [[false, "form"]],
+            target: "new",
+        }, {
+            onClose: async () => {
+                await this._loadResources();
+            },
         });
     }
 
     // --- Edit Mode (drag & drop) ---
 
     toggleEditMode() {
-        this.state.isEditMode = !this.state.isEditMode;
-        this.state.selectedResourceId = null;
         if (!this.state.isEditMode) {
-            this._startPolling();
-        } else {
+            // Entering edit mode: snapshot current state
+            this._editSnapshot = {};
+            this._pendingChanges = {};
+            for (const r of this.state.resources) {
+                this._editSnapshot[r.id] = {
+                    position_h: r.position_h,
+                    position_v: r.position_v,
+                    floor_width: r.floor_width,
+                    floor_height: r.floor_height,
+                    shape: r.shape,
+                    display_color: r.display_color,
+                };
+            }
+            this.state.isEditMode = true;
+            this.state.selectedResourceId = null;
             this._stopPolling();
+        } else {
+            // Cancelling: restore snapshot
+            for (const r of this.state.resources) {
+                const snap = this._editSnapshot[r.id];
+                if (snap) {
+                    Object.assign(r, snap);
+                }
+            }
+            this._editSnapshot = {};
+            this._pendingChanges = {};
+            this.state.isEditMode = false;
+            this.state.selectedResourceId = null;
+            this._startPolling();
+            this.notification.add(_t("Cambios descartados"), { type: "warning" });
         }
     }
 
@@ -292,10 +489,10 @@ export class MedicalFloorPlan extends Component {
             resource.position_v = Math.max(0, origV + dy);
         };
 
-        const onMouseUp = async () => {
+        const onMouseUp = () => {
             document.removeEventListener("mousemove", onMouseMove);
             document.removeEventListener("mouseup", onMouseUp);
-            await this.orm.write("medical.resource", [resource.id], {
+            this._trackChange(resource.id, {
                 position_h: resource.position_h,
                 position_v: resource.position_v,
             });
@@ -322,10 +519,10 @@ export class MedicalFloorPlan extends Component {
             resource.floor_height = Math.max(40, origH + dy);
         };
 
-        const onMouseUp = async () => {
+        const onMouseUp = () => {
             document.removeEventListener("mousemove", onMouseMove);
             document.removeEventListener("mouseup", onMouseUp);
-            await this.orm.write("medical.resource", [resource.id], {
+            this._trackChange(resource.id, {
                 floor_width: resource.floor_width,
                 floor_height: resource.floor_height,
             });
@@ -335,11 +532,70 @@ export class MedicalFloorPlan extends Component {
         document.addEventListener("mouseup", onMouseUp);
     }
 
+    _trackChange(resourceId, vals) {
+        if (!this._pendingChanges[resourceId]) {
+            this._pendingChanges[resourceId] = {};
+        }
+        Object.assign(this._pendingChanges[resourceId], vals);
+    }
+
     async saveEditMode() {
+        const entries = Object.entries(this._pendingChanges);
+        for (const [idStr, vals] of entries) {
+            await this.orm.write("medical.resource", [parseInt(idStr)], vals);
+        }
+        this._editSnapshot = {};
+        this._pendingChanges = {};
         this.state.isEditMode = false;
         this.state.selectedResourceId = null;
         this._startPolling();
         this.notification.add(_t("Cambios guardados"), { type: "success" });
+    }
+
+    // --- Edit panel helpers ---
+
+    get editSelectedResource() {
+        if (!this.state.isEditMode || !this.state.selectedResourceId) return null;
+        return this.state.resources.find((r) => r.id === this.state.selectedResourceId) || null;
+    }
+
+    onChangeWidth(ev) {
+        const resource = this.editSelectedResource;
+        if (!resource) return;
+        const val = Math.max(30, parseInt(ev.target.value) || 80);
+        resource.floor_width = val;
+        this._trackChange(resource.id, { floor_width: val });
+    }
+
+    onChangeHeight(ev) {
+        const resource = this.editSelectedResource;
+        if (!resource) return;
+        const val = Math.max(30, parseInt(ev.target.value) || 80);
+        resource.floor_height = val;
+        this._trackChange(resource.id, { floor_height: val });
+    }
+
+    onChangeShape(ev) {
+        const resource = this.editSelectedResource;
+        if (!resource) return;
+        const val = ev.target.value;
+        resource.shape = val;
+        this._trackChange(resource.id, { shape: val });
+    }
+
+    onChangeColor(ev) {
+        const resource = this.editSelectedResource;
+        if (!resource) return;
+        const val = ev.target.value;
+        resource.display_color = val;
+        this._trackChange(resource.id, { display_color: val });
+    }
+
+    onClearColor() {
+        const resource = this.editSelectedResource;
+        if (!resource) return;
+        resource.display_color = false;
+        this._trackChange(resource.id, { display_color: false });
     }
 
     // --- Status helpers ---
@@ -348,6 +604,7 @@ export class MedicalFloorPlan extends Component {
         if (resource.operational_state === "maintenance") return _t("Mantenimiento");
         if (resource.operational_state === "out_of_service") return _t("Fuera de Servicio");
         if (resource.occupation_state === "occupied") return _t("Ocupado");
+        if (resource.occupation_state === "cleaning") return _t("En Limpieza");
         return _t("Disponible");
     }
 
@@ -355,6 +612,7 @@ export class MedicalFloorPlan extends Component {
         if (resource.operational_state === "maintenance") return "fa-wrench";
         if (resource.operational_state === "out_of_service") return "fa-ban";
         if (resource.occupation_state === "occupied") return "fa-user";
+        if (resource.occupation_state === "cleaning") return "fa-broom";
         return "fa-check-circle";
     }
 }

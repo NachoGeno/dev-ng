@@ -24,6 +24,14 @@
             <form string="Sucursal">
                 <sheet>
                     <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sectors" type="object"
+                                class="oe_stat_button" icon="fa-th-large">
+                            <field name="sector_count" widget="statinfo" string="Pisos"/>
+                        </button>
+                        <button name="action_view_areas" type="object"
+                                class="oe_stat_button" icon="fa-th">
+                            <field name="area_count" widget="statinfo" string="Áreas"/>
+                        </button>
                         <button name="action_view_offices" type="object"
                                 class="oe_stat_button" icon="fa-building">
                             <field name="office_count" widget="statinfo" string="Consultorios"/>
@@ -125,7 +133,7 @@
                                 <list>
                                     <field name="name"/>
                                     <field name="code"/>
-                                    <field name="floor"/>
+                                    <field name="room_number"/>
                                     <field name="available_for_appointments"/>
                                     <field name="active"/>
                                 </list>

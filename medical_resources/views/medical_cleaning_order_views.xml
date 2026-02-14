@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="medical_cleaning_order_view_list" model="ir.ui.view">
+        <field name="name">medical.cleaning.order.list</field>
+        <field name="model">medical.cleaning.order</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'pending'" decoration-info="state == 'in_progress'"
+                  decoration-success="state == 'done'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="resource_id"/>
+                <field name="resource_type_id" optional="show"/>
+                <field name="cleaning_type"/>
+                <field name="priority" widget="priority"/>
+                <field name="assigned_to" widget="many2one_avatar_user"/>
+                <field name="requested_datetime"/>
+                <field name="start_datetime" optional="show"/>
+                <field name="end_datetime" optional="hide"/>
+                <field name="duration_minutes" optional="hide" widget="float_time"/>
+                <field name="checklist_progress" optional="show" widget="progressbar"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'pending'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+                <field name="branch_id" optional="hide"/>
+                <field name="sector_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="medical_cleaning_order_view_form" model="ir.ui.view">
+        <field name="name">medical.cleaning.order.form</field>
+        <field name="model">medical.cleaning.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object"
+                            string="Iniciar Limpieza" class="btn-primary"
+                            invisible="state != 'pending'"/>
+                    <button name="action_done" type="object"
+                            string="Finalizar" class="btn-success"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object"
+                            string="Cancelar" class="btn-secondary"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Recurso">
+                            <field name="resource_id" readonly="state != 'pending'"/>
+                            <field name="resource_type_id" readonly="1"/>
+                            <field name="branch_id" readonly="1"/>
+                            <field name="sector_id" readonly="1"/>
+                        </group>
+                        <group string="Limpieza">
+                            <field name="cleaning_type" readonly="state in ('done', 'cancelled')"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="assigned_to" widget="many2one_avatar_user"/>
+                            <field name="occupation_id" readonly="1"
+                                   invisible="not occupation_id"/>
+                            <field name="round_id" readonly="1"
+                                   invisible="not round_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Tiempos">
+                            <field name="requested_datetime" readonly="1"/>
+                            <field name="start_datetime" readonly="1"/>
+                            <field name="end_datetime" readonly="1"/>
+                            <field name="duration_minutes" widget="float_time" readonly="1"/>
+                        </group>
+                        <group string="Progreso">
+                            <field name="checklist_progress" widget="progressbar"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Checklist" name="checklist">
+                            <field name="checklist_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="done" widget="boolean_toggle"/>
+                                    <field name="done_by" widget="many2one_avatar_user" readonly="1"/>
+                                    <field name="done_datetime" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" placeholder="Observaciones sobre la limpieza..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="medical_cleaning_order_view_search" model="ir.ui.view">
+        <field name="name">medical.cleaning.order.search</field>
+        <field name="model">medical.cleaning.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="resource_id"/>
+                <field name="assigned_to"/>
+                <field name="branch_id"/>
+                <field name="sector_id"/>
+                <separator/>
+                <filter name="pending" string="Pendientes"
+                        domain="[('state', '=', 'pending')]"/>
+                <filter name="in_progress" string="En Proceso"
+                        domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done" string="Finalizadas"
+                        domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="post_occupation" string="Post-Ocupación"
+                        domain="[('cleaning_type', '=', 'post_occupation')]"/>
+                <filter name="routine" string="Rutina"
+                        domain="[('cleaning_type', '=', 'routine')]"/>
+                <filter name="deep" string="Profunda"
+                        domain="[('cleaning_type', '=', 'deep')]"/>
+                <filter name="emergency" string="Emergencia"
+                        domain="[('cleaning_type', '=', 'emergency')]"/>
+                <separator/>
+                <filter name="my_orders" string="Mis Órdenes"
+                        domain="[('assigned_to', '=', uid)]"/>
+                <filter name="unassigned" string="Sin Asignar"
+                        domain="[('assigned_to', '=', False)]"/>
+                <separator/>
+                <filter name="today" string="Hoy"
+                        domain="[('requested_datetime', '&gt;=', (context_today()).strftime('%Y-%m-%d')),
+                                 ('requested_datetime', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_type" string="Tipo" context="{'group_by': 'cleaning_type'}"/>
+                    <filter name="group_resource" string="Recurso" context="{'group_by': 'resource_id'}"/>
+                    <filter name="group_assigned" string="Asignado a" context="{'group_by': 'assigned_to'}"/>
+                    <filter name="group_branch" string="Sucursal" context="{'group_by': 'branch_id'}"/>
+                    <filter name="group_sector" string="Piso" context="{'group_by': 'sector_id'}"/>
+                    <filter name="group_date" string="Fecha" context="{'group_by': 'requested_datetime:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="medical_cleaning_order_action" model="ir.actions.act_window">
+        <field name="name">Órdenes de Limpieza</field>
+        <field name="res_model">medical.cleaning.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="medical_cleaning_order_view_search"/>
+        <field name="context">{'search_default_pending': 1, 'search_default_in_progress': 1}</field>
+    </record>
+
+</odoo>

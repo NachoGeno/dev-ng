@@ -9,9 +9,9 @@
                 <field name="name"/>
                 <field name="modality_type_id"/>
                 <field name="branch_id"/>
-                <field name="floor"/>
-                <field name="area"/>
-                <field name="location_id" optional="show"/>
+                <field name="sector_id" optional="show"/>
+                <field name="area_id" optional="show"/>
+                <field name="location_id" optional="hide"/>
                 <field name="brand" optional="hide"/>
                 <field name="model_name" optional="hide"/>
                 <field name="available_for_appointments"/>
@@ -43,8 +43,8 @@
                         </group>
                         <group string="Ubicación">
                             <field name="branch_id"/>
-                            <field name="floor" placeholder="Ej: PB, 1, 2"/>
-                            <field name="area" placeholder="Ej: Diagnóstico por Imágenes"/>
+                            <field name="sector_id"/>
+                            <field name="area_id"/>
                             <field name="location_id"
                                    domain="[('branch_id', '=', branch_id)]"
                                    context="{'default_branch_id': branch_id}"/>
@@ -88,7 +88,7 @@
                 <group>
                     <filter string="Tipo" name="group_type" context="{'group_by': 'modality_type_id'}"/>
                     <filter string="Sucursal" name="group_branch" context="{'group_by': 'branch_id'}"/>
-                    <filter string="Piso" name="group_floor" context="{'group_by': 'floor'}"/>
+                    <filter string="Piso" name="group_floor" context="{'group_by': 'sector_id'}"/>
                 </group>
             </search>
         </field>

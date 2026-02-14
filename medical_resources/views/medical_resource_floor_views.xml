@@ -51,6 +51,12 @@
                     </group>
                     <notebook>
                         <page string="Recursos" name="resources">
+                            <div class="mb-2">
+                                <button name="action_assign_resources" type="object"
+                                        class="btn btn-secondary"
+                                        icon="fa-plus-circle"
+                                        string="Asignar Recursos Existentes"/>
+                            </div>
                             <field name="resource_ids">
                                 <list>
                                     <field name="name"/>

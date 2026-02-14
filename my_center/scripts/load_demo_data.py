@@ -98,40 +98,40 @@ def load_demo_data():
             # Datos de consultorios
             offices_data = [
                 # Centro - Planta Baja
-                {'name': 'Consultorio 101', 'code': 'C-101', 'branch': 'HPS-CENTRO', 'floor': 'Planta Baja', 'room_number': '101'},
-                {'name': 'Consultorio 102', 'code': 'C-102', 'branch': 'HPS-CENTRO', 'floor': 'Planta Baja', 'room_number': '102'},
-                {'name': 'Consultorio 103', 'code': 'C-103', 'branch': 'HPS-CENTRO', 'floor': 'Planta Baja', 'room_number': '103'},
+                {'name': 'Consultorio 101', 'code': 'C-101', 'branch': 'HPS-CENTRO', 'room_number': '101'},
+                {'name': 'Consultorio 102', 'code': 'C-102', 'branch': 'HPS-CENTRO', 'room_number': '102'},
+                {'name': 'Consultorio 103', 'code': 'C-103', 'branch': 'HPS-CENTRO', 'room_number': '103'},
                 
                 # Centro - Primer Piso
-                {'name': 'Consultorio 201', 'code': 'C-201', 'branch': 'HPS-CENTRO', 'floor': 'Primer Piso', 'room_number': '201'},
-                {'name': 'Consultorio 202', 'code': 'C-202', 'branch': 'HPS-CENTRO', 'floor': 'Primer Piso', 'room_number': '202'},
-                {'name': 'Consultorio 203', 'code': 'C-203', 'branch': 'HPS-CENTRO', 'floor': 'Primer Piso', 'room_number': '203'},
+                {'name': 'Consultorio 201', 'code': 'C-201', 'branch': 'HPS-CENTRO', 'room_number': '201'},
+                {'name': 'Consultorio 202', 'code': 'C-202', 'branch': 'HPS-CENTRO', 'room_number': '202'},
+                {'name': 'Consultorio 203', 'code': 'C-203', 'branch': 'HPS-CENTRO', 'room_number': '203'},
                 
                 # Centro - Segundo Piso
-                {'name': 'Consultorio 301', 'code': 'C-301', 'branch': 'HPS-CENTRO', 'floor': 'Segundo Piso', 'room_number': '301'},
-                {'name': 'Consultorio 302', 'code': 'C-302', 'branch': 'HPS-CENTRO', 'floor': 'Segundo Piso', 'room_number': '302'},
+                {'name': 'Consultorio 301', 'code': 'C-301', 'branch': 'HPS-CENTRO', 'room_number': '301'},
+                {'name': 'Consultorio 302', 'code': 'C-302', 'branch': 'HPS-CENTRO', 'room_number': '302'},
                 
                 # Norte
-                {'name': 'Consultorio Norte 1', 'code': 'N-01', 'branch': 'HPS-NORTE', 'floor': 'Planta Baja', 'room_number': '01'},
-                {'name': 'Consultorio Norte 2', 'code': 'N-02', 'branch': 'HPS-NORTE', 'floor': 'Planta Baja', 'room_number': '02'},
-                {'name': 'Consultorio Norte 3', 'code': 'N-03', 'branch': 'HPS-NORTE', 'floor': 'Planta Baja', 'room_number': '03'},
-                {'name': 'Consultorio Norte 4', 'code': 'N-04', 'branch': 'HPS-NORTE', 'floor': 'Primer Piso', 'room_number': '04'},
+                {'name': 'Consultorio Norte 1', 'code': 'N-01', 'branch': 'HPS-NORTE', 'room_number': '01'},
+                {'name': 'Consultorio Norte 2', 'code': 'N-02', 'branch': 'HPS-NORTE', 'room_number': '02'},
+                {'name': 'Consultorio Norte 3', 'code': 'N-03', 'branch': 'HPS-NORTE', 'room_number': '03'},
+                {'name': 'Consultorio Norte 4', 'code': 'N-04', 'branch': 'HPS-NORTE', 'room_number': '04'},
                 
                 # Sur
-                {'name': 'Consultorio Sur 1', 'code': 'S-01', 'branch': 'HPS-SUR', 'floor': 'Planta Baja', 'room_number': '01'},
-                {'name': 'Consultorio Sur 2', 'code': 'S-02', 'branch': 'HPS-SUR', 'floor': 'Planta Baja', 'room_number': '02'},
-                {'name': 'Consultorio Sur 3', 'code': 'S-03', 'branch': 'HPS-SUR', 'floor': 'Planta Baja', 'room_number': '03'},
+                {'name': 'Consultorio Sur 1', 'code': 'S-01', 'branch': 'HPS-SUR', 'room_number': '01'},
+                {'name': 'Consultorio Sur 2', 'code': 'S-02', 'branch': 'HPS-SUR', 'room_number': '02'},
+                {'name': 'Consultorio Sur 3', 'code': 'S-03', 'branch': 'HPS-SUR', 'room_number': '03'},
                 
                 # Express
-                {'name': 'Box Express 1', 'code': 'E-01', 'branch': 'CME', 'floor': 'Planta Baja', 'room_number': '01'},
-                {'name': 'Box Express 2', 'code': 'E-02', 'branch': 'CME', 'floor': 'Planta Baja', 'room_number': '02'},
-                {'name': 'Box Express 3', 'code': 'E-03', 'branch': 'CME', 'floor': 'Planta Baja', 'room_number': '03'},
+                {'name': 'Box Express 1', 'code': 'E-01', 'branch': 'CME', 'room_number': '01'},
+                {'name': 'Box Express 2', 'code': 'E-02', 'branch': 'CME', 'room_number': '02'},
+                {'name': 'Box Express 3', 'code': 'E-03', 'branch': 'CME', 'room_number': '03'},
                 
                 # Diagnóstico
-                {'name': 'Sala Rayos X 1', 'code': 'D-RX1', 'branch': 'CDI', 'floor': 'Planta Baja', 'room_number': 'RX1'},
-                {'name': 'Sala Rayos X 2', 'code': 'D-RX2', 'branch': 'CDI', 'floor': 'Planta Baja', 'room_number': 'RX2'},
-                {'name': 'Sala Ecografía', 'code': 'D-ECO', 'branch': 'CDI', 'floor': 'Planta Baja', 'room_number': 'ECO'},
-                {'name': 'Sala Tomografía', 'code': 'D-TC', 'branch': 'CDI', 'floor': 'Primer Piso', 'room_number': 'TC'},
+                {'name': 'Sala Rayos X 1', 'code': 'D-RX1', 'branch': 'CDI', 'room_number': 'RX1'},
+                {'name': 'Sala Rayos X 2', 'code': 'D-RX2', 'branch': 'CDI', 'room_number': 'RX2'},
+                {'name': 'Sala Ecografía', 'code': 'D-ECO', 'branch': 'CDI', 'room_number': 'ECO'},
+                {'name': 'Sala Tomografía', 'code': 'D-TC', 'branch': 'CDI', 'room_number': 'TC'},
             ]
             
             # Crear consultorios

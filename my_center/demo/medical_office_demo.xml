@@ -11,7 +11,7 @@
             <field name="name">Consultorio 101</field>
             <field name="code">C-101</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">101</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Escritorio, Tensiómetro, Estetoscopio</field>
@@ -23,7 +23,7 @@
             <field name="name">Consultorio 102</field>
             <field name="code">C-102</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">102</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Escritorio, Tensiómetro, Estetoscopio</field>
@@ -35,7 +35,7 @@
             <field name="name">Consultorio 103 - Pediatría</field>
             <field name="code">C-103</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">103</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla pediátrica, Balanza, Tallímetro, Juguetes</field>
@@ -48,7 +48,7 @@
             <field name="name">Consultorio 201 - Cardiología</field>
             <field name="code">C-201</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Primer Piso</field>
+
             <field name="room_number">201</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, ECG, Tensiómetro digital, Estetoscopio</field>
@@ -60,7 +60,7 @@
             <field name="name">Consultorio 202 - Traumatología</field>
             <field name="code">C-202</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Primer Piso</field>
+
             <field name="room_number">202</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla ortopédica, Negatoscopio, Instrumental básico</field>
@@ -72,7 +72,7 @@
             <field name="name">Consultorio 203 - Ginecología</field>
             <field name="code">C-203</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Primer Piso</field>
+
             <field name="room_number">203</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla ginecológica, Ecógrafo, Instrumental especializado</field>
@@ -85,7 +85,7 @@
             <field name="name">Consultorio 301 - Oftalmología</field>
             <field name="code">C-301</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Segundo Piso</field>
+
             <field name="room_number">301</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Lámpara de hendidura, Optotipos, Tonómetro</field>
@@ -97,7 +97,7 @@
             <field name="name">Consultorio 302 - Dermatología</field>
             <field name="code">C-302</field>
             <field name="branch_id" ref="demo_branch_centro"/>
-            <field name="floor">Segundo Piso</field>
+
             <field name="room_number">302</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Dermatoscopio, Lámpara de Wood</field>
@@ -113,7 +113,7 @@
             <field name="name">Consultorio 1</field>
             <field name="code">N-01</field>
             <field name="branch_id" ref="demo_branch_norte"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">1</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Escritorio, Tensiómetro</field>
@@ -124,7 +124,7 @@
             <field name="name">Consultorio 2</field>
             <field name="code">N-02</field>
             <field name="branch_id" ref="demo_branch_norte"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">2</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Escritorio, Tensiómetro</field>
@@ -135,7 +135,7 @@
             <field name="name">Consultorio 3</field>
             <field name="code">N-03</field>
             <field name="branch_id" ref="demo_branch_norte"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">3</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Escritorio, Tensiómetro</field>
@@ -146,7 +146,7 @@
             <field name="name">Consultorio 4 - Pediatría</field>
             <field name="code">N-04</field>
             <field name="branch_id" ref="demo_branch_norte"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">4</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla pediátrica, Balanza, Tallímetro</field>
@@ -162,7 +162,7 @@
             <field name="name">Consultorio 1 - Pediatría</field>
             <field name="code">S-01</field>
             <field name="branch_id" ref="demo_branch_sur"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">1</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla pediátrica, Balanza, Tallímetro, Juguetes</field>
@@ -174,7 +174,7 @@
             <field name="name">Consultorio 2 - Pediatría</field>
             <field name="code">S-02</field>
             <field name="branch_id" ref="demo_branch_sur"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">2</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla pediátrica, Balanza, Tallímetro</field>
@@ -186,7 +186,7 @@
             <field name="name">Consultorio 3 - Medicina Familiar</field>
             <field name="code">S-03</field>
             <field name="branch_id" ref="demo_branch_sur"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">3</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Escritorio, Tensiómetro, Estetoscopio</field>
@@ -201,7 +201,7 @@
             <field name="name">Box 1</field>
             <field name="code">E-01</field>
             <field name="branch_id" ref="demo_branch_express"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">1</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Tensiómetro, Oxímetro</field>
@@ -213,7 +213,7 @@
             <field name="name">Box 2</field>
             <field name="code">E-02</field>
             <field name="branch_id" ref="demo_branch_express"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">2</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Tensiómetro, Oxímetro</field>
@@ -225,7 +225,7 @@
             <field name="name">Box 3</field>
             <field name="code">E-03</field>
             <field name="branch_id" ref="demo_branch_express"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">3</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Camilla, Tensiómetro, Oxímetro</field>
@@ -241,7 +241,7 @@
             <field name="name">Sala de Radiografías</field>
             <field name="code">D-RX</field>
             <field name="branch_id" ref="demo_branch_diagnostico"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">RX</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Equipo de rayos X digital, Chaleco plomado</field>
@@ -253,7 +253,7 @@
             <field name="name">Sala de Ecografías</field>
             <field name="code">D-ECO</field>
             <field name="branch_id" ref="demo_branch_diagnostico"/>
-            <field name="floor">Planta Baja</field>
+
             <field name="room_number">ECO</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Ecógrafo de alta resolución, Gel conductor</field>
@@ -265,7 +265,7 @@
             <field name="name">Sala de Tomografía</field>
             <field name="code">D-TAC</field>
             <field name="branch_id" ref="demo_branch_diagnostico"/>
-            <field name="floor">Primer Piso</field>
+
             <field name="room_number">TAC</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Tomógrafo multicorte, Sistema de inyección de contraste</field>
@@ -277,7 +277,7 @@
             <field name="name">Sala de Resonancia Magnética</field>
             <field name="code">D-RM</field>
             <field name="branch_id" ref="demo_branch_diagnostico"/>
-            <field name="floor">Primer Piso</field>
+
             <field name="room_number">RM</field>
             <field name="capacity" eval="1"/>
             <field name="equipment">Resonador magnético 1.5 Tesla, Auriculares de protección</field>

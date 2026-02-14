@@ -4,10 +4,28 @@
     <t t-name="medical_resources.FloorPlan">
         <div class="medical-floor-plan d-flex flex-column h-100 bg-200">
 
-            <!-- Top Bar: Floor tabs + Edit button -->
-            <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-view">
-                <div class="d-flex gap-2 overflow-auto">
-                    <t t-foreach="state.floors" t-as="floor" t-key="floor.id">
+            <!-- Top Bar: Filters + Floor tabs + Edit button -->
+            <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-view gap-2">
+                <!-- Filters -->
+                <div t-if="branches.length > 1" class="d-flex gap-2 flex-shrink-0">
+                    <select class="form-select form-select-sm" style="width: auto; min-width: 140px;"
+                            t-on-change="onFilterBranch">
+                        <option value="">Todas las Sucursales</option>
+                        <t t-foreach="branches" t-as="b" t-key="b.id">
+                            <option t-att-value="b.id" t-att-selected="state.filterBranchId === b.id" t-esc="b.name"/>
+                        </t>
+                    </select>
+                    <select t-if="sectors.length" class="form-select form-select-sm" style="width: auto; min-width: 130px;"
+                            t-on-change="onFilterSector">
+                        <option value="">Todos los Pisos</option>
+                        <t t-foreach="sectors" t-as="s" t-key="s.id">
+                            <option t-att-value="s.id" t-att-selected="state.filterSectorId === s.id" t-esc="s.name"/>
+                        </t>
+                    </select>
+                </div>
+                <!-- Floor tabs -->
+                <div class="d-flex gap-2 overflow-auto flex-grow-1">
+                    <t t-foreach="filteredFloors" t-as="floor" t-key="floor.id">
                         <button class="btn btn-outline-secondary btn-sm text-nowrap"
                                 t-att-class="{'active btn-primary': floor.id === state.selectedFloorId}"
                                 t-on-click="() => this.selectFloor(floor)">
@@ -17,6 +35,10 @@
                     </t>
                 </div>
                 <div class="d-flex gap-2 ms-3">
+                    <button t-if="!state.isEditMode and activeFloor" class="btn btn-success btn-sm"
+                            t-on-click="onCreateResource">
+                        <i class="fa fa-plus me-1"/>Crear Recurso
+                    </button>
                     <button t-if="!state.isEditMode" class="btn btn-outline-secondary btn-sm"
                             t-on-click="toggleEditMode" title="Modo Edición">
                         <i class="fa fa-pencil me-1"/>Editar Plano
@@ -41,7 +63,7 @@
             </div>
 
             <!-- Main content: Floor Map + Info Panel -->
-            <div t-if="state.floors.length" class="d-flex flex-grow-1 overflow-hidden">
+            <div t-if="state.floors.length" class="d-flex flex-grow-1 overflow-hidden position-relative">
 
                 <!-- Floor Map -->
                 <div class="medical-floor-map flex-grow-1 position-relative overflow-auto"
@@ -93,6 +115,58 @@
                                  t-on-mousedown.stop="(ev) => this.onResizeMouseDown(resource, ev)"/>
                         </div>
                     </t>
+                </div>
+
+                <!-- Edit Panel (right sidebar in edit mode) -->
+                <div t-if="editSelectedResource and state.isEditMode"
+                     class="medical-floor-edit-panel border-start bg-view p-3"
+                     style="width: 260px; min-width: 260px; overflow-y: auto; position: absolute; top: 0; right: 0; height: 100%; z-index: 20; box-shadow: -2px 0 8px rgba(0,0,0,0.15);">
+
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h6 class="mb-0" t-esc="editSelectedResource.name"/>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                t-on-click="() => { this.state.selectedResourceId = null; }">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label small text-muted mb-1">Ancho (px)</label>
+                        <input type="number" class="form-control form-control-sm"
+                               t-att-value="editSelectedResource.floor_width"
+                               t-on-change="onChangeWidth" min="30" step="10"/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small text-muted mb-1">Alto (px)</label>
+                        <input type="number" class="form-control form-control-sm"
+                               t-att-value="editSelectedResource.floor_height"
+                               t-on-change="onChangeHeight" min="30" step="10"/>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small text-muted mb-1">Forma</label>
+                        <select class="form-select form-select-sm"
+                                t-on-change="onChangeShape">
+                            <option value="square" t-att-selected="editSelectedResource.shape === 'square'">Cuadrado</option>
+                            <option value="round" t-att-selected="editSelectedResource.shape === 'round'">Redondo</option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label small text-muted mb-1">Color personalizado</label>
+                        <div class="d-flex gap-2 align-items-center">
+                            <input type="color" class="form-control form-control-color form-control-sm"
+                                   t-att-value="editSelectedResource.display_color || '#28a745'"
+                                   t-on-change="onChangeColor"/>
+                            <button t-if="editSelectedResource.display_color"
+                                    class="btn btn-outline-secondary btn-sm"
+                                    t-on-click="onClearColor" title="Usar color automático">
+                                <i class="fa fa-undo"/>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-muted small">
+                        <i class="fa fa-info-circle me-1"/>
+                        Arrastrá el recurso para moverlo. Usá la esquina inferior derecha para redimensionar.
+                    </div>
                 </div>
 
                 <!-- Info Panel (right sidebar) -->
@@ -166,6 +240,49 @@
                             <i class="fa fa-calendar me-1"/>Ver Ocupación
                         </button>
 
+                        <!-- Cleaning actions -->
+                        <button t-if="selectedResource.occupation_state === 'cleaning' and selectedResource.cleaning_order_id"
+                                class="btn btn-outline-primary btn-sm"
+                                t-on-click="() => this.onOpenCleaningOrder(selectedResource)">
+                            <i class="fa fa-eye me-1"/>Ver Orden de Limpieza
+                        </button>
+                        <button t-if="selectedResource.occupation_state === 'cleaning' and selectedResource.cleaning_order_id"
+                                class="btn btn-success btn-sm"
+                                t-on-click="() => this.onCompleteCleaning(selectedResource)">
+                            <i class="fa fa-check me-1"/>Completar Limpieza
+                        </button>
+
+                        <!-- Request cleaning (when not already in cleaning state) -->
+                        <button t-if="selectedResource.occupation_state !== 'cleaning'"
+                                class="btn btn-outline-info btn-sm"
+                                t-on-click="() => this.onRequestCleaning(selectedResource)">
+                            <i class="fa fa-shower me-1"/>Solicitar Limpieza
+                        </button>
+
+                        <!-- Operational state actions -->
+                        <t t-if="selectedResource.occupation_state !== 'occupied' and selectedResource.occupation_state !== 'cleaning'">
+                            <button t-if="selectedResource.operational_state === 'in_service'"
+                                    class="btn btn-outline-warning btn-sm"
+                                    t-on-click="() => this.onSetMaintenance(selectedResource)">
+                                <i class="fa fa-wrench me-1"/>Poner en Mantenimiento
+                            </button>
+                            <button t-if="selectedResource.operational_state === 'in_service'"
+                                    class="btn btn-outline-danger btn-sm"
+                                    t-on-click="() => this.onSetOutOfService(selectedResource)">
+                                <i class="fa fa-ban me-1"/>Fuera de Servicio
+                            </button>
+                            <button t-if="selectedResource.operational_state === 'maintenance'"
+                                    class="btn btn-success btn-sm"
+                                    t-on-click="() => this.onSetInService(selectedResource)">
+                                <i class="fa fa-check-circle me-1"/>Volver a Servicio
+                            </button>
+                            <button t-if="selectedResource.operational_state === 'out_of_service'"
+                                    class="btn btn-success btn-sm"
+                                    t-on-click="() => this.onSetInService(selectedResource)">
+                                <i class="fa fa-check-circle me-1"/>Volver a Servicio
+                            </button>
+                        </t>
+
                         <!-- Open resource form -->
                         <button class="btn btn-outline-secondary btn-sm"
                                 t-on-click="() => this.onOpenForm(selectedResource)">
@@ -185,6 +302,10 @@
                 <div class="d-flex align-items-center gap-1">
                     <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#dc3545;"/>
                     Ocupado
+                </div>
+                <div class="d-flex align-items-center gap-1">
+                    <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#fd7e14;"/>
+                    En Limpieza
                 </div>
                 <div class="d-flex align-items-center gap-1">
                     <span class="d-inline-block rounded-circle" style="width:12px; height:12px; background:#ffc107;"/>

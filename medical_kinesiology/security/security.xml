@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Grupos de seguridad -->
+    <record id="group_kinesiology_secretary" model="res.groups">
+        <field name="name">Kinesiología / Secretaria</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_kinesiology_therapist" model="res.groups">
+        <field name="name">Kinesiología / Profesional</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_kinesiology_admin" model="res.groups">
+        <field name="name">Kinesiología / Administración</field>
+        <field name="implied_ids" eval="[(4, ref('medical_kinesiology.group_kinesiology_secretary'))]"/>
+    </record>
+
+    <!-- El admin de Odoo hereda automáticamente el grupo admin de kinesiología -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('medical_kinesiology.group_kinesiology_admin'))]"/>
+    </record>
+
+    <!-- ═══ Reglas para kinesiology.appointment ═══ -->
+
+    <!-- Secretaria/Admin: acceso total a turnos -->
+    <record id="rule_kinesiology_appointment_secretary" model="ir.rule">
+        <field name="name">Kine Appointment: Secretaria ve todos</field>
+        <field name="model_id" ref="model_kinesiology_appointment"/>
+        <field name="groups" eval="[(4, ref('group_kinesiology_secretary'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Profesional: solo ve sus turnos -->
+    <record id="rule_kinesiology_appointment_therapist" model="ir.rule">
+        <field name="name">Kine Appointment: Profesional ve solo sus turnos</field>
+        <field name="model_id" ref="model_kinesiology_appointment"/>
+        <field name="groups" eval="[(4, ref('group_kinesiology_therapist'))]"/>
+        <field name="domain_force">[('therapist_id.user_ids', 'in', user.id)]</field>
+    </record>
+
+    <!-- ═══ Reglas para kinesiology.order ═══ -->
+
+    <!-- Secretaria/Admin: acceso total a órdenes -->
+    <record id="rule_kinesiology_order_secretary" model="ir.rule">
+        <field name="name">Kine Order: Secretaria ve todas</field>
+        <field name="model_id" ref="model_kinesiology_order"/>
+        <field name="groups" eval="[(4, ref('group_kinesiology_secretary'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- Profesional: solo ve sus órdenes -->
+    <record id="rule_kinesiology_order_therapist" model="ir.rule">
+        <field name="name">Kine Order: Profesional ve solo sus órdenes</field>
+        <field name="model_id" ref="model_kinesiology_order"/>
+        <field name="groups" eval="[(4, ref('group_kinesiology_therapist'))]"/>
+        <field name="domain_force">[('therapist_id.user_ids', 'in', user.id)]</field>
+    </record>
+</odoo>

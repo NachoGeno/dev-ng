@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista Formulario del Episodio -->
+    <record id="medical_episode_view_form" model="ir.ui.view">
+        <field name="name">medical.episode.form</field>
+        <field name="model">medical.episode</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" string="Iniciar Atención"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_request_signature" string="Enviar a Firma"
+                            type="object" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_sign" string="Firmar"
+                            type="object" class="btn-success"
+                            invisible="state != 'awaiting_signature'"/>
+                    <button name="action_close" string="Cerrar Episodio"
+                            type="object" class="btn-primary"
+                            invisible="state != 'signed'"/>
+                    <button name="action_cancel" string="Anular"
+                            type="object"
+                            invisible="state in ('closed', 'cancelled')"/>
+                    <button name="action_draft" string="Volver a Borrador"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,awaiting_signature,signed,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Datos del Episodio">
+                            <field name="patient_id"/>
+                            <field name="patient_age"/>
+                            <field name="patient_prestadora_id"/>
+                            <field name="episode_type_id"/>
+                            <field name="origin_type"/>
+                            <field name="appointment_id"
+                                   invisible="origin_type != 'appointment'"/>
+                        </group>
+                        <group string="Profesional">
+                            <field name="doctor_id"/>
+                            <field name="specialty_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="reason" placeholder="Motivo de consulta..."/>
+                        </group>
+                        <group>
+                            <field name="main_diagnosis_id"/>
+                        </group>
+                    </group>
+
+                    <!-- Firma -->
+                    <group invisible="not signed_by_id">
+                        <group string="Firma">
+                            <field name="signed_by_id"/>
+                            <field name="signature_date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Evoluciones -->
+                        <page string="Evoluciones" name="evolutions"
+                              invisible="not has_evolution">
+                            <field name="evolution_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="evolution_type"/>
+                                    <field name="author_id"/>
+                                    <field name="state"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_confirm" string="Confirmar"
+                                                type="object" class="btn-primary"
+                                                invisible="state != 'draft'"/>
+                                        <button name="action_sign" string="Firmar"
+                                                type="object" class="btn-success"
+                                                invisible="state != 'confirmed'"/>
+                                        <button name="action_cancel" string="Anular"
+                                                type="object"
+                                                invisible="state in ('signed', 'cancelled')"/>
+                                        <field name="state" widget="statusbar"/>
+                                    </header>
+                                    <sheet>
+                                        <group>
+                                            <group>
+                                                <field name="evolution_type"/>
+                                                <field name="patient_id" invisible="1"/>
+                                            </group>
+                                            <group>
+                                                <field name="date"/>
+                                                <field name="author_id"/>
+                                            </group>
+                                        </group>
+                                        <field name="content" placeholder="Escriba la evolución..."/>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+
+                        <!-- Signos Vitales -->
+                        <page string="Signos Vitales" name="vital_signs"
+                              invisible="not has_vital_signs">
+                            <field name="vital_signs_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="patient_id" column_invisible="1"/>
+                                    <field name="systolic_bp"/>
+                                    <field name="diastolic_bp"/>
+                                    <field name="heart_rate"/>
+                                    <field name="respiratory_rate"/>
+                                    <field name="temperature"/>
+                                    <field name="oxygen_saturation"/>
+                                    <field name="weight"/>
+                                    <field name="height"/>
+                                    <field name="bmi"/>
+                                    <field name="glycemia"/>
+                                    <field name="pain_scale"/>
+                                    <field name="author_id"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Diagnósticos -->
+                        <page string="Diagnósticos" name="diagnoses"
+                              invisible="not has_diagnosis">
+                            <field name="diagnosis_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list editable="bottom">
+                                    <field name="patient_id" column_invisible="1"/>
+                                    <field name="cie10_id"/>
+                                    <field name="diagnosis_type"/>
+                                    <field name="certainty"/>
+                                    <field name="date"/>
+                                    <field name="notes"/>
+                                    <field name="author_id"/>
+                                </list>
+                            </field>
+                            <group>
+                                <field name="secondary_diagnosis_ids" widget="many2many_tags"/>
+                            </group>
+                        </page>
+
+                        <!-- Indicaciones -->
+                        <page string="Indicaciones" name="indications"
+                              invisible="not has_indications">
+                            <field name="indication_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list editable="bottom">
+                                    <field name="patient_id" column_invisible="1"/>
+                                    <field name="indication_type"/>
+                                    <field name="description"/>
+                                    <field name="date"/>
+                                    <field name="valid_until"/>
+                                    <field name="state"/>
+                                    <field name="author_id"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Notas -->
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Notas adicionales..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Lista -->
+    <record id="medical_episode_view_list" model="ir.ui.view">
+        <field name="name">medical.episode.list</field>
+        <field name="model">medical.episode</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'"
+                  decoration-warning="state == 'awaiting_signature'"
+                  decoration-success="state in ('signed', 'closed')"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="patient_id"/>
+                <field name="episode_type_id"/>
+                <field name="doctor_id"/>
+                <field name="specialty_id"/>
+                <field name="main_diagnosis_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Búsqueda -->
+    <record id="medical_episode_view_search" model="ir.ui.view">
+        <field name="name">medical.episode.search</field>
+        <field name="model">medical.episode</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Episodios">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="doctor_id"/>
+                <field name="episode_type_id"/>
+                <field name="main_diagnosis_id"/>
+                <filter string="En Curso" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Esperando Firma" name="awaiting" domain="[('state', '=', 'awaiting_signature')]"/>
+                <filter string="Hoy" name="today" domain="[('date_start', '&gt;=', (context_today()).strftime('%Y-%m-%d')), ('date_start', '&lt;', (context_today() + datetime.timedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <filter string="Mis Episodios" name="my_episodes" domain="[('doctor_id.user_ids', 'in', uid)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="medical_episode_action" model="ir.actions.act_window">
+        <field name="name">Episodios</field>
+        <field name="res_model">medical.episode</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_in_progress': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear episodio de atención
+            </p>
+            <p>
+                Registre episodios de atención para los pacientes.
+            </p>
+        </field>
+    </record>
+
+    <!-- Vista Formulario de Evolución -->
+    <record id="medical_evolution_view_form" model="ir.ui.view">
+        <field name="name">medical.evolution.form</field>
+        <field name="model">medical.evolution</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirmar"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_sign" string="Firmar"
+                            type="object" class="btn-success"
+                            invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" string="Anular"
+                            type="object"
+                            invisible="state in ('signed', 'cancelled')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="episode_id"/>
+                            <field name="patient_id"/>
+                            <field name="evolution_type"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="author_id"/>
+                            <field name="signed_by_id" invisible="not signed_by_id"/>
+                            <field name="signature_date" invisible="not signature_date"/>
+                        </group>
+                    </group>
+                    <field name="content" placeholder="Escriba la evolución..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

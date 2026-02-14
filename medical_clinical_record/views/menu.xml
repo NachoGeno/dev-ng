@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menú raíz -->
+    <menuitem
+        id="menu_medical_clinical_root"
+        name="Historia Clínica"
+        sequence="25"
+        web_icon="medical_clinical_record,static/description/icon.png"/>
+
+    <!-- Historias Clínicas -->
+    <menuitem
+        id="menu_medical_clinical_record"
+        name="Historias Clínicas"
+        parent="menu_medical_clinical_root"
+        action="medical_clinical_record_action"
+        sequence="1"/>
+
+    <!-- Episodios -->
+    <menuitem
+        id="menu_medical_episode"
+        name="Episodios"
+        parent="menu_medical_clinical_root"
+        action="medical_episode_action"
+        sequence="5"/>
+
+    <!-- Configuración -->
+    <menuitem
+        id="menu_medical_clinical_config"
+        name="Configuración"
+        parent="menu_medical_clinical_root"
+        sequence="90"/>
+
+    <!-- Configuración > Catálogo CIE-10 -->
+    <menuitem
+        id="menu_medical_cie10"
+        name="Catálogo CIE-10"
+        parent="menu_medical_clinical_config"
+        action="medical_cie10_action"
+        sequence="10"/>
+
+    <!-- Configuración > Tipos de Episodio -->
+    <menuitem
+        id="menu_medical_episode_type"
+        name="Tipos de Episodio"
+        parent="menu_medical_clinical_config"
+        action="medical_episode_type_action"
+        sequence="20"/>
+
+    <!-- Configuración > Tipos de Antecedentes -->
+    <menuitem
+        id="menu_medical_antecedent_type"
+        name="Tipos de Antecedentes"
+        parent="menu_medical_clinical_config"
+        action="medical_antecedent_type_action"
+        sequence="30"/>
+
+</odoo>

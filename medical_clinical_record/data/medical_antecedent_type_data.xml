@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="antecedent_type_personal" model="medical.antecedent.type">
+            <field name="name">Personales Patológicos</field>
+            <field name="code">PERSONAL</field>
+            <field name="category">personal</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="antecedent_type_surgical" model="medical.antecedent.type">
+            <field name="name">Quirúrgicos</field>
+            <field name="code">SURGICAL</field>
+            <field name="category">surgical</field>
+            <field name="sequence">2</field>
+        </record>
+
+        <record id="antecedent_type_family" model="medical.antecedent.type">
+            <field name="name">Familiares</field>
+            <field name="code">FAMILY</field>
+            <field name="category">family</field>
+            <field name="sequence">3</field>
+        </record>
+
+        <record id="antecedent_type_gyneco" model="medical.antecedent.type">
+            <field name="name">Gineco-obstétricos</field>
+            <field name="code">GYNECO</field>
+            <field name="category">gyneco</field>
+            <field name="sequence">4</field>
+        </record>
+
+        <record id="antecedent_type_habit" model="medical.antecedent.type">
+            <field name="name">Hábitos</field>
+            <field name="code">HABIT</field>
+            <field name="category">habit</field>
+            <field name="sequence">5</field>
+        </record>
+
+        <record id="antecedent_type_allergy" model="medical.antecedent.type">
+            <field name="name">Alergias</field>
+            <field name="code">ALLERGY</field>
+            <field name="category">allergy</field>
+            <field name="sequence">6</field>
+        </record>
+
+        <record id="antecedent_type_vaccine" model="medical.antecedent.type">
+            <field name="name">Vacunas</field>
+            <field name="code">VACCINE</field>
+            <field name="category">vaccine</field>
+            <field name="sequence">7</field>
+        </record>
+
+    </data>
+</odoo>

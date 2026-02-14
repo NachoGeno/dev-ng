@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="kinesiology_order_view_list" model="ir.ui.view">
+        <field name="name">kinesiology.order.list</field>
+        <field name="model">kinesiology.order</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="prestadora_id" optional="show"/>
+                <field name="service_id"/>
+                <field name="therapist_id"/>
+                <field name="total_sessions"/>
+                <field name="done_sessions"/>
+                <field name="pending_sessions"/>
+                <field name="date_emission"/>
+                <field name="date_expiry"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-primary="state == 'confirmed'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'canceled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="kinesiology_order_view_form" model="ir.ui.view">
+        <field name="name">kinesiology.order.form</field>
+        <field name="model">kinesiology.order</field>
+        <field name="arch" type="xml">
+            <form string="Orden Médica de Kinesiología">
+                <header>
+                    <button name="action_confirm" string="Confirmar"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_open_generate_wizard" string="Generar Turnos"
+                            type="object" class="btn-primary"
+                            invisible="state not in ('confirmed', 'in_progress')"/>
+                    <button name="action_done" string="Finalizar"
+                            type="object" class="btn-success"
+                            invisible="state not in ('confirmed', 'in_progress')"/>
+                    <button name="action_cancel" string="Cancelar"
+                            type="object" class="btn-danger"
+                            invisible="state in ('done', 'canceled')"/>
+                    <button name="action_draft" string="Volver a Borrador"
+                            type="object"
+                            invisible="state != 'canceled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_appointments" type="object"
+                                class="oe_stat_button" icon="fa-calendar">
+                            <field name="appointment_count" widget="statinfo"
+                                   string="Turnos"/>
+                        </button>
+                        <button name="action_view_submissions" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <field name="submission_count" widget="statinfo"
+                                   string="Presentaciones"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Paciente y Cobertura">
+                            <field name="patient_id"/>
+                            <field name="prestadora_id"/>
+                            <field name="prestadora_plan"/>
+                            <field name="prestadora_number"/>
+                        </group>
+                        <group string="Prescripción">
+                            <field name="prescriptor_id" context="{'default_is_doctor': True}"/>
+                            <field name="prescriptor_name"
+                                   invisible="prescriptor_id"
+                                   placeholder="Nombre del médico prescriptor (si no está en el sistema)"/>
+                            <field name="service_id"/>
+                            <field name="diagnosis"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Profesional y Sesiones">
+                            <field name="therapist_id" context="{'default_is_doctor': True}"/>
+                            <field name="total_sessions"/>
+                            <field name="done_sessions" readonly="1"/>
+                            <field name="pending_sessions" readonly="1"/>
+                            <field name="absent_deducts"/>
+                        </group>
+                        <group string="Fechas">
+                            <field name="date_emission"/>
+                            <field name="date_expiry"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Turnos" name="appointments">
+                            <field name="appointment_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="session_number"/>
+                                    <field name="appointment_date"/>
+                                    <field name="appointment_time" widget="float_time"/>
+                                    <field name="therapist_id"/>
+                                    <field name="location_id" optional="show"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'reserved'"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state == 'absent'"
+                                           decoration-muted="state == 'canceled'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Presentaciones" name="submissions">
+                            <field name="submission_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="sessions_complete" widget="boolean"/>
+                                    <field name="documentation_complete" widget="boolean"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'preparation'"
+                                           decoration-primary="state == 'complete'"
+                                           decoration-warning="state == 'sent'"
+                                           decoration-success="state == 'approved'"
+                                           decoration-danger="state == 'rejected'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" placeholder="Observaciones de la orden..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="kinesiology_order_view_search" model="ir.ui.view">
+        <field name="name">kinesiology.order.search</field>
+        <field name="model">kinesiology.order</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Órdenes">
+                <field name="name" string="Número"/>
+                <field name="patient_id" string="Paciente"/>
+                <field name="therapist_id" string="Kinesiólogo"/>
+                <field name="prestadora_id" string="Obra Social"/>
+                <field name="service_id" string="Prestación"/>
+                <filter string="Borrador" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmadas" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="En Curso" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Finalizadas" name="done" domain="[('state', '=', 'done')]"/>
+                <filter string="Canceladas" name="canceled" domain="[('state', '=', 'canceled')]"/>
+                <filter string="Activas" name="active_orders" domain="[('state', 'in', ('draft', 'confirmed', 'in_progress'))]"/>
+                <filter string="Próximas a Vencer (7 días)" name="expiring_soon"
+                        domain="[('date_expiry', '&lt;=', (context_today() + datetime.timedelta(days=7)).strftime('%Y-%m-%d')),
+                                 ('date_expiry', '&gt;=', context_today().strftime('%Y-%m-%d')),
+                                 ('state', 'in', ('confirmed', 'in_progress'))]"/>
+                <filter string="Vencidas" name="expired"
+                        domain="[('date_expiry', '&lt;', context_today().strftime('%Y-%m-%d')),
+                                 ('state', 'in', ('confirmed', 'in_progress'))]"/>
+                <filter string="Con Sesiones Pendientes" name="pending_sessions"
+                        domain="[('pending_sessions', '&gt;', 0), ('state', 'in', ('confirmed', 'in_progress'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="kinesiology_order_action" model="ir.actions.act_window">
+        <field name="name">Órdenes Médicas</field>
+        <field name="res_model">kinesiology.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active_orders': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear primera orden médica de kinesiología
+            </p>
+            <p>
+                Gestione las órdenes médicas de kinesiología con control de sesiones.
+            </p>
+        </field>
+    </record>
+</odoo>

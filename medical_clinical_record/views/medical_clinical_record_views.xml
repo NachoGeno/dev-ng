@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista Formulario de la Historia Clínica -->
+    <record id="medical_clinical_record_view_form" model="ir.ui.view">
+        <field name="name">medical.clinical.record.form</field>
+        <field name="model">medical.clinical.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new_episode" string="Nuevo Episodio"
+                            type="object" class="btn-primary"
+                            icon="fa-plus"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_episodes" type="object"
+                                class="oe_stat_button" icon="fa-stethoscope">
+                            <field name="episode_count" widget="statinfo" string="Episodios"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="patient_id" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Datos del Paciente">
+                            <field name="patient_birth_date"/>
+                            <field name="patient_age"/>
+                            <field name="patient_sex"/>
+                            <field name="patient_blood_type"/>
+                            <field name="patient_prestadora_id"/>
+                        </group>
+                        <group string="Resumen">
+                            <field name="antecedent_count" string="Antecedentes"/>
+                            <field name="allergy_count" string="Alergias Activas"/>
+                            <field name="event_count" string="Eventos Registrados"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Timeline -->
+                        <page string="Timeline" name="timeline">
+                            <field name="event_ids" nolabel="1" readonly="1">
+                                <list decoration-danger="event_type in ('appointment_no_show', 'appointment_cancelled', 'allergy_added')"
+                                      decoration-success="event_type in ('appointment_confirmed', 'episode_closed', 'episode_signed')"
+                                      decoration-info="event_type in ('appointment_reserved', 'episode_started')"
+                                      decoration-warning="event_type in ('vital_signs_added', 'diagnosis_added')">
+                                    <field name="date"/>
+                                    <field name="event_type"/>
+                                    <field name="summary"/>
+                                    <field name="author_id"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Episodios -->
+                        <page string="Episodios" name="episodes">
+                            <field name="episode_ids" nolabel="1" readonly="1">
+                                <list decoration-info="state == 'draft'"
+                                      decoration-warning="state == 'awaiting_signature'"
+                                      decoration-success="state in ('signed', 'closed')"
+                                      decoration-muted="state == 'cancelled'">
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="episode_type_id"/>
+                                    <field name="doctor_id"/>
+                                    <field name="specialty_id"/>
+                                    <field name="main_diagnosis_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Alergias -->
+                        <page string="Alergias" name="allergies">
+                            <field name="allergy_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="allergen"/>
+                                    <field name="reaction_type"/>
+                                    <field name="severity"/>
+                                    <field name="confirmed"/>
+                                    <field name="active"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Antecedentes -->
+                        <page string="Antecedentes" name="antecedents">
+                            <field name="antecedent_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="type_id"/>
+                                    <field name="description"/>
+                                    <field name="date"/>
+                                    <field name="active"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Medicación Crónica -->
+                        <page string="Medicación Crónica" name="medications">
+                            <field name="chronic_medication_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="medication"/>
+                                    <field name="dose"/>
+                                    <field name="frequency"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="prescriber"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Lista -->
+    <record id="medical_clinical_record_view_list" model="ir.ui.view">
+        <field name="name">medical.clinical.record.list</field>
+        <field name="model">medical.clinical.record</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="patient_id"/>
+                <field name="patient_age"/>
+                <field name="patient_sex"/>
+                <field name="patient_prestadora_id"/>
+                <field name="episode_count" string="Episodios"/>
+                <field name="allergy_count" string="Alergias"/>
+                <field name="event_count" string="Eventos"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Búsqueda -->
+    <record id="medical_clinical_record_view_search" model="ir.ui.view">
+        <field name="name">medical.clinical.record.search</field>
+        <field name="model">medical.clinical.record</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Historia Clínica">
+                <field name="patient_id"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="medical_clinical_record_action" model="ir.actions.act_window">
+        <field name="name">Historias Clínicas</field>
+        <field name="res_model">medical.clinical.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hay historias clínicas registradas
+            </p>
+            <p>
+                Las historias clínicas se crean automáticamente cuando un paciente tiene su primer turno o episodio.
+            </p>
+        </field>
+    </record>
+
+</odoo>

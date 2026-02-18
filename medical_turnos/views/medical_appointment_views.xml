@@ -68,8 +68,9 @@
                             <field name="doctor_id" invisible="agenda_type == 'imaging'"/>
                             <field name="specialty_id" invisible="agenda_type == 'imaging'"/>
                             <field name="modality_id" invisible="agenda_type == 'consultation'"/>
-                            <field name="patient_id"/>
+                            <field name="patient_id" context="{'default_is_patient': True, 'default_is_company': False, 'default_company_type': 'person', 'default_enable_portal_go': True}"/>
                             <field name="prestadora_id"/>
+                            <field name="prestadora_plan"/>
                         </group>
                     </group>
                     <group>

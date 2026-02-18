@@ -78,6 +78,9 @@ class MedicalAppointment(models.Model):
         'medical.prestadora', 
         string='Obra Social'
     )
+    prestadora_plan = fields.Char(
+        string='Plan'
+    )
     
     appointment_date = fields.Date(
         'Fecha', 
@@ -149,6 +152,16 @@ class MedicalAppointment(models.Model):
     reminder_sent_date = fields.Datetime(
         'Fecha Envío Recordatorio'
     )
+
+    @api.onchange('patient_id')
+    def _onchange_patient_id(self):
+        """Auto-fill prestadora from patient's data"""
+        if self.patient_id:
+            self.prestadora_id = self.patient_id.patient_prestadora_id
+            self.prestadora_plan = self.patient_id.patient_prestadora_plan
+        else:
+            self.prestadora_id = False
+            self.prestadora_plan = False
 
     @api.onchange('doctor_id')
     def _onchange_doctor_id(self):

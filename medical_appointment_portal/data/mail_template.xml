@@ -6,7 +6,7 @@
             <field name="name">Confirmación de Turno Médico</field>
             <field name="model_id" ref="medical_turnos.model_medical_appointment"/>
             <field name="subject">Confirmación de Turno - {{ object.doctor_id.name }}</field>
-            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_from">{{ (user.email_formatted or '') }}</field>
             <field name="email_to">{{ object.patient_id.email }}</field>
             <field name="body_html" type="html">
                 <div style="margin: 0; padding: 0; font-family: Arial, sans-serif;">
@@ -128,7 +128,7 @@
             <field name="name">Recordatorio de Turno Médico</field>
             <field name="model_id" ref="medical_turnos.model_medical_appointment"/>
             <field name="subject">Recordatorio: Turno con {{ object.doctor_id.name }} - {{ format_date(object.appointment_date, date_format='dd/MM/yyyy') }}</field>
-            <field name="email_from">{{ (object.company_id.email or user.email) }}</field>
+            <field name="email_from">{{ (user.email_formatted or '') }}</field>
             <field name="email_to">{{ object.patient_id.email }}</field>
             <field name="body_html" type="html">
                 <div style="margin: 0; padding: 0; font-family: Arial, sans-serif;">

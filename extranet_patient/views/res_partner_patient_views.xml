@@ -5,8 +5,9 @@
         <field name="name">res.partner.form.patient</field>
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">40</field>
         <field name="arch" type="xml">
-            <xpath expr="//notebook" position="inside">
+            <xpath expr="//notebook/page[1]" position="before">
                 <page string="Datos de Paciente" name="medical_patient_data"
                       invisible="not is_patient">
                     <group>
@@ -24,14 +25,40 @@
                             <field name="patient_emergency_contact"/>
                             <field name="patient_emergency_phone"/>
                         </group>
-                        <group string="Información Médica">
-                            <field name="patient_blood_type"/>
-                            <field name="patient_allergies" placeholder="Alergias conocidas..."/>
+                        <group>
                         </group>
                     </group>
                 </page>
             </xpath>
-            
+
+            <!-- Ocultar campos innecesarios para pacientes -->
+            <field name="parent_id" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </field>
+            <field name="function" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </field>
+            <field name="website" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </field>
+            <field name="properties" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </field>
+
+            <!-- Ocultar pestañas innecesarias para pacientes -->
+            <page name="contact_addresses" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </page>
+            <page name="sales_purchases" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </page>
+            <page name="accounting" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </page>
+            <page name="geo_location" position="attributes">
+                <attribute name="invisible">is_patient</attribute>
+            </page>
+
         </field>
     </record>
 </odoo>

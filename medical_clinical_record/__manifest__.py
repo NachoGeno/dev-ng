@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Historia Clínica Electrónica',
-    'version': '19.0.4.0.0',
+    'version': '19.0.5.0.0',
     'category': 'Healthcare',
     'summary': 'Módulo de Historia Clínica Electrónica (HCE)',
     'description': """
@@ -27,6 +27,7 @@ Funcionalidades (Fase 1 - Fundamentos):
         'extranet_doctor',
         'medical_turnos',
         'medical_prestadora',
+        'medical_resources',
         'my_center',
     ],
     'data': [
@@ -42,8 +43,11 @@ Funcionalidades (Fase 1 - Fundamentos):
         'views/medical_episode_type_views.xml',
         'views/medical_antecedent_type_views.xml',
         'views/res_partner_views.xml',
+        'views/medical_order_views.xml',
         'views/medical_appointment_views.xml',
         'views/menu.xml',
+        'data/ir_sequence_order.xml',
+        'report/report_clinical_record.xml',
     ],
     'installable': True,
     'application': True,

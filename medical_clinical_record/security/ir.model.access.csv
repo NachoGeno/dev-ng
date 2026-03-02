@@ -36,3 +36,17 @@ access_medical_clinical_record_admin,medical.clinical.record.admin,model_medical
 access_medical_patient_event_user,medical.patient.event.user,model_medical_patient_event,base.group_user,1,1,1,0
 access_medical_patient_event_doctor,medical.patient.event.doctor,model_medical_patient_event,group_medical_doctor,1,1,1,0
 access_medical_patient_event_admin,medical.patient.event.admin,model_medical_patient_event,group_medical_admin,1,1,1,1
+access_medical_order_user,medical.order.user,model_medical_order,base.group_user,1,1,1,0
+access_medical_order_doctor,medical.order.doctor,model_medical_order,group_medical_doctor,1,1,1,0
+access_medical_order_admin,medical.order.admin,model_medical_order,group_medical_admin,1,1,1,1
+access_medical_nursing_sheet_user,medical.nursing.sheet.user,model_medical_nursing_sheet,base.group_user,1,1,1,0
+access_medical_nursing_sheet_nursing,medical.nursing.sheet.nursing,model_medical_nursing_sheet,group_medical_nursing,1,1,1,0
+access_medical_nursing_sheet_doctor,medical.nursing.sheet.doctor,model_medical_nursing_sheet,group_medical_doctor,1,1,1,0
+access_medical_nursing_sheet_admin,medical.nursing.sheet.admin,model_medical_nursing_sheet,group_medical_admin,1,1,1,1
+access_medical_nursing_control_user,medical.nursing.control.user,model_medical_nursing_control,base.group_user,1,1,1,0
+access_medical_nursing_control_nursing,medical.nursing.control.nursing,model_medical_nursing_control,group_medical_nursing,1,1,1,0
+access_medical_nursing_control_doctor,medical.nursing.control.doctor,model_medical_nursing_control,group_medical_doctor,1,1,1,0
+access_medical_nursing_control_admin,medical.nursing.control.admin,model_medical_nursing_control,group_medical_admin,1,1,1,1
+access_medical_surgical_sheet_user,medical.surgical.sheet.user,model_medical_surgical_sheet,base.group_user,1,1,1,0
+access_medical_surgical_sheet_doctor,medical.surgical.sheet.doctor,model_medical_surgical_sheet,group_medical_doctor,1,1,1,0
+access_medical_surgical_sheet_admin,medical.surgical.sheet.admin,model_medical_surgical_sheet,group_medical_admin,1,1,1,1

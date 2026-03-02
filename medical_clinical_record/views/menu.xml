@@ -24,6 +24,14 @@
         action="medical_episode_action"
         sequence="5"/>
 
+    <!-- Órdenes Médicas -->
+    <menuitem
+        id="menu_medical_order"
+        name="Órdenes Médicas"
+        parent="menu_medical_clinical_root"
+        action="medical_order_action"
+        sequence="10"/>
+
     <!-- Configuración -->
     <menuitem
         id="menu_medical_clinical_config"

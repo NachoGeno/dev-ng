@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vista Formulario -->
+    <record id="medical_order_view_form" model="ir.ui.view">
+        <field name="name">medical.order.form</field>
+        <field name="model">medical.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_request" string="Solicitar"
+                            type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_in_progress" string="En Proceso"
+                            type="object"
+                            invisible="state != 'requested'"/>
+                    <button name="action_report" string="Informar Resultado"
+                            type="object" class="btn-success"
+                            invisible="state not in ('requested', 'in_progress')"/>
+                    <button name="action_cancel" string="Anular"
+                            type="object"
+                            invisible="state in ('reported', 'cancelled')"/>
+                    <button name="action_draft" string="Volver a Borrador"
+                            type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,requested,in_progress,reported"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Solicitud">
+                            <field name="order_type"/>
+                            <field name="priority"/>
+                            <field name="date"/>
+                            <field name="patient_id"/>
+                            <field name="episode_id"
+                                   domain="[('patient_id', '=', patient_id)]"/>
+                            <field name="requesting_doctor_id"/>
+                            <field name="requesting_specialty"/>
+                        </group>
+                        <group string="Ejecución">
+                            <field name="executing_doctor_id"/>
+                            <field name="execution_date"/>
+                            <field name="exam_type"
+                                   invisible="order_type != 'imaging'"/>
+                            <field name="lab_origin"
+                                   invisible="order_type != 'laboratory'"/>
+                            <field name="clinical_record_id" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Solicitud" name="request">
+                            <group>
+                                <field name="presumptive_diagnosis"
+                                       placeholder="Diagnóstico presuntivo..."/>
+                            </group>
+                            <group>
+                                <field name="description"
+                                       placeholder="Estudios solicitados / Descripción..."/>
+                            </group>
+                        </page>
+
+                        <page string="Resultado / Informe" name="result">
+                            <field name="result"
+                                   placeholder="Resultado o informe del estudio..."/>
+                            <group>
+                                <field name="attachment_ids" widget="many2many_binary"
+                                       string="Archivos Adjuntos"/>
+                            </group>
+                        </page>
+
+                        <page string="Notas" name="notes">
+                            <field name="notes" placeholder="Observaciones..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Vista Lista -->
+    <record id="medical_order_view_list" model="ir.ui.view">
+        <field name="name">medical.order.list</field>
+        <field name="model">medical.order</field>
+        <field name="arch" type="xml">
+            <list decoration-info="state == 'draft'"
+                  decoration-warning="state in ('requested', 'in_progress')"
+                  decoration-success="state == 'reported'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="order_type"/>
+                <field name="priority" decoration-danger="priority == 'emergency'" decoration-warning="priority == 'urgent'"/>
+                <field name="patient_id"/>
+                <field name="episode_id" optional="hide"/>
+                <field name="requesting_doctor_id"/>
+                <field name="executing_doctor_id" optional="hide"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vista Búsqueda -->
+    <record id="medical_order_view_search" model="ir.ui.view">
+        <field name="name">medical.order.search</field>
+        <field name="model">medical.order</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Órdenes Médicas">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="requesting_doctor_id"/>
+                <field name="episode_id"/>
+                <filter string="Laboratorio" name="laboratory" domain="[('order_type', '=', 'laboratory')]"/>
+                <filter string="Imágenes" name="imaging" domain="[('order_type', '=', 'imaging')]"/>
+                <filter string="Interconsulta" name="interconsultation" domain="[('order_type', '=', 'interconsultation')]"/>
+                <filter string="Pendientes" name="pending" domain="[('state', 'in', ('draft', 'requested', 'in_progress'))]"/>
+                <filter string="Informadas" name="reported" domain="[('state', '=', 'reported')]"/>
+                <filter string="Urgentes" name="urgent" domain="[('priority', 'in', ('urgent', 'emergency'))]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Acción -->
+    <record id="medical_order_action" model="ir.actions.act_window">
+        <field name="name">Órdenes Médicas</field>
+        <field name="res_model">medical.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear orden médica
+            </p>
+            <p>
+                Solicite estudios de laboratorio, imágenes, interconsultas o procedimientos.
+            </p>
+        </field>
+    </record>
+
+</odoo>

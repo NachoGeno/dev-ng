@@ -31,6 +31,7 @@
         'views/kinesiology_order_views.xml',
         'views/kinesiology_appointment_views.xml',
         'views/kinesiology_submission_views.xml',
+        'views/kinesiology_cashbox_views.xml',
         'views/medical_agenda_views.xml',
         'wizard/kinesiology_generate_wizard_views.xml',
         'views/menu.xml',

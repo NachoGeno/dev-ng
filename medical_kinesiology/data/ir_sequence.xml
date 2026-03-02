@@ -21,5 +21,19 @@
             <field name="prefix">PK-</field>
             <field name="padding">5</field>
         </record>
+
+        <record id="seq_kinesiology_cashbox_line" model="ir.sequence">
+            <field name="name">Movimiento Caja Plus</field>
+            <field name="code">kinesiology.cashbox.line</field>
+            <field name="prefix">CP-</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_kinesiology_cashbox_closing" model="ir.sequence">
+            <field name="name">Cierre Caja Plus</field>
+            <field name="code">kinesiology.cashbox.closing</field>
+            <field name="prefix">CC-</field>
+            <field name="padding">5</field>
+        </record>
     </data>
 </odoo>

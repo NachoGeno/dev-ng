@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'ExtraNet - Pacientes',
-    'version': '1.1.2',
+    'version': '1.2.0',
     'category': 'Extra Tools',
     'summary': 'Portal y gestión de pacientes',
     'description': """
@@ -15,6 +15,7 @@
         'medical_prestadora',
     ],
     'data': [
+        'security/ir.model.access.csv',
         'views/res_partner_patient_views.xml',
         'views/patient_menu.xml',
         'views/patient_portal.xml',

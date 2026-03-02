@@ -8,27 +8,101 @@
         <field name="priority">40</field>
         <field name="arch" type="xml">
             <xpath expr="//notebook/page[1]" position="before">
+
+                <!-- ============================== -->
+                <!-- Pestaña: Datos de Paciente     -->
+                <!-- ============================== -->
                 <page string="Datos de Paciente" name="medical_patient_data"
                       invisible="not is_patient">
                     <group>
                         <group string="Identificación">
+                            <field name="patient_document_type"/>
+                            <field name="patient_document_number"/>
+                            <field name="patient_cuil"/>
                             <field name="patient_birth_date"/>
+                            <field name="patient_civil_status"/>
+                            <field name="patient_nationality_id"/>
                         </group>
-                        <group string="Obra Social">
+                        <group string="Información Médica">
+                            <field name="patient_blood_type"/>
+                            <field name="patient_data_incomplete"/>
+                        </group>
+                    </group>
+                </page>
+
+                <!-- ============================== -->
+                <!-- Pestaña: Coberturas            -->
+                <!-- ============================== -->
+                <page string="Coberturas" name="medical_patient_insurance"
+                      invisible="not is_patient">
+                    <field name="insurance_ids" editable="bottom">
+                        <list editable="bottom">
+                            <field name="prestadora_id"/>
+                            <field name="plan"/>
+                            <field name="affiliate_number"/>
+                            <field name="is_primary"/>
+                            <field name="verified"/>
+                            <field name="verification_date"/>
+                            <field name="notes"/>
+                        </list>
+                    </field>
+                    <group string="Cobertura Legacy (migración pendiente)"
+                           invisible="not patient_prestadora_id">
+                        <group>
                             <field name="patient_prestadora_id"/>
                             <field name="patient_prestadora_plan"/>
                             <field name="patient_prestadora_number"/>
                         </group>
                     </group>
-                    <group>
-                        <group string="Emergencia">
+                </page>
+
+                <!-- ============================== -->
+                <!-- Pestaña: Familiares            -->
+                <!-- ============================== -->
+                <page string="Familiares" name="medical_patient_family"
+                      invisible="not is_patient">
+                    <field name="family_ids" editable="bottom">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="document_number"/>
+                            <field name="birth_date"/>
+                            <field name="relationship"/>
+                            <field name="phone"/>
+                            <field name="is_emergency_contact"/>
+                            <field name="related_partner_id"/>
+                        </list>
+                    </field>
+                    <group string="Contacto de Emergencia Legacy (migración pendiente)"
+                           invisible="not patient_emergency_contact">
+                        <group>
                             <field name="patient_emergency_contact"/>
                             <field name="patient_emergency_phone"/>
                         </group>
-                        <group>
+                    </group>
+                </page>
+
+                <!-- ============================== -->
+                <!-- Pestaña: Datos Complementarios -->
+                <!-- ============================== -->
+                <page string="Datos Complementarios" name="medical_patient_complementary"
+                      invisible="not is_patient">
+                    <group>
+                        <group string="Situación Personal">
+                            <field name="patient_employment_status"/>
+                            <field name="patient_occupation"/>
+                            <field name="patient_education_level"/>
+                            <field name="patient_is_literate"/>
+                        </group>
+                        <group string="Empleador">
+                            <field name="patient_employer_name"/>
+                            <field name="patient_employer_phone"/>
+                            <field name="patient_employer_address"/>
+                            <field name="patient_employer_cuit"/>
+                            <field name="patient_employer_email"/>
                         </group>
                     </group>
                 </page>
+
             </xpath>
 
             <!-- Ocultar campos innecesarios para pacientes -->

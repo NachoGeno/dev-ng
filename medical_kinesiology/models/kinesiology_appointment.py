@@ -79,7 +79,20 @@ class KinesiologyAppointment(models.Model):
     notes = fields.Text('Observaciones')
     cancellation_reason = fields.Text('Motivo Cancelación')
 
+    # ─── Plus ─────────────────────────────────────────────────────
+    cashbox_line_ids = fields.One2many(
+        'kinesiology.cashbox.line', 'appointment_id', string='Plus Cobrados',
+    )
+    has_plus = fields.Boolean(
+        'Plus Cobrado', compute='_compute_has_plus', store=True,
+    )
+
     # ─── Computed ───────────────────────────────────────────────────
+
+    @api.depends('cashbox_line_ids')
+    def _compute_has_plus(self):
+        for rec in self:
+            rec.has_plus = bool(rec.cashbox_line_ids)
 
     @api.depends('appointment_date', 'appointment_time')
     def _compute_datetime(self):
@@ -219,3 +232,21 @@ class KinesiologyAppointment(models.Model):
                 'Orden %s finalizada automáticamente (sesiones completadas).',
                 order.name,
             )
+
+    def action_charge_plus(self):
+        """Abre formulario de movimiento de caja prellenado con datos del turno."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Cobrar Plus',
+            'res_model': 'kinesiology.cashbox.line',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_move_type': 'income',
+                'default_origin': 'differential',
+                'default_patient_id': self.patient_id.id,
+                'default_appointment_id': self.id,
+                'default_concept': f'Plus sesión {self.session_number} - {self.patient_id.name}',
+            },
+        }

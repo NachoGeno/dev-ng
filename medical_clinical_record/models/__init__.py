@@ -11,6 +11,9 @@ from . import medical_evolution
 from . import medical_vital_signs
 from . import medical_diagnosis
 from . import medical_indication
+from . import medical_order
 from . import medical_appointment_inherit
+from . import medical_nursing_sheet
+from . import medical_surgical_sheet
 from . import medical_clinical_record
 from . import medical_patient_event

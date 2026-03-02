@@ -103,6 +103,7 @@ class KinesiologyWeeklyController(http.Controller):
             grid[key].append({
                 'id': apt.id,
                 'patient_name': apt.patient_id.name or '',
+                'patient_id': apt.patient_id.id,
                 'prestadora': apt.prestadora_id.name or '',
                 'service': apt.service_id.name or '',
                 'diagnosis': apt.order_id.diagnosis or '',
@@ -111,6 +112,7 @@ class KinesiologyWeeklyController(http.Controller):
                 'session_number': apt.session_number,
                 'order_id': apt.order_id.id,
                 'order_name': apt.order_id.name,
+                'has_plus': apt.has_plus,
             })
 
         # Determinar qué días tiene agenda (para marcar celdas activas)
@@ -389,7 +391,27 @@ class KinesiologyWeeklyController(http.Controller):
         if query:
             domain.append(('name', 'ilike', query))
         patients = request.env['res.partner'].search(domain, limit=20)
-        return [{'id': p.id, 'name': p.name} for p in patients]
+        return [{
+            'id': p.id,
+            'name': p.name,
+            'dni': p.patient_document_number or '',
+            'prestadora': p.patient_prestadora_id.name if p.patient_prestadora_id else '',
+            'prestadora_plan': p.patient_prestadora_plan or '',
+            'prestadora_number': p.patient_prestadora_number or '',
+            'phone': p.phone or '',
+        } for p in patients]
+
+    @http.route('/kinesiology/weekly/patient_insurance', type='json', auth='user')
+    def get_patient_insurance(self, patient_id):
+        """Retorna datos de cobertura del paciente para prellenar la orden."""
+        patient = request.env['res.partner'].browse(int(patient_id))
+        if not patient.exists():
+            return {}
+        return {
+            'prestadora_id': patient.patient_prestadora_id.id if patient.patient_prestadora_id else False,
+            'prestadora_plan': patient.patient_prestadora_plan or '',
+            'prestadora_number': patient.patient_prestadora_number or '',
+        }
 
     @http.route('/kinesiology/weekly/patient_orders', type='json', auth='user')
     def get_patient_orders(self, patient_id, therapist_id):

@@ -16,6 +16,7 @@
                 <field name="prestadora_id" optional="show"/>
                 <field name="order_id" optional="show"/>
                 <field name="location_id" optional="hide"/>
+                <field name="has_plus" widget="boolean" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'reserved'"
                        decoration-success="state == 'done'"
@@ -41,6 +42,9 @@
                     <button name="action_cancel" string="Cancelar"
                             type="object" class="btn-danger"
                             invisible="state in ('done', 'canceled')"/>
+                    <button name="action_charge_plus" string="💲 Cobrar Plus"
+                            type="object" class="btn-warning"
+                            invisible="state not in ('reserved', 'done')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="reserved,done"/>
                 </header>
@@ -67,6 +71,17 @@
                     <notebook>
                         <page string="Observaciones">
                             <field name="notes" placeholder="Observaciones del turno..."/>
+                        </page>
+                        <page string="Plus" name="plus">
+                            <field name="cashbox_line_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="concept"/>
+                                    <field name="user_id"/>
+                                </list>
+                            </field>
                         </page>
                         <page string="Cancelación" invisible="state != 'canceled'">
                             <field name="cancellation_reason" placeholder="Motivo de cancelación..."/>

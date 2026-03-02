@@ -58,6 +58,17 @@ class MedicalEpisodeType(models.Model):
         default=False,
         help='Habilitar sección de registros de enfermería',
     )
+    has_surgery = fields.Boolean(
+        string='Cirugía',
+        default=False,
+        help='Habilitar sección de foja quirúrgica',
+    )
+    is_hospitalization = fields.Boolean(
+        string='Es Internación',
+        default=False,
+        help='Habilitar datos de ingreso: responsable/acompañante, '
+             'consentimiento, asignación de cama',
+    )
 
     # Reglas
     requires_signature = fields.Boolean(

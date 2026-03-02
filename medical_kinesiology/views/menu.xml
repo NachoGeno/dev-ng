@@ -40,6 +40,24 @@
               action="kinesiology_submission_action"
               sequence="30"/>
 
+    <!-- Caja de Plus -->
+    <menuitem id="menu_kinesiology_cashbox"
+              name="Caja de Plus"
+              parent="menu_kinesiology_root"
+              sequence="40"/>
+
+    <menuitem id="menu_kinesiology_cashbox_lines"
+              name="Movimientos"
+              parent="menu_kinesiology_cashbox"
+              action="kinesiology_cashbox_line_action"
+              sequence="5"/>
+
+    <menuitem id="menu_kinesiology_cashbox_closings"
+              name="Cierres de Caja"
+              parent="menu_kinesiology_cashbox"
+              action="kinesiology_cashbox_closing_action"
+              sequence="10"/>
+
     <!-- Configuración -->
     <menuitem id="menu_kinesiology_config"
               name="Configuración"

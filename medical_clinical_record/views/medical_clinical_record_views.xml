@@ -11,6 +11,9 @@
                     <button name="action_new_episode" string="Nuevo Episodio"
                             type="object" class="btn-primary"
                             icon="fa-plus"/>
+                    <button name="action_print_clinical_record" string="Imprimir HC"
+                            type="object" class="btn-secondary"
+                            icon="fa-print"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -26,7 +29,6 @@
                     </div>
                     <group>
                         <group string="Datos del Paciente">
-                            <field name="patient_birth_date"/>
                             <field name="patient_age"/>
                             <field name="patient_sex"/>
                             <field name="patient_blood_type"/>

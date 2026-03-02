@@ -126,6 +126,13 @@ class MedicalClinicalRecord(models.Model):
             'name': f'Episodios - {self.patient_id.name}',
         }
 
+    def action_print_clinical_record(self):
+        """Imprime el PDF de la Historia Clínica completa."""
+        self.ensure_one()
+        return self.env.ref(
+            'medical_clinical_record.action_report_clinical_record'
+        ).report_action(self)
+
     def log_event(self, event_type, summary, description=False, ref_model=False, ref_id=False):
         """Registra un evento en el timeline de la HC."""
         self.ensure_one()

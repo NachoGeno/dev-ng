@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_medical_patient_insurance_user,medical.patient.insurance.user,model_medical_patient_insurance,base.group_user,1,1,1,0
+access_medical_patient_insurance_admin,medical.patient.insurance.admin,model_medical_patient_insurance,base.group_system,1,1,1,1
+access_medical_patient_family_user,medical.patient.family.user,model_medical_patient_family,base.group_user,1,1,1,0
+access_medical_patient_family_admin,medical.patient.family.admin,model_medical_patient_family,base.group_system,1,1,1,1

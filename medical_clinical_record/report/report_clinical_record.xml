@@ -1,0 +1,586 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Report Action -->
+    <record id="action_report_clinical_record" model="ir.actions.report">
+        <field name="name">Historia Clínica Completa</field>
+        <field name="model">medical.clinical.record</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">medical_clinical_record.report_clinical_record_document</field>
+        <field name="report_file">medical_clinical_record.report_clinical_record_document</field>
+        <field name="binding_model_id" search="[('model', '=', 'medical.clinical.record')]"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <!-- Main Template -->
+    <template id="report_clinical_record_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 11px; line-height: 1.4;">
+
+                        <!-- ============ ENCABEZADO HC ============ -->
+                        <div class="text-center" style="margin-bottom: 16px;">
+                            <h2 style="margin-bottom: 4px;">HISTORIA CLÍNICA</h2>
+                            <p style="font-size: 10px; color: #666;">
+                                Documento generado el <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>
+                            </p>
+                        </div>
+
+                        <!-- ============ DATOS DEL PACIENTE ============ -->
+                        <div style="border: 1px solid #333; padding: 10px; margin-bottom: 14px;">
+                            <h4 style="margin: 0 0 8px 0; border-bottom: 1px solid #999; padding-bottom: 4px;">DATOS DEL PACIENTE</h4>
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: top; padding: 2px 4px;">
+                                        <strong>Nombre:</strong> <t t-esc="o.patient_id.name"/>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: top; padding: 2px 4px;">
+                                        <strong>DNI:</strong> <t t-esc="o.patient_id.patient_document_number or '-'"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 2px 4px;">
+                                        <strong>Fecha Nac.:</strong> <t t-if="o.patient_birth_date"><t t-esc="o.patient_birth_date.strftime('%d/%m/%Y')"/></t><t t-else="">-</t>
+                                    </td>
+                                    <td style="padding: 2px 4px;">
+                                        <strong>Edad:</strong> <t t-esc="o.patient_age or '-'"/> años
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 2px 4px;">
+                                        <strong>Sexo:</strong>
+                                        <t t-if="o.patient_sex == 'male'">Masculino</t>
+                                        <t t-elif="o.patient_sex == 'female'">Femenino</t>
+                                        <t t-elif="o.patient_sex == 'other'">Otro</t>
+                                        <t t-else="">-</t>
+                                    </td>
+                                    <td style="padding: 2px 4px;">
+                                        <strong>Grupo Sanguíneo:</strong>
+                                        <t t-if="o.patient_blood_type"><t t-esc="o.patient_blood_type"/></t><t t-else="">-</t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 2px 4px;">
+                                        <strong>Obra Social:</strong> <t t-esc="o.patient_prestadora_id.name or '-'"/>
+                                    </td>
+                                    <td style="padding: 2px 4px;">
+                                        <strong>Domicilio:</strong> <t t-esc="o.patient_id.street or '-'"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- ============ ALERGIAS ============ -->
+                        <t t-set="active_allergies" t-value="o.allergy_ids.filtered(lambda a: a.active)"/>
+                        <div style="margin-bottom: 14px;" t-if="active_allergies">
+                            <h4 style="margin: 0 0 6px 0; border-bottom: 1px solid #999; padding-bottom: 4px; color: #c0392b;">⚠ ALERGIAS</h4>
+                            <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+                                <thead>
+                                    <tr style="background: #f9e2e2;">
+                                        <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Alergia</th>
+                                        <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Tipo</th>
+                                        <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Severidad</th>
+                                        <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Notas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="active_allergies" t-as="allergy">
+                                        <tr>
+                                            <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="allergy.allergen"/></td>
+                                            <td style="padding: 3px 4px; border: 1px solid #ddd;">
+                                                <t t-esc="dict(allergy._fields['reaction_type'].selection).get(allergy.reaction_type, '-') if allergy.reaction_type else '-'"/>
+                                            </td>
+                                            <td style="padding: 3px 4px; border: 1px solid #ddd;">
+                                                <t t-esc="dict(allergy._fields['severity'].selection).get(allergy.severity, '-')"/>
+                                            </td>
+                                            <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="allergy.notes or '-'"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- ============ ANTECEDENTES ============ -->
+                        <t t-if="o.antecedent_ids">
+                            <div style="margin-bottom: 14px;">
+                                <h4 style="margin: 0 0 6px 0; border-bottom: 1px solid #999; padding-bottom: 4px;">ANTECEDENTES</h4>
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+                                    <thead>
+                                        <tr style="background: #f5f5f5;">
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Tipo</th>
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Descripción</th>
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Fecha</th>
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Notas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="o.antecedent_ids" t-as="ant">
+                                            <tr>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="ant.type_id.name or '-'"/></td>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="ant.description"/></td>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-if="ant.date"><t t-esc="ant.date.strftime('%d/%m/%Y')"/></t><t t-else="">-</t></td>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="ant.notes or '-'"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+
+                        <!-- ============ MEDICACIÓN CRÓNICA ============ -->
+                        <t t-set="active_meds" t-value="o.chronic_medication_ids.filtered(lambda m: m.active)"/>
+                        <t t-if="active_meds">
+                            <div style="margin-bottom: 14px;">
+                                <h4 style="margin: 0 0 6px 0; border-bottom: 1px solid #999; padding-bottom: 4px;">MEDICACIÓN CRÓNICA</h4>
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+                                    <thead>
+                                        <tr style="background: #f5f5f5;">
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Medicamento</th>
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Dosis</th>
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Frecuencia</th>
+                                            <th style="padding: 4px; border: 1px solid #ddd; text-align: left;">Notas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="active_meds" t-as="med">
+                                            <tr>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="med.medication"/></td>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="med.dose or '-'"/></td>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="med.frequency or '-'"/></td>
+                                                <td style="padding: 3px 4px; border: 1px solid #ddd;"><t t-esc="med.notes or '-'"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+
+                        <!-- ============ EPISODIOS (cronológico) ============ -->
+                        <t t-set="episodes" t-value="o.episode_ids.sorted(key=lambda e: e.date_start)"/>
+                        <t t-foreach="episodes" t-as="ep">
+                            <div style="border: 1px solid #333; margin-bottom: 16px; page-break-inside: avoid;">
+
+                                <!-- Cabecera del episodio -->
+                                <div style="background: #2c3e50; color: white; padding: 8px 10px;">
+                                    <strong><t t-esc="ep.name"/> — <t t-esc="ep.episode_type_id.name"/></strong>
+                                    <span style="float: right;">
+                                        <t t-esc="ep.date_start.strftime('%d/%m/%Y %H:%M') if ep.date_start else '-'"/>
+                                        <t t-if="ep.date_end"> → <t t-esc="ep.date_end.strftime('%d/%m/%Y %H:%M')"/></t>
+                                    </span>
+                                </div>
+
+                                <div style="padding: 8px 10px;">
+                                    <!-- Info general episodio -->
+                                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+                                        <tr>
+                                            <td style="padding: 2px 4px; width: 50%;"><strong>Profesional:</strong> <t t-esc="ep.doctor_id.name or '-'"/></td>
+                                            <td style="padding: 2px 4px; width: 50%;"><strong>Especialidad:</strong> <t t-esc="ep.specialty_id.name or '-'"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 2px 4px;"><strong>Estado:</strong> <t t-esc="dict(ep._fields['state'].selection).get(ep.state, '-')"/></td>
+                                            <td style="padding: 2px 4px;"><strong>Origen:</strong> <t t-esc="dict(ep._fields['origin_type'].selection).get(ep.origin_type, '-')"/></td>
+                                        </tr>
+                                        <t t-if="ep.reason">
+                                            <tr>
+                                                <td colspan="2" style="padding: 2px 4px;"><strong>Motivo:</strong> <t t-esc="ep.reason"/></td>
+                                            </tr>
+                                        </t>
+                                        <t t-if="ep.main_diagnosis_id">
+                                            <tr>
+                                                <td colspan="2" style="padding: 2px 4px;"><strong>Dx Principal:</strong> <t t-esc="ep.main_diagnosis_id.display_name"/></td>
+                                            </tr>
+                                        </t>
+                                    </table>
+
+                                    <!-- Datos de Ingreso (internación) -->
+                                    <t t-if="ep.is_hospitalization">
+                                        <div style="background: #eef6ff; padding: 6px 8px; margin-bottom: 8px; border-left: 3px solid #3498db;">
+                                            <strong>DATOS DE INGRESO</strong><br/>
+                                            <t t-if="ep.admission_service"><strong>Servicio:</strong> <t t-esc="ep.admission_service"/> · </t>
+                                            <t t-if="ep.resource_id"><strong>Recurso:</strong> <t t-esc="ep.resource_id.name"/> · </t>
+                                            <t t-if="ep.admission_diagnosis"><br/><strong>Dx Ingreso:</strong> <t t-esc="ep.admission_diagnosis"/></t>
+                                            <t t-if="ep.responsible_name"><br/><strong>Responsable:</strong> <t t-esc="ep.responsible_name"/>
+                                                <t t-if="ep.responsible_relationship"> (<t t-esc="dict(ep._fields['responsible_relationship'].selection).get(ep.responsible_relationship, '')"/>)</t>
+                                                <t t-if="ep.responsible_phone"> — Tel: <t t-esc="ep.responsible_phone"/></t>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Evoluciones ── -->
+                                    <t t-set="evolutions" t-value="ep.evolution_ids.sorted(key=lambda e: e.date)"/>
+                                    <t t-if="evolutions">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #8e44ad; border-bottom: 1px solid #ddd; padding-bottom: 2px;">EVOLUCIONES</h5>
+                                            <t t-foreach="evolutions" t-as="evo">
+                                                <div style="margin-bottom: 6px; padding-left: 8px; border-left: 2px solid #8e44ad;">
+                                                    <div style="font-size: 10px; color: #666;">
+                                                        <t t-esc="evo.date.strftime('%d/%m/%Y %H:%M') if evo.date else ''"/>
+                                                        — <t t-esc="dict(evo._fields['evolution_type'].selection).get(evo.evolution_type, '')"/>
+                                                        — <t t-esc="evo.author_id.name"/>
+                                                        <t t-if="evo.state == 'signed'"> ✓ Firmado por <t t-esc="evo.signed_by_id.name or ''"/> (<t t-esc="evo.signature_date.strftime('%d/%m/%Y %H:%M') if evo.signature_date else ''"/>)</t>
+                                                    </div>
+                                                    <div style="margin-top: 2px;">
+                                                        <t t-raw="evo.content"/>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Signos Vitales ── -->
+                                    <t t-set="vitals" t-value="ep.vital_signs_ids.sorted(key=lambda v: v.date)"/>
+                                    <t t-if="vitals">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #e67e22; border-bottom: 1px solid #ddd; padding-bottom: 2px;">SIGNOS VITALES</h5>
+                                            <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd; font-size: 10px;">
+                                                <thead>
+                                                    <tr style="background: #fff3e0;">
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Fecha</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">TA</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">FC</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">FR</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">T°</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">SatO2</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Glucemia</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Dolor</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Registrado</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="vitals" t-as="vs">
+                                                        <tr>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.date.strftime('%d/%m %H:%M') if vs.date else ''"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.blood_pressure_display or '-'"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.heart_rate or '-'"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.respiratory_rate or '-'"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-if="vs.temperature"><t t-esc="'%.1f' % vs.temperature"/>°</t><t t-else="">-</t></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-if="vs.oxygen_saturation"><t t-esc="'%.0f' % vs.oxygen_saturation"/>%</t><t t-else="">-</t></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.glycemia or '-'"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.pain_scale if vs.pain_scale else '-'"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="vs.author_id.name"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Diagnósticos ── -->
+                                    <t t-if="ep.diagnosis_ids">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #c0392b; border-bottom: 1px solid #ddd; padding-bottom: 2px;">DIAGNÓSTICOS</h5>
+                                            <t t-foreach="ep.diagnosis_ids" t-as="dx">
+                                                <div style="padding: 2px 0 2px 8px;">
+                                                    <strong><t t-esc="dict(dx._fields['diagnosis_type'].selection).get(dx.diagnosis_type, '')"/></strong>
+                                                    — <t t-esc="dx.cie10_id.display_name"/>
+                                                    (<t t-esc="dict(dx._fields['certainty'].selection).get(dx.certainty, '')"/>)
+                                                    <t t-if="dx.notes"> — <em><t t-esc="dx.notes"/></em></t>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Indicaciones ── -->
+                                    <t t-set="indications" t-value="ep.indication_ids.sorted(key=lambda i: i.date)"/>
+                                    <t t-if="indications">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #16a085; border-bottom: 1px solid #ddd; padding-bottom: 2px;">INDICACIONES</h5>
+                                            <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd; font-size: 10px;">
+                                                <thead>
+                                                    <tr style="background: #e8f8f5;">
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Fecha</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Tipo</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Detalle</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Estado</th>
+                                                        <th style="padding: 3px; border: 1px solid #ddd;">Autor</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="indications" t-as="ind">
+                                                        <tr>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ind.date.strftime('%d/%m %H:%M') if ind.date else ''"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="dict(ind._fields['indication_type'].selection).get(ind.indication_type, '')"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;">
+                                                                <t t-if="ind.indication_type in ('medication', 'solution')">
+                                                                    <strong><t t-esc="ind.drug_name or ''"/></strong>
+                                                                    <t t-if="ind.dose"> <t t-esc="ind.dose"/></t>
+                                                                    <t t-if="ind.route"> — <t t-esc="dict(ind._fields['route'].selection).get(ind.route, '')"/></t>
+                                                                    <t t-if="ind.frequency"> — <t t-esc="dict(ind._fields['frequency'].selection).get(ind.frequency, '')"/></t>
+                                                                    <t t-if="ind.dilution"> — Dil: <t t-esc="ind.dilution"/></t>
+                                                                    <t t-if="ind.infusion_rate"> — Vel: <t t-esc="ind.infusion_rate"/></t>
+                                                                    <t t-if="ind.description"><br/><t t-esc="ind.description"/></t>
+                                                                </t>
+                                                                <t t-elif="ind.indication_type == 'diet'">
+                                                                    <t t-if="ind.diet_type"><t t-esc="dict(ind._fields['diet_type'].selection).get(ind.diet_type, '')"/> — </t>
+                                                                    <t t-esc="ind.description"/>
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <t t-esc="ind.description"/>
+                                                                </t>
+                                                            </td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="dict(ind._fields['state'].selection).get(ind.state, '')"/></td>
+                                                            <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ind.author_id.name"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Órdenes Médicas ── -->
+                                    <t t-set="orders" t-value="ep.order_ids.sorted(key=lambda o: o.date)"/>
+                                    <t t-if="orders">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #2980b9; border-bottom: 1px solid #ddd; padding-bottom: 2px;">ÓRDENES MÉDICAS</h5>
+                                            <t t-foreach="orders" t-as="order">
+                                                <div style="margin-bottom: 6px; padding-left: 8px; border-left: 2px solid #2980b9;">
+                                                    <div style="font-size: 10px; color: #666;">
+                                                        <strong><t t-esc="order.name"/></strong>
+                                                        — <t t-esc="dict(order._fields['order_type'].selection).get(order.order_type, '')"/>
+                                                        — <t t-esc="dict(order._fields['state'].selection).get(order.state, '')"/>
+                                                        — <t t-esc="order.date.strftime('%d/%m/%Y %H:%M') if order.date else ''"/>
+                                                        <t t-if="order.priority != 'normal'"> — <strong style="color: #e74c3c;"><t t-esc="dict(order._fields['priority'].selection).get(order.priority, '')"/></strong></t>
+                                                    </div>
+                                                    <t t-if="order.requesting_doctor_id">
+                                                        <div style="font-size: 10px;">Solicitante: <t t-esc="order.requesting_doctor_id.name"/></div>
+                                                    </t>
+                                                    <t t-if="order.description">
+                                                        <div><t t-esc="order.description"/></div>
+                                                    </t>
+                                                    <t t-if="order.result and order.state == 'reported'">
+                                                        <div style="background: #f0f9ff; padding: 4px 6px; margin-top: 4px; border: 1px solid #bde0fe;">
+                                                            <strong>Resultado:</strong><br/>
+                                                            <t t-raw="order.result"/>
+                                                            <t t-if="order.executing_doctor_id">
+                                                                <div style="font-size: 10px; color: #666; margin-top: 4px;">
+                                                                    Informado por: <t t-esc="order.executing_doctor_id.name"/>
+                                                                    <t t-if="order.execution_date"> — <t t-esc="order.execution_date.strftime('%d/%m/%Y %H:%M')"/></t>
+                                                                </div>
+                                                            </t>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Enfermería ── -->
+                                    <t t-set="nursing_sheets" t-value="ep.nursing_sheet_ids.filtered(lambda s: s.state != 'cancelled').sorted(key=lambda s: s.date)"/>
+                                    <t t-if="nursing_sheets">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #8e44ad; border-bottom: 1px solid #ddd; padding-bottom: 2px;">ENFERMERÍA</h5>
+                                            <t t-foreach="nursing_sheets" t-as="ns">
+                                                <div style="margin-bottom: 8px; padding-left: 8px; border-left: 2px solid #8e44ad;">
+                                                    <div style="font-size: 10px; color: #666;">
+                                                        <strong>Turno <t t-esc="dict(ns._fields['shift'].selection).get(ns.shift, '')"/></strong>
+                                                        — <t t-esc="ns.date.strftime('%d/%m/%Y %H:%M') if ns.date else ''"/>
+                                                        — Enf.: <t t-esc="ns.nurse_id.name"/>
+                                                        <t t-if="ns.patient_condition">
+                                                            — Estado: <t t-esc="dict(ns._fields['patient_condition'].selection).get(ns.patient_condition, '')"/>
+                                                        </t>
+                                                    </div>
+                                                    <!-- Vías -->
+                                                    <t t-if="ns.peripheral_iv or ns.central_iv or ns.urinary_catheter or ns.nasogastric_tube or ns.oxygen_therapy">
+                                                        <div style="font-size: 10px; margin-top: 2px;">
+                                                            <strong>Dispositivos:</strong>
+                                                            <t t-if="ns.peripheral_iv"> VP (<t t-esc="ns.peripheral_iv_location or '?'"/>)</t>
+                                                            <t t-if="ns.central_iv"> VC (<t t-esc="ns.central_iv_type or '?'"/>)</t>
+                                                            <t t-if="ns.urinary_catheter"> SV</t>
+                                                            <t t-if="ns.nasogastric_tube"> SNG</t>
+                                                            <t t-if="ns.oxygen_therapy"> O2 <t t-esc="ns.oxygen_device or ''"/> <t t-esc="ns.oxygen_flow or ''"/>L/min</t>
+                                                        </div>
+                                                    </t>
+                                                    <!-- Balance hídrico -->
+                                                    <t t-if="ns.total_intake or ns.total_output">
+                                                        <div style="font-size: 10px; margin-top: 2px;">
+                                                            <strong>Balance Hídrico:</strong>
+                                                            Ingresos: <t t-esc="'%.0f' % ns.total_intake"/> ml |
+                                                            Egresos: <t t-esc="'%.0f' % ns.total_output"/> ml |
+                                                            Balance: <strong><t t-esc="'%+.0f' % ns.hydric_balance"/> ml</strong>
+                                                        </div>
+                                                    </t>
+                                                    <!-- Controles -->
+                                                    <t t-set="controls" t-value="ns.control_ids.sorted(key=lambda c: c.datetime)"/>
+                                                    <t t-if="controls">
+                                                        <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 9px;">
+                                                            <thead>
+                                                                <tr style="background: #f3e5f5;">
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">Hora</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">TA</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">FC</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">FR</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">T°</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">SatO2</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">Glic.</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">Conc.</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">Dolor</th>
+                                                                    <th style="padding: 2px 3px; border: 1px solid #ddd;">Obs.</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <t t-foreach="controls" t-as="ctrl">
+                                                                    <tr>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.datetime.strftime('%H:%M') if ctrl.datetime else ''"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.blood_pressure_display or '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.heart_rate or '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.respiratory_rate or '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.temperature or '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.oxygen_saturation or '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.glycemia or '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="dict(ctrl._fields['consciousness'].selection).get(ctrl.consciousness, '-') if ctrl.consciousness else '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.pain_scale if ctrl.pain_scale else '-'"/></td>
+                                                                        <td style="padding: 2px 3px; border: 1px solid #ddd;"><t t-esc="ctrl.observations or ''"/></td>
+                                                                    </tr>
+                                                                </t>
+                                                            </tbody>
+                                                        </table>
+                                                    </t>
+                                                    <!-- Observaciones -->
+                                                    <t t-if="ns.handover_notes">
+                                                        <div style="font-size: 10px; margin-top: 3px;">
+                                                            <strong>Pase de guardia:</strong> <t t-esc="ns.handover_notes"/>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Cirugía ── -->
+                                    <t t-set="surgeries" t-value="ep.surgical_sheet_ids.filtered(lambda s: s.state != 'cancelled').sorted(key=lambda s: s.surgery_date)"/>
+                                    <t t-if="surgeries">
+                                        <div style="margin-bottom: 8px;">
+                                            <h5 style="margin: 0 0 4px 0; color: #c0392b; border-bottom: 1px solid #ddd; padding-bottom: 2px;">CIRUGÍA</h5>
+                                            <t t-foreach="surgeries" t-as="surg">
+                                                <div style="margin-bottom: 8px; padding-left: 8px; border-left: 2px solid #c0392b;">
+                                                    <div style="font-size: 11px;">
+                                                        <strong><t t-esc="surg.name"/></strong>
+                                                        — <t t-esc="surg.surgery_date.strftime('%d/%m/%Y') if surg.surgery_date else ''"/>
+                                                        — <t t-esc="dict(surg._fields['surgery_type'].selection).get(surg.surgery_type, '')"/>
+                                                        — <t t-esc="dict(surg._fields['state'].selection).get(surg.state, '')"/>
+                                                    </div>
+                                                    <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 10px;">
+                                                        <tr>
+                                                            <td style="padding: 2px 4px; width: 50%;"><strong>Cirujano:</strong> <t t-esc="surg.surgeon_id.name or '-'"/></td>
+                                                            <td style="padding: 2px 4px; width: 50%;"><strong>Anestesiólogo:</strong> <t t-esc="surg.anesthesiologist_id.name or '-'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="padding: 2px 4px;"><strong>Anestesia:</strong> <t t-esc="dict(surg._fields['anesthesia_type'].selection).get(surg.anesthesia_type, '-') if surg.anesthesia_type else '-'"/></td>
+                                                            <td style="padding: 2px 4px;"><strong>ASA:</strong> <t t-esc="dict(surg._fields['asa_classification'].selection).get(surg.asa_classification, '-') if surg.asa_classification else '-'"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="padding: 2px 4px;"><strong>Abordaje:</strong> <t t-esc="dict(surg._fields['surgical_approach'].selection).get(surg.surgical_approach, '-') if surg.surgical_approach else '-'"/></td>
+                                                            <td style="padding: 2px 4px;"><strong>Duración:</strong> <t t-esc="'%.0f min' % surg.surgical_duration if surg.surgical_duration else '-'"/></td>
+                                                        </tr>
+                                                        <t t-if="surg.time_incision or surg.time_entry_or">
+                                                            <tr>
+                                                                <td style="padding: 2px 4px;" colspan="2">
+                                                                    <strong>Tiempos:</strong>
+                                                                    <t t-if="surg.time_entry_or"> Ingreso: <t t-esc="surg._float_to_time_str(surg.time_entry_or)"/></t>
+                                                                    <t t-if="surg.time_incision"> | Incisión: <t t-esc="surg._float_to_time_str(surg.time_incision)"/></t>
+                                                                    <t t-if="surg.time_closure"> | Cierre: <t t-esc="surg._float_to_time_str(surg.time_closure)"/></t>
+                                                                    <t t-if="surg.time_exit_or"> | Salida: <t t-esc="surg._float_to_time_str(surg.time_exit_or)"/></t>
+                                                                </td>
+                                                            </tr>
+                                                        </t>
+                                                    </table>
+                                                    <t t-if="surg.preoperative_diagnosis">
+                                                        <div style="font-size: 10px; margin-top: 3px;"><strong>Dx Preoperatorio:</strong> <t t-esc="surg.preoperative_diagnosis"/></div>
+                                                    </t>
+                                                    <t t-if="surg.postoperative_diagnosis">
+                                                        <div style="font-size: 10px;"><strong>Dx Postoperatorio:</strong> <t t-esc="surg.postoperative_diagnosis"/></div>
+                                                    </t>
+                                                    <t t-if="surg.technique_description">
+                                                        <div style="font-size: 10px; margin-top: 3px;"><strong>Técnica:</strong><br/><t t-raw="surg.technique_description"/></div>
+                                                    </t>
+                                                    <t t-if="surg.findings">
+                                                        <div style="font-size: 10px; margin-top: 3px;"><strong>Hallazgos:</strong><br/><t t-raw="surg.findings"/></div>
+                                                    </t>
+                                                    <t t-if="surg.has_biopsy">
+                                                        <div style="font-size: 10px;"><strong>Muestra/Biopsia:</strong> <t t-esc="surg.biopsy_description or '-'"/></div>
+                                                    </t>
+                                                    <t t-if="surg.has_implant">
+                                                        <div style="font-size: 10px;"><strong>Implante:</strong> <t t-esc="surg.implant_description or '-'"/></div>
+                                                    </t>
+                                                    <t t-if="surg.estimated_blood_loss">
+                                                        <div style="font-size: 10px;"><strong>Pérdida sanguínea:</strong> <t t-esc="'%.0f ml' % surg.estimated_blood_loss"/></div>
+                                                    </t>
+                                                    <t t-if="surg.has_complications">
+                                                        <div style="font-size: 10px; color: #c0392b;"><strong>Complicaciones:</strong> <t t-esc="surg.complications or '-'"/></div>
+                                                    </t>
+                                                    <t t-if="surg.drains_placed">
+                                                        <div style="font-size: 10px;"><strong>Drenajes:</strong> <t t-esc="surg.drains_placed"/></div>
+                                                    </t>
+                                                    <t t-if="surg.postoperative_destination">
+                                                        <div style="font-size: 10px;"><strong>Destino:</strong> <t t-esc="dict(surg._fields['postoperative_destination'].selection).get(surg.postoperative_destination, '-')"/></div>
+                                                    </t>
+                                                    <t t-if="surg.postoperative_notes">
+                                                        <div style="font-size: 10px;"><strong>Ind. Postoperatorias:</strong> <t t-esc="surg.postoperative_notes"/></div>
+                                                    </t>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Epicrisis / Alta (internación) ── -->
+                                    <t t-if="ep.is_hospitalization and ep.discharge_type">
+                                        <div style="background: #fef9e7; padding: 6px 8px; margin-top: 6px; border-left: 3px solid #f39c12;">
+                                            <strong>EPICRISIS / ALTA</strong><br/>
+                                            <table style="width: 100%; border-collapse: collapse; margin-top: 4px;">
+                                                <tr>
+                                                    <td style="padding: 2px 4px; width: 50%;"><strong>Tipo Alta:</strong> <t t-esc="dict(ep._fields['discharge_type'].selection).get(ep.discharge_type, '-')"/></td>
+                                                    <td style="padding: 2px 4px; width: 50%;"><strong>Fecha Egreso:</strong> <t t-if="ep.discharge_date"><t t-esc="ep.discharge_date.strftime('%d/%m/%Y %H:%M')"/></t><t t-else="">-</t></td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 2px 4px;"><strong>Días Internación:</strong> <t t-esc="ep.days_hospitalized"/></td>
+                                                    <td style="padding: 2px 4px;">
+                                                        <strong>Dx Egreso:</strong>
+                                                        <t t-esc="ep.discharge_diagnosis_id.display_name or ep.discharge_diagnosis_text or '-'"/>
+                                                    </td>
+                                                </tr>
+                                                <t t-if="ep.transfer_destination">
+                                                    <tr><td colspan="2" style="padding: 2px 4px;"><strong>Destino Derivación:</strong> <t t-esc="ep.transfer_destination"/></td></tr>
+                                                </t>
+                                            </table>
+                                            <t t-if="ep.comorbidities">
+                                                <div style="margin-top: 4px;"><strong>Comorbilidades:</strong> <t t-esc="ep.comorbidities"/></div>
+                                            </t>
+                                            <t t-if="ep.epicrisis_summary">
+                                                <div style="margin-top: 4px;"><strong>Resumen:</strong><br/><t t-raw="ep.epicrisis_summary"/></div>
+                                            </t>
+                                            <t t-if="ep.treatment_plan">
+                                                <div style="margin-top: 4px;"><strong>Plan Terapéutico:</strong> <t t-esc="ep.treatment_plan"/></div>
+                                            </t>
+                                            <t t-if="ep.next_appointment">
+                                                <div style="margin-top: 4px;"><strong>Próximo Control:</strong> <t t-esc="ep.next_appointment"/></div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- Firma del episodio -->
+                                    <t t-if="ep.signed_by_id">
+                                        <div style="margin-top: 8px; text-align: right; font-size: 10px; color: #666;">
+                                            Firmado por: <t t-esc="ep.signed_by_id.name"/>
+                                            <t t-if="ep.signature_date"> — <t t-esc="ep.signature_date.strftime('%d/%m/%Y %H:%M')"/></t>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Sin episodios -->
+                        <t t-if="not o.episode_ids">
+                            <div style="text-align: center; color: #999; padding: 20px;">
+                                No hay episodios registrados.
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

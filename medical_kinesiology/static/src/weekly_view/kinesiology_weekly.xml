@@ -137,9 +137,21 @@
                                                     t-on-click.stop="() => this.changeAppointmentState(apt.id, 'canceled')">
                                                 <i class="fa fa-times me-1"/>Cancelar
                                             </button>
+                                            <button t-att-class="'kw-state-btn ' + (apt.has_plus ? 'kw-state-plus-paid' : 'kw-state-plus')"
+                                                    t-on-click.stop="() => this.openChargePlus(apt)">
+                                                <i t-att-class="'fa me-1 ' + (apt.has_plus ? 'fa-check-circle' : 'fa-dollar')"/>
+                                                <t t-if="apt.has_plus">Plus Cobrado</t>
+                                                <t t-else="">Cobrar Plus</t>
+                                            </button>
                                         </t>
                                         <t t-if="apt.state === 'done'">
                                             <span class="kw-state-done-label"><i class="fa fa-check-circle me-1"/>Turno atendido</span>
+                                            <button t-att-class="'kw-state-btn ' + (apt.has_plus ? 'kw-state-plus-paid' : 'kw-state-plus')"
+                                                    t-on-click.stop="() => this.openChargePlus(apt)">
+                                                <i t-att-class="'fa me-1 ' + (apt.has_plus ? 'fa-check-circle' : 'fa-dollar')"/>
+                                                <t t-if="apt.has_plus">Plus Cobrado</t>
+                                                <t t-else="">Cobrar Plus</t>
+                                            </button>
                                         </t>
                                         <t t-if="apt.state === 'absent'">
                                             <span class="kw-state-absent-label"><i class="fa fa-user-times me-1"/>Paciente ausente</span>
@@ -214,6 +226,30 @@
                                         </div>
                                     </t>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Datos del Paciente -->
+                        <div t-if="state.selectedPatientId" class="kw-patient-card">
+                            <div class="kw-patient-card-row">
+                                <span class="kw-patient-card-label">DNI</span>
+                                <span class="kw-patient-card-value" t-esc="state.patientDni || '—'"/>
+                            </div>
+                            <div class="kw-patient-card-row">
+                                <span class="kw-patient-card-label">Obra Social</span>
+                                <span class="kw-patient-card-value" t-esc="state.patientPrestadora || '—'"/>
+                            </div>
+                            <div class="kw-patient-card-row">
+                                <span class="kw-patient-card-label">Plan</span>
+                                <span class="kw-patient-card-value" t-esc="state.patientPlan || '—'"/>
+                            </div>
+                            <div class="kw-patient-card-row">
+                                <span class="kw-patient-card-label">Nro. Afiliado</span>
+                                <span class="kw-patient-card-value" t-esc="state.patientNumber || '—'"/>
+                            </div>
+                            <div class="kw-patient-card-row">
+                                <span class="kw-patient-card-label">Teléfono</span>
+                                <span class="kw-patient-card-value" t-esc="state.patientPhone || '—'"/>
                             </div>
                         </div>
 

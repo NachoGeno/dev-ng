@@ -86,6 +86,17 @@ class MedicalEpisode(models.Model):
         'medical.appointment',
         string='Turno Origen',
     )
+    occupation_id = fields.Many2one(
+        'medical.resource.occupation',
+        string='Cama / Habitación',
+        tracking=True,
+        help='Ocupación de recurso (cama/habitación) asociada a este episodio',
+    )
+    resource_id = fields.Many2one(
+        related='occupation_id.resource_id',
+        string='Recurso',
+        store=True,
+    )
     reason = fields.Text(
         string='Motivo de Consulta',
     )
@@ -127,6 +138,21 @@ class MedicalEpisode(models.Model):
         'episode_id',
         string='Indicaciones',
     )
+    order_ids = fields.One2many(
+        'medical.order',
+        'episode_id',
+        string='Órdenes Médicas',
+    )
+    nursing_sheet_ids = fields.One2many(
+        'medical.nursing.sheet',
+        'episode_id',
+        string='Hojas de Enfermería',
+    )
+    surgical_sheet_ids = fields.One2many(
+        'medical.surgical.sheet',
+        'episode_id',
+        string='Fojas Quirúrgicas',
+    )
 
     # Secciones habilitadas (desde tipo de episodio)
     has_evolution = fields.Boolean(related='episode_type_id.has_evolution')
@@ -135,6 +161,104 @@ class MedicalEpisode(models.Model):
     has_indications = fields.Boolean(related='episode_type_id.has_indications')
     has_orders = fields.Boolean(related='episode_type_id.has_orders')
     has_nursing = fields.Boolean(related='episode_type_id.has_nursing')
+    has_surgery = fields.Boolean(related='episode_type_id.has_surgery')
+    is_hospitalization = fields.Boolean(related='episode_type_id.is_hospitalization')
+
+    # ── Datos de Ingreso (solo internación) ──
+    admission_service = fields.Char(
+        string='Servicio de Internación',
+        help='Ej: Clínica Médica, Cirugía, UTI, Guardia',
+    )
+    admission_diagnosis = fields.Text(
+        string='Diagnóstico de Ingreso',
+    )
+
+    # Responsable / Acompañante
+    responsible_name = fields.Char(string='Nombre del Responsable')
+    responsible_document = fields.Char(string='DNI Responsable')
+    responsible_relationship = fields.Selection([
+        ('father', 'Padre'),
+        ('mother', 'Madre'),
+        ('son_daughter', 'Hijo/a'),
+        ('spouse', 'Cónyuge'),
+        ('sibling', 'Hermano/a'),
+        ('companion', 'Acompañante'),
+        ('tutor', 'Tutor/a'),
+        ('other', 'Otro'),
+    ], string='Parentesco')
+    responsible_phone = fields.Char(string='Teléfono Responsable')
+    responsible_address = fields.Char(string='Domicilio Responsable')
+
+    # Consentimiento
+    consent_signed = fields.Boolean(
+        string='Consentimiento Firmado',
+        default=False,
+        help='Indica si el paciente/responsable firmó el consentimiento '
+             '(la firma física se adjunta como archivo escaneado)',
+    )
+    consent_attachment_ids = fields.Many2many(
+        'ir.attachment',
+        'medical_episode_consent_rel',
+        'episode_id',
+        'attachment_id',
+        string='Consentimiento Adjunto',
+        help='Escaneo del consentimiento firmado',
+    )
+
+    # ── Epicrisis / Alta (solo internación) ──
+    discharge_date = fields.Datetime(
+        string='Fecha/Hora de Egreso',
+        tracking=True,
+    )
+    discharge_type = fields.Selection([
+        ('medical', 'Alta Médica'),
+        ('voluntary', 'Alta Voluntaria'),
+        ('transfer', 'Derivación / Traslado'),
+        ('death', 'Óbito'),
+        ('escape', 'Fuga'),
+        ('other', 'Otro'),
+    ], string='Tipo de Alta', tracking=True)
+    discharge_diagnosis_id = fields.Many2one(
+        'medical.cie10',
+        string='Diagnóstico de Egreso (CIE-10)',
+    )
+    discharge_diagnosis_text = fields.Text(
+        string='Diagnóstico de Egreso',
+    )
+    comorbidities = fields.Text(
+        string='Comorbilidades',
+        help='Enfermedades concomitantes relevantes durante la internación',
+    )
+    epicrisis_summary = fields.Html(
+        string='Resumen de Epicrisis',
+        help='Resumen de la internación: motivo, evolución, procedimientos, tratamiento',
+    )
+    treatment_plan = fields.Text(
+        string='Plan Terapéutico al Alta',
+        help='Indicaciones, medicación, dieta, cuidados al alta',
+    )
+    next_appointment = fields.Text(
+        string='Próximo Control',
+        help='Fecha y lugar del próximo control, estudios pendientes',
+    )
+    transfer_destination = fields.Char(
+        string='Destino de Derivación',
+        help='Institución o servicio al que se deriva (solo si Tipo Alta = Derivación)',
+    )
+    days_hospitalized = fields.Integer(
+        string='Días de Internación',
+        compute='_compute_days_hospitalized',
+    )
+
+    @api.depends('date_start', 'discharge_date', 'date_end')
+    def _compute_days_hospitalized(self):
+        for rec in self:
+            end = rec.discharge_date or rec.date_end
+            if rec.date_start and end:
+                delta = end - rec.date_start
+                rec.days_hospitalized = max(delta.days, 1)
+            else:
+                rec.days_hospitalized = 0
 
     # Datos del paciente (para mostrar en el episodio)
     patient_age = fields.Integer(related='patient_id.patient_age', string='Edad')
@@ -250,14 +374,31 @@ class MedicalEpisode(models.Model):
         for rec in self:
             if rec.state != 'signed':
                 raise UserError('Solo se pueden cerrar episodios firmados.')
+            # Validar epicrisis para internación
+            if rec.is_hospitalization:
+                if not rec.discharge_type:
+                    raise UserError(
+                        'Debe completar el Tipo de Alta en la pestaña '
+                        '"Epicrisis / Alta" antes de cerrar el episodio.'
+                    )
+                if not rec.discharge_date:
+                    rec.discharge_date = fields.Datetime.now()
             rec.write({
                 'state': 'closed',
                 'date_end': fields.Datetime.now(),
             })
+            # Log en HC
+            desc = f'Diagnóstico principal: {rec.main_diagnosis_id.display_name or "-"}'
+            if rec.is_hospitalization:
+                desc += (
+                    f'\nTipo alta: {dict(rec._fields["discharge_type"].selection).get(rec.discharge_type, "-")}'
+                    f'\nDías internación: {rec.days_hospitalized}'
+                    f'\nDx egreso: {rec.discharge_diagnosis_id.display_name or rec.discharge_diagnosis_text or "-"}'
+                )
             rec._log_event(
                 'episode_closed',
                 f'Episodio cerrado - {rec.name}',
-                f'Diagnóstico principal: {rec.main_diagnosis_id.display_name or "-"}',
+                desc,
             )
 
     def action_cancel(self):
@@ -271,3 +412,11 @@ class MedicalEpisode(models.Model):
             if rec.state != 'cancelled':
                 raise UserError('Solo se pueden reabrir episodios anulados.')
             rec.write({'state': 'draft'})
+
+    def action_print_clinical_record(self):
+        """Imprime el PDF de la HC completa del paciente."""
+        self.ensure_one()
+        cr = self._ensure_clinical_record()
+        return self.env.ref(
+            'medical_clinical_record.action_report_clinical_record'
+        ).report_action(cr)

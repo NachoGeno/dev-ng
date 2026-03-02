@@ -193,6 +193,29 @@ export class KinesiologyWeekly extends Component {
             .kw-state-done-label { font-size: 0.75rem; color: #10B981; font-weight: 500; }
             .kw-state-absent-label { font-size: 0.75rem; color: #F59E0B; font-weight: 500; }
             .kw-state-cancel-label { font-size: 0.75rem; color: #EF4444; font-weight: 500; }
+            .kw-state-plus {
+                background: rgba(234,179,8,0.15); color: #EAB308;
+            }
+            .kw-state-plus:hover { background: rgba(234,179,8,0.3); }
+            .kw-state-plus-paid {
+                background: rgba(16,185,129,0.2); color: #10B981;
+            }
+            .kw-state-plus-paid:hover { background: rgba(16,185,129,0.35); }
+
+            /* ── Patient Card ── */
+            .kw-patient-card {
+                background: ${subtle}; border: 1px solid ${brd}; border-radius: 10px;
+                padding: 10px 14px; margin-bottom: 12px;
+                display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
+            }
+            .kw-patient-card-row {
+                display: flex; justify-content: space-between; align-items: center;
+                font-size: 0.8rem; padding: 2px 0;
+            }
+            .kw-patient-card-label {
+                font-weight: 600; opacity: 0.55; text-transform: uppercase; font-size: 0.68rem;
+            }
+            .kw-patient-card-value { font-weight: 500; }
 
             /* ── Empty State ── */
             .kw-empty-state {
@@ -540,6 +563,29 @@ export class KinesiologyWeekly extends Component {
         }
     }
 
+    async openChargePlus(apt) {
+        this.state.showSlotModal = false;
+        await this.actionService.doAction({
+            type: "ir.actions.act_window",
+            name: "Cobrar Plus",
+            res_model: "kinesiology.cashbox.line",
+            view_mode: "form",
+            views: [[false, "form"]],
+            target: "new",
+            context: {
+                default_move_type: "income",
+                default_origin: "differential",
+                default_patient_id: apt.patient_id,
+                default_appointment_id: apt.id,
+                default_concept: `Plus sesión ${apt.session_number} - ${apt.patient_name}`,
+            },
+        }, {
+            onClose: async () => {
+                await this._loadWeekData();
+            },
+        });
+    }
+
     canAddToSlot() {
         return this.state.slotModalAppointments.length < this.state.concurrentCapacity;
     }
@@ -585,6 +631,11 @@ export class KinesiologyWeekly extends Component {
         this.state.patientSearch = patient.name;
         this.state.patients = [];
         this.state.selectedOrderId = null;
+        this.state.patientDni = patient.dni || '';
+        this.state.patientPrestadora = patient.prestadora || '';
+        this.state.patientPlan = patient.prestadora_plan || '';
+        this.state.patientNumber = patient.prestadora_number || '';
+        this.state.patientPhone = patient.phone || '';
         // Load patient orders
         const orders = await rpc("/kinesiology/weekly/patient_orders", {
             patient_id: patient.id,
@@ -634,6 +685,16 @@ export class KinesiologyWeekly extends Component {
     async openCreateOrderForm() {
         this.state.showCreateModal = false;
         const self = this;
+        // Fetch patient insurance data so the order form opens pre-filled
+        let patientCtx = {};
+        if (this.state.selectedPatientId) {
+            try {
+                const pData = await rpc("/kinesiology/weekly/patient_insurance", {
+                    patient_id: this.state.selectedPatientId,
+                });
+                patientCtx = pData || {};
+            } catch (_e) { /* ignore */ }
+        }
         await this.actionService.doAction({
             type: "ir.actions.act_window",
             res_model: "kinesiology.order",
@@ -644,6 +705,9 @@ export class KinesiologyWeekly extends Component {
                 default_patient_id: this.state.selectedPatientId,
                 default_therapist_id: this.state.selectedTherapistId,
                 default_is_doctor: true,
+                default_prestadora_id: patientCtx.prestadora_id || false,
+                default_prestadora_plan: patientCtx.prestadora_plan || '',
+                default_prestadora_number: patientCtx.prestadora_number || '',
             },
         }, {
             onClose: async () => {

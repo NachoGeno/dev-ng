@@ -5,30 +5,100 @@ from odoo import models, fields, api
 class ResPartner(models.Model):
     _inherit = 'res.partner'
 
-    # Datos de identificación
+    # ── Identificación ──
     patient_birth_date = fields.Date('Fecha de Nacimiento')
-    
-    # Datos de obra social
+    patient_document_type = fields.Selection([
+        ('dni', 'DNI'),
+        ('passport', 'Pasaporte'),
+        ('lc', 'Libreta Cívica'),
+        ('le', 'Libreta de Enrolamiento'),
+        ('ci_ext', 'CI Extranjera'),
+    ], string='Tipo Documento')
+    patient_document_number = fields.Char('Nro Documento')
+    patient_cuil = fields.Char('CUIL', size=13)
+    patient_civil_status = fields.Selection([
+        ('single', 'Soltero/a'),
+        ('married', 'Casado/a'),
+        ('divorced', 'Divorciado/a'),
+        ('widowed', 'Viudo/a'),
+        ('cohabiting', 'Unión de Hecho'),
+        ('other', 'Otro'),
+    ], string='Estado Civil')
+    patient_nationality_id = fields.Many2one(
+        'res.country',
+        string='Nacionalidad',
+    )
+    patient_data_incomplete = fields.Boolean(
+        'Datos Incompletos',
+        default=False,
+        help='Marcar si faltan datos del paciente por completar',
+    )
+
+    # ── Obra social (legacy — mantener por retrocompatibilidad) ──
     patient_prestadora_id = fields.Many2one(
-        'medical.prestadora', 
-        string='Obra Social/Prepaga'
+        'medical.prestadora',
+        string='Obra Social/Prepaga',
     )
     patient_prestadora_plan = fields.Char('Plan')
     patient_prestadora_number = fields.Char('Número de Afiliado')
-    
-    # Contacto de emergencia
+
+    # ── Coberturas múltiples ──
+    insurance_ids = fields.One2many(
+        'medical.patient.insurance',
+        'patient_id',
+        string='Coberturas',
+    )
+
+    # ── Contacto de emergencia (legacy) ──
     patient_emergency_contact = fields.Char('Contacto de Emergencia')
     patient_emergency_phone = fields.Char('Teléfono de Emergencia')
-    
-    # Información médica
+
+    # ── Familiares / Contactos ──
+    family_ids = fields.One2many(
+        'medical.patient.family',
+        'patient_id',
+        string='Familiares',
+    )
+
+    # ── Información médica ──
     patient_blood_type = fields.Selection([
         ('a+', 'A+'), ('a-', 'A-'),
         ('b+', 'B+'), ('b-', 'B-'),
         ('ab+', 'AB+'), ('ab-', 'AB-'),
-        ('o+', 'O+'), ('o-', 'O-')
+        ('o+', 'O+'), ('o-', 'O-'),
     ], string='Grupo Sanguíneo')
     patient_allergies = fields.Text('Alergias')
-    
+
+    # ── Datos complementarios ──
+    patient_employment_status = fields.Selection([
+        ('employed', 'Empleado/a'),
+        ('unemployed', 'Desempleado/a'),
+        ('retired', 'Jubilado/a'),
+        ('pensioner', 'Pensionado/a'),
+        ('student', 'Estudiante'),
+        ('homemaker', 'Ama de Casa'),
+        ('self_employed', 'Autónomo/a'),
+        ('other', 'Otro'),
+    ], string='Situación Laboral')
+    patient_occupation = fields.Char('Ocupación Habitual')
+    patient_education_level = fields.Selection([
+        ('none', 'Ninguno'),
+        ('primary_incomplete', 'Primario Incompleto'),
+        ('primary_complete', 'Primario Completo'),
+        ('secondary_incomplete', 'Secundario Incompleto'),
+        ('secondary_complete', 'Secundario Completo'),
+        ('tertiary', 'Terciario'),
+        ('university_incomplete', 'Universitario Incompleto'),
+        ('university_complete', 'Universitario Completo'),
+        ('postgraduate', 'Posgrado'),
+    ], string='Nivel de Instrucción')
+    patient_is_literate = fields.Boolean('Alfabeto', default=True)
+    patient_employer_name = fields.Char('Empleador')
+    patient_employer_phone = fields.Char('Teléfono Empleador')
+    patient_employer_address = fields.Char('Dirección Empleador')
+    patient_employer_cuit = fields.Char('CUIT Empleador')
+    patient_employer_email = fields.Char('Email Empleador')
+
     @api.model
     def _get_default_afip_responsibility_type(self):
         """Set Consumidor Final as default for patients"""
@@ -36,7 +106,7 @@ class ResPartner(models.Model):
             ('code', '=', '5')
         ], limit=1)
         return consumidor_final.id if consumidor_final else False
-    
+
     @api.model_create_multi
     def create(self, vals_list):
         """Override create to set default AFIP responsibility for patients"""

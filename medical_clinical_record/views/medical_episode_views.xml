@@ -26,6 +26,9 @@
                     <button name="action_draft" string="Volver a Borrador"
                             type="object"
                             invisible="state != 'cancelled'"/>
+                    <button name="action_print_clinical_record" string="Imprimir HC"
+                            type="object" class="btn-secondary"
+                            icon="fa-print"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,in_progress,awaiting_signature,signed,closed"/>
                 </header>
@@ -45,6 +48,11 @@
                             <field name="origin_type"/>
                             <field name="appointment_id"
                                    invisible="origin_type != 'appointment'"/>
+                            <field name="occupation_id"
+                                   invisible="not is_hospitalization"
+                                   context="{'default_patient_id': patient_id, 'default_occupation_type': 'internacion'}"/>
+                            <field name="resource_id"
+                                   invisible="not is_hospitalization"/>
                         </group>
                         <group string="Profesional">
                             <field name="doctor_id"/>
@@ -70,7 +78,37 @@
                         </group>
                     </group>
 
+                    <field name="is_hospitalization" invisible="1"/>
+
                     <notebook>
+                        <!-- Datos de Ingreso (solo internación) -->
+                        <page string="Datos de Ingreso" name="admission_data"
+                              invisible="not is_hospitalization">
+                            <group>
+                                <group string="Ingreso">
+                                    <field name="admission_service"/>
+                                    <field name="admission_diagnosis"
+                                           placeholder="Diagnóstico de ingreso..."/>
+                                </group>
+                                <group string="Consentimiento">
+                                    <field name="consent_signed"/>
+                                    <field name="consent_attachment_ids" widget="many2many_binary"
+                                           string="Adjunto escaneado"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Responsable / Acompañante">
+                                    <field name="responsible_name"/>
+                                    <field name="responsible_document"/>
+                                    <field name="responsible_relationship"/>
+                                </group>
+                                <group string="Contacto del Responsable">
+                                    <field name="responsible_phone"/>
+                                    <field name="responsible_address"/>
+                                </group>
+                            </group>
+                        </page>
+
                         <!-- Evoluciones -->
                         <page string="Evoluciones" name="evolutions"
                               invisible="not has_evolution">
@@ -161,14 +199,476 @@
                               invisible="not has_indications">
                             <field name="indication_ids" nolabel="1"
                                    context="{'default_patient_id': patient_id}">
-                                <list editable="bottom">
+                                <list decoration-muted="state in ('suspended', 'cancelled')"
+                                      decoration-success="state == 'completed'">
                                     <field name="patient_id" column_invisible="1"/>
+                                    <field name="priority" decoration-danger="priority == 'urgent'"/>
                                     <field name="indication_type"/>
+                                    <field name="drug_name" optional="show"/>
+                                    <field name="dose" optional="show"/>
+                                    <field name="route" optional="hide"/>
+                                    <field name="frequency" optional="hide"/>
                                     <field name="description"/>
                                     <field name="date"/>
-                                    <field name="valid_until"/>
+                                    <field name="valid_until" optional="hide"/>
                                     <field name="state"/>
                                     <field name="author_id"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_suspend" string="Suspender"
+                                                type="object"
+                                                invisible="state != 'active'"
+                                                class="btn-warning"/>
+                                        <button name="action_complete" string="Cumplida"
+                                                type="object"
+                                                invisible="state != 'active'"
+                                                class="btn-success"/>
+                                        <button name="action_cancel" string="Anular"
+                                                type="object"
+                                                invisible="state in ('completed', 'cancelled')"/>
+                                        <button name="action_reactivate" string="Reactivar"
+                                                type="object"
+                                                invisible="state not in ('suspended', 'cancelled')"/>
+                                        <field name="state" widget="statusbar"/>
+                                    </header>
+                                    <sheet>
+                                        <group>
+                                            <group string="Indicación">
+                                                <field name="indication_type"/>
+                                                <field name="priority"/>
+                                                <field name="date"/>
+                                                <field name="valid_until"/>
+                                                <field name="author_id"/>
+                                                <field name="patient_id" invisible="1"/>
+                                            </group>
+                                            <group string="Medicación"
+                                                   invisible="indication_type not in ('medication', 'solution')">
+                                                <field name="drug_name"/>
+                                                <field name="dose"/>
+                                                <field name="route"/>
+                                                <field name="frequency"/>
+                                                <field name="frequency_other"
+                                                       invisible="frequency != 'other'"/>
+                                                <field name="dilution"
+                                                       invisible="indication_type != 'solution'"/>
+                                                <field name="infusion_rate"
+                                                       invisible="indication_type != 'solution'"/>
+                                            </group>
+                                            <group string="Dieta"
+                                                   invisible="indication_type != 'diet'">
+                                                <field name="diet_type"/>
+                                            </group>
+                                        </group>
+                                        <group>
+                                            <field name="description"
+                                                   placeholder="Descripción de la indicación..."/>
+                                        </group>
+                                        <group invisible="state != 'suspended'">
+                                            <group string="Suspensión">
+                                                <field name="suspended_date"/>
+                                                <field name="suspended_by_id"/>
+                                                <field name="suspension_reason"/>
+                                            </group>
+                                        </group>
+                                        <group>
+                                            <field name="notes" placeholder="Observaciones..."/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+
+                        <!-- Enfermería -->
+                        <page string="Enfermería" name="nursing"
+                              invisible="not has_nursing">
+                            <field name="nursing_sheet_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list decoration-muted="state == 'cancelled'"
+                                      decoration-success="state == 'closed'">
+                                    <field name="date"/>
+                                    <field name="shift"/>
+                                    <field name="nurse_id"/>
+                                    <field name="patient_condition"/>
+                                    <field name="hydric_balance"/>
+                                    <field name="state"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_start" string="Iniciar Turno"
+                                                type="object" class="btn-primary"
+                                                invisible="state != 'draft'"/>
+                                        <button name="action_close" string="Cerrar Turno"
+                                                type="object" class="btn-success"
+                                                invisible="state != 'in_progress'"/>
+                                        <button name="action_cancel" string="Anular"
+                                                type="object"
+                                                invisible="state in ('closed', 'cancelled')"/>
+                                        <field name="state" widget="statusbar"/>
+                                    </header>
+                                    <sheet>
+                                        <group>
+                                            <group string="Turno">
+                                                <field name="date"/>
+                                                <field name="shift"/>
+                                                <field name="nurse_id"/>
+                                                <field name="episode_id" invisible="1"/>
+                                                <field name="patient_id" invisible="1"/>
+                                            </group>
+                                            <group string="Evaluación Inicial">
+                                                <field name="patient_condition"/>
+                                                <field name="consciousness_level"/>
+                                                <field name="pain_assessment"/>
+                                                <field name="mobility"/>
+                                                <field name="fall_risk"/>
+                                            </group>
+                                        </group>
+
+                                        <notebook>
+                                            <!-- Controles periódicos -->
+                                            <page string="Controles" name="controls">
+                                                <field name="control_ids" nolabel="1">
+                                                    <list editable="bottom">
+                                                        <field name="datetime"/>
+                                                        <field name="systolic_bp"/>
+                                                        <field name="diastolic_bp"/>
+                                                        <field name="heart_rate"/>
+                                                        <field name="respiratory_rate"/>
+                                                        <field name="temperature"/>
+                                                        <field name="oxygen_saturation"/>
+                                                        <field name="glycemia"/>
+                                                        <field name="consciousness"/>
+                                                        <field name="pain_scale"/>
+                                                        <field name="intake_ml"/>
+                                                        <field name="output_ml"/>
+                                                        <field name="nurse_id"/>
+                                                    </list>
+                                                </field>
+                                            </page>
+
+                                            <!-- Vías y dispositivos -->
+                                            <page string="Vías / Dispositivos" name="devices">
+                                                <group>
+                                                    <group string="Accesos Vasculares">
+                                                        <field name="peripheral_iv"/>
+                                                        <field name="peripheral_iv_location"
+                                                               invisible="not peripheral_iv"/>
+                                                        <field name="central_iv"/>
+                                                        <field name="central_iv_type"
+                                                               invisible="not central_iv"/>
+                                                    </group>
+                                                    <group string="Sondas y Oxígeno">
+                                                        <field name="urinary_catheter"/>
+                                                        <field name="nasogastric_tube"/>
+                                                        <field name="oxygen_therapy"/>
+                                                        <field name="oxygen_device"
+                                                               invisible="not oxygen_therapy"/>
+                                                        <field name="oxygen_flow"
+                                                               invisible="not oxygen_therapy"/>
+                                                    </group>
+                                                </group>
+                                                <group>
+                                                    <field name="drains"
+                                                           placeholder="Drenajes, ostomías..."/>
+                                                    <field name="other_devices"
+                                                           placeholder="Otros dispositivos..."/>
+                                                </group>
+                                            </page>
+
+                                            <!-- Balance Hídrico -->
+                                            <page string="Balance Hídrico" name="balance">
+                                                <group>
+                                                    <group string="Ingresos">
+                                                        <field name="intake_iv"/>
+                                                        <field name="intake_oral"/>
+                                                        <field name="intake_other"/>
+                                                        <field name="total_intake"/>
+                                                    </group>
+                                                    <group string="Egresos">
+                                                        <field name="output_urine"/>
+                                                        <field name="output_drain"/>
+                                                        <field name="output_vomit"/>
+                                                        <field name="output_other"/>
+                                                        <field name="total_output"/>
+                                                    </group>
+                                                </group>
+                                                <group>
+                                                    <field name="hydric_balance"/>
+                                                </group>
+                                            </page>
+
+                                            <!-- Cuidados -->
+                                            <page string="Cuidados" name="care">
+                                                <group>
+                                                    <group string="Evaluación de Piel">
+                                                        <field name="skin_assessment"/>
+                                                        <field name="skin_notes"
+                                                               invisible="skin_assessment not in ('redness', 'wound', 'ulcer')"/>
+                                                    </group>
+                                                    <group string="Prevención">
+                                                        <field name="position_changes"/>
+                                                    </group>
+                                                </group>
+                                            </page>
+
+                                            <!-- Observaciones -->
+                                            <page string="Observaciones" name="obs">
+                                                <field name="observations"
+                                                       placeholder="Observaciones y novedades del turno..."/>
+                                                <separator string="Pase de Guardia"/>
+                                                <field name="handover_notes"
+                                                       placeholder="Información para el siguiente turno..."/>
+                                            </page>
+                                        </notebook>
+                                    </sheet>
+                                    <chatter/>
+                                </form>
+                            </field>
+                        </page>
+
+                        <!-- Cirugía -->
+                        <page string="Cirugía" name="surgery"
+                              invisible="not has_surgery">
+                            <field name="surgical_sheet_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list decoration-muted="state == 'cancelled'"
+                                      decoration-success="state == 'completed'">
+                                    <field name="name"/>
+                                    <field name="surgery_date"/>
+                                    <field name="surgery_type"/>
+                                    <field name="surgeon_id"/>
+                                    <field name="anesthesia_type"/>
+                                    <field name="surgical_duration" widget="float_time"/>
+                                    <field name="state"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_schedule" string="Programar"
+                                                type="object" class="btn-primary"
+                                                invisible="state != 'draft'"/>
+                                        <button name="action_start" string="Iniciar Cirugía"
+                                                type="object" class="btn-primary"
+                                                invisible="state not in ('draft', 'scheduled')"/>
+                                        <button name="action_complete" string="Completar"
+                                                type="object" class="btn-success"
+                                                invisible="state != 'in_progress'"/>
+                                        <button name="action_cancel" string="Cancelar"
+                                                type="object"
+                                                invisible="state in ('completed', 'cancelled')"/>
+                                        <field name="state" widget="statusbar"/>
+                                    </header>
+                                    <sheet>
+                                        <div class="oe_title">
+                                            <label for="name"/>
+                                            <h1><field name="name" placeholder="Nombre del procedimiento..."/></h1>
+                                        </div>
+                                        <group>
+                                            <group string="Datos Generales">
+                                                <field name="surgery_type"/>
+                                                <field name="surgery_date"/>
+                                                <field name="laterality"/>
+                                                <field name="surgical_approach"/>
+                                                <field name="episode_id" invisible="1"/>
+                                                <field name="patient_id" invisible="1"/>
+                                            </group>
+                                            <group string="Diagnósticos">
+                                                <field name="preoperative_diagnosis"
+                                                       placeholder="Diagnóstico preoperatorio..."/>
+                                                <field name="postoperative_diagnosis"
+                                                       placeholder="Diagnóstico postoperatorio..."/>
+                                            </group>
+                                        </group>
+
+                                        <notebook>
+                                            <!-- Equipo quirúrgico -->
+                                            <page string="Equipo Quirúrgico" name="team">
+                                                <group>
+                                                    <group>
+                                                        <field name="surgeon_id"/>
+                                                        <field name="first_assistant_id"/>
+                                                        <field name="second_assistant_id"/>
+                                                    </group>
+                                                    <group>
+                                                        <field name="anesthesiologist_id"/>
+                                                        <field name="instrumentist_id"/>
+                                                        <field name="circulating_nurse_id"/>
+                                                    </group>
+                                                </group>
+                                            </page>
+
+                                            <!-- Anestesia -->
+                                            <page string="Anestesia" name="anesthesia">
+                                                <group>
+                                                    <group>
+                                                        <field name="anesthesia_type"/>
+                                                        <field name="asa_classification"/>
+                                                    </group>
+                                                </group>
+                                                <field name="anesthesia_notes"
+                                                       placeholder="Notas de anestesia..."/>
+                                            </page>
+
+                                            <!-- Tiempos quirúrgicos -->
+                                            <page string="Tiempos" name="times">
+                                                <group>
+                                                    <group string="Tiempos">
+                                                        <field name="time_entry_or" widget="float_time"/>
+                                                        <field name="time_anesthesia_start" widget="float_time"/>
+                                                        <field name="time_incision" widget="float_time"/>
+                                                        <field name="time_closure" widget="float_time"/>
+                                                        <field name="time_anesthesia_end" widget="float_time"/>
+                                                        <field name="time_exit_or" widget="float_time"/>
+                                                    </group>
+                                                    <group string="Duración">
+                                                        <field name="surgical_duration" widget="float_time"/>
+                                                    </group>
+                                                </group>
+                                            </page>
+
+                                            <!-- Técnica y hallazgos -->
+                                            <page string="Técnica / Hallazgos" name="technique">
+                                                <group string="Descripción de Técnica Quirúrgica">
+                                                    <field name="technique_description" nolabel="1"
+                                                           placeholder="Descripción detallada del procedimiento..."/>
+                                                </group>
+                                                <group string="Hallazgos">
+                                                    <field name="findings" nolabel="1"
+                                                           placeholder="Hallazgos intraoperatorios..."/>
+                                                </group>
+                                            </page>
+
+                                            <!-- Conteo y muestras -->
+                                            <page string="Conteo / Muestras" name="counts">
+                                                <group>
+                                                    <group string="Conteo Quirúrgico">
+                                                        <field name="gauze_count_initial"/>
+                                                        <field name="gauze_count_final"/>
+                                                        <field name="gauze_count_ok"/>
+                                                        <field name="instrument_count_ok"/>
+                                                        <field name="count_notes"
+                                                               placeholder="Observaciones sobre conteo..."
+                                                               invisible="gauze_count_ok and instrument_count_ok"/>
+                                                    </group>
+                                                    <group string="Muestras">
+                                                        <field name="has_biopsy"/>
+                                                        <field name="biopsy_description"
+                                                               invisible="not has_biopsy"
+                                                               placeholder="Material enviado a anatomía patológica..."/>
+                                                    </group>
+                                                </group>
+                                                <group>
+                                                    <group string="Implantes">
+                                                        <field name="has_implant"/>
+                                                        <field name="implant_description"
+                                                               invisible="not has_implant"
+                                                               placeholder="Tipo, marca, lote, vencimiento..."/>
+                                                    </group>
+                                                </group>
+                                            </page>
+
+                                            <!-- Sangrado y complicaciones -->
+                                            <page string="Sangrado / Complicaciones" name="complications">
+                                                <group>
+                                                    <group string="Sangrado">
+                                                        <field name="estimated_blood_loss"/>
+                                                        <field name="transfusion"/>
+                                                        <field name="transfusion_detail"
+                                                               invisible="not transfusion"
+                                                               placeholder="Hemoderivado, volumen, unidades..."/>
+                                                    </group>
+                                                    <group string="Complicaciones">
+                                                        <field name="has_complications"/>
+                                                        <field name="complications"
+                                                               invisible="not has_complications"
+                                                               placeholder="Detalle de complicaciones..."/>
+                                                    </group>
+                                                </group>
+                                                <group>
+                                                    <field name="drains_placed"
+                                                           placeholder="Tipo y ubicación de drenajes..."/>
+                                                </group>
+                                            </page>
+
+                                            <!-- Postoperatorio -->
+                                            <page string="Postoperatorio" name="postop">
+                                                <group>
+                                                    <field name="postoperative_destination"/>
+                                                </group>
+                                                <field name="postoperative_notes"
+                                                       placeholder="Indicaciones postoperatorias..."/>
+                                            </page>
+
+                                            <!-- Checklist OMS -->
+                                            <page string="Checklist Seguridad" name="checklist">
+                                                <group string="Checklist de Seguridad Quirúrgica (OMS)">
+                                                    <field name="checklist_patient_id"/>
+                                                    <field name="checklist_site_marked"/>
+                                                    <field name="checklist_consent"/>
+                                                    <field name="checklist_allergies_checked"/>
+                                                    <field name="checklist_antibiotics"/>
+                                                    <field name="checklist_equipment"/>
+                                                </group>
+                                            </page>
+
+                                            <!-- Observaciones -->
+                                            <page string="Observaciones" name="notes">
+                                                <field name="notes"
+                                                       placeholder="Observaciones generales..."/>
+                                            </page>
+                                        </notebook>
+                                    </sheet>
+                                    <chatter/>
+                                </form>
+                            </field>
+                        </page>
+
+                        <!-- Epicrisis / Alta (solo internación) -->
+                        <page string="Epicrisis / Alta" name="epicrisis"
+                              invisible="not is_hospitalization">
+                            <group>
+                                <group string="Egreso">
+                                    <field name="discharge_date"/>
+                                    <field name="discharge_type"/>
+                                    <field name="days_hospitalized"/>
+                                    <field name="transfer_destination"
+                                           invisible="discharge_type != 'transfer'"/>
+                                </group>
+                                <group string="Diagnóstico de Egreso">
+                                    <field name="discharge_diagnosis_id"/>
+                                    <field name="discharge_diagnosis_text"
+                                           placeholder="Diagnóstico de egreso en texto libre..."/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="comorbidities"
+                                       placeholder="Comorbilidades relevantes..."/>
+                            </group>
+                            <field name="epicrisis_summary"
+                                   placeholder="Resumen de epicrisis: motivo de ingreso, evolución, procedimientos realizados, tratamiento..."/>
+                            <group>
+                                <group>
+                                    <field name="treatment_plan"
+                                           placeholder="Plan terapéutico al alta: medicación, dieta, cuidados..."/>
+                                </group>
+                                <group>
+                                    <field name="next_appointment"
+                                           placeholder="Próximo control, estudios pendientes..."/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Órdenes Médicas -->
+                        <page string="Órdenes Médicas" name="orders"
+                              invisible="not has_orders">
+                            <field name="order_ids" nolabel="1"
+                                   context="{'default_patient_id': patient_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="order_type"/>
+                                    <field name="priority"/>
+                                    <field name="requesting_doctor_id"/>
+                                    <field name="state"/>
                                 </list>
                             </field>
                         </page>

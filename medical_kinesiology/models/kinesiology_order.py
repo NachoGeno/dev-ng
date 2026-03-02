@@ -28,6 +28,10 @@ class KinesiologyOrder(models.Model):
     prestadora_plan = fields.Char('Plan')
     prestadora_number = fields.Char('Nro. Afiliado')
 
+    # ─── Archivo de la Orden ──────────────────────────────────────────
+    order_file = fields.Binary('Archivo Orden Médica', attachment=True)
+    order_filename = fields.Char('Nombre Archivo')
+
     # ─── Prescripción ───────────────────────────────────────────────
     prescriptor_id = fields.Many2one(
         'res.partner', string='Médico Prescriptor',

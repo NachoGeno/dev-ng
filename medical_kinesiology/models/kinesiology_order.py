@@ -87,6 +87,22 @@ class KinesiologyOrder(models.Model):
         ('canceled', 'Cancelada'),
     ], string='Estado', default='draft', tracking=True, index=True)
 
+    # ─── ART / Facturación ─────────────────────────────────────────
+    siniestro_number = fields.Char(
+        'Nro. Siniestro', tracking=True,
+        help='Número de siniestro asignado por la ART',
+    )
+    unit_price = fields.Float(
+        'Importe Unitario', digits=(12, 2), tracking=True,
+        help='Importe unitario por sesión según la ART/OS',
+    )
+    first_session_date = fields.Date(
+        'Primera Sesión', compute='_compute_session_dates', store=True,
+    )
+    last_session_date = fields.Date(
+        'Última Sesión', compute='_compute_session_dates', store=True,
+    )
+
     # ─── Relaciones ─────────────────────────────────────────────────
     appointment_ids = fields.One2many(
         'kinesiology.appointment', 'order_id', string='Turnos',
@@ -104,6 +120,15 @@ class KinesiologyOrder(models.Model):
     notes = fields.Text('Observaciones')
 
     # ─── Computed ───────────────────────────────────────────────────
+
+    @api.depends('appointment_ids.state', 'appointment_ids.appointment_date')
+    def _compute_session_dates(self):
+        for order in self:
+            done_apts = order.appointment_ids.filtered(
+                lambda a: a.state == 'done'
+            ).sorted('appointment_date')
+            order.first_session_date = done_apts[0].appointment_date if done_apts else False
+            order.last_session_date = done_apts[-1].appointment_date if done_apts else False
 
     @api.depends('appointment_ids.state')
     def _compute_sessions(self):
@@ -166,6 +191,15 @@ class KinesiologyOrder(models.Model):
             self.prestadora_id = self.patient_id.patient_prestadora_id
             self.prestadora_plan = self.patient_id.patient_prestadora_plan
             self.prestadora_number = self.patient_id.patient_prestadora_number
+
+    @api.onchange('prestadora_id')
+    def _onchange_prestadora_id(self):
+        if self.prestadora_id:
+            art_config = self.env['kinesiology.art.config'].search([
+                ('prestadora_id', '=', self.prestadora_id.id),
+            ], limit=1)
+            if art_config:
+                self.unit_price = art_config.unit_price
 
     @api.onchange('service_id')
     def _onchange_service_id(self):

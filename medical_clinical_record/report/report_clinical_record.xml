@@ -37,7 +37,7 @@
                                         <strong>Nombre:</strong> <t t-esc="o.patient_id.name"/>
                                     </td>
                                     <td style="width: 50%; vertical-align: top; padding: 2px 4px;">
-                                        <strong>DNI:</strong> <t t-esc="o.patient_id.patient_document_number or '-'"/>
+                                        <strong>DNI:</strong> <t t-esc="o.patient_id.vat or '-'"/>
                                     </td>
                                 </tr>
                                 <tr>
@@ -180,7 +180,7 @@
                                         </tr>
                                         <tr>
                                             <td style="padding: 2px 4px;"><strong>Estado:</strong> <t t-esc="dict(ep._fields['state'].selection).get(ep.state, '-')"/></td>
-                                            <td style="padding: 2px 4px;"><strong>Origen:</strong> <t t-esc="dict(ep._fields['origin_type'].selection).get(ep.origin_type, '-')"/></td>
+                                            <td style="padding: 2px 4px;"><strong>Turno:</strong> <t t-esc="ep.appointment_id.name if ep.appointment_id else 'Demanda Espontánea'"/></td>
                                         </tr>
                                         <t t-if="ep.reason">
                                             <tr>

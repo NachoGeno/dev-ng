@@ -75,4 +75,10 @@
               parent="menu_kinesiology_config"
               action="kinesiology_service_action"
               sequence="10"/>
+
+    <menuitem id="menu_kinesiology_art_config"
+              name="Configuración ART"
+              parent="menu_kinesiology_config"
+              action="kinesiology_art_config_action"
+              sequence="15"/>
 </odoo>

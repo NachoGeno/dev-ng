@@ -26,6 +26,10 @@
                     <button name="action_draft" string="Volver a Borrador"
                             type="object"
                             invisible="state != 'cancelled'"/>
+                    <button name="action_escalate_episode" string="Cambiar Tipo Episodio"
+                            type="object" class="btn-warning"
+                            icon="fa-exchange"
+                            invisible="state not in ('draft', 'in_progress')"/>
                     <button name="action_print_clinical_record" string="Imprimir HC"
                             type="object" class="btn-secondary"
                             icon="fa-print"/>
@@ -44,10 +48,14 @@
                             <field name="patient_id"/>
                             <field name="patient_age"/>
                             <field name="patient_prestadora_id"/>
+                            <field name="patient_prestadora_plan"/>
+                            <field name="patient_prestadora_number"/>
                             <field name="episode_type_id"/>
-                            <field name="origin_type"/>
+                            <field name="original_episode_type_id"
+                                   invisible="not was_escalated"/>
+                            <field name="was_escalated" invisible="1"/>
                             <field name="appointment_id"
-                                   invisible="origin_type != 'appointment'"/>
+                                   invisible="not appointment_id"/>
                             <field name="occupation_id"
                                    invisible="not is_hospitalization"
                                    context="{'default_patient_id': patient_id, 'default_occupation_type': 'internacion'}"/>

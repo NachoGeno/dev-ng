@@ -394,7 +394,7 @@ class KinesiologyWeeklyController(http.Controller):
         return [{
             'id': p.id,
             'name': p.name,
-            'dni': p.patient_document_number or '',
+            'dni': p.vat or '',
             'prestadora': p.patient_prestadora_id.name if p.patient_prestadora_id else '',
             'prestadora_plan': p.patient_prestadora_plan or '',
             'prestadora_number': p.patient_prestadora_number or '',

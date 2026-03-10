@@ -98,6 +98,16 @@
                             <field name="date_expiry"/>
                         </group>
                     </group>
+                    <group>
+                        <group string="ART / Facturación">
+                            <field name="siniestro_number"/>
+                            <field name="unit_price"/>
+                        </group>
+                        <group string="Sesiones Realizadas">
+                            <field name="first_session_date"/>
+                            <field name="last_session_date"/>
+                        </group>
+                    </group>
                     <notebook>
                         <page string="Turnos" name="appointments">
                             <field name="appointment_ids" readonly="1">

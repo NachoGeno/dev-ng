@@ -98,7 +98,6 @@ class MedicalAppointmentInherit(models.Model):
             'specialty_id': self.specialty_id.id if self.specialty_id else False,
             'episode_type_id': ep_type.id,
             'date_start': self.appointment_datetime or fields.Datetime.now(),
-            'origin_type': 'appointment',
             'appointment_id': self.id,
         })
         self.episode_id = episode

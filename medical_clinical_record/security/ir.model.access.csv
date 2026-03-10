@@ -50,3 +50,6 @@ access_medical_nursing_control_admin,medical.nursing.control.admin,model_medical
 access_medical_surgical_sheet_user,medical.surgical.sheet.user,model_medical_surgical_sheet,base.group_user,1,1,1,0
 access_medical_surgical_sheet_doctor,medical.surgical.sheet.doctor,model_medical_surgical_sheet,group_medical_doctor,1,1,1,0
 access_medical_surgical_sheet_admin,medical.surgical.sheet.admin,model_medical_surgical_sheet,group_medical_admin,1,1,1,1
+access_medical_episode_escalate_wizard_user,medical.episode.escalate.wizard.user,model_medical_episode_escalate_wizard,base.group_user,1,1,1,0
+access_medical_episode_escalate_wizard_doctor,medical.episode.escalate.wizard.doctor,model_medical_episode_escalate_wizard,group_medical_doctor,1,1,1,1
+access_medical_episode_escalate_wizard_admin,medical.episode.escalate.wizard.admin,model_medical_episode_escalate_wizard,group_medical_admin,1,1,1,1

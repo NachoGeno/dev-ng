@@ -1,6 +1,6 @@
 {
     'name': 'Kinesiología - Sistema Integral de Turnos',
-    'version': '19.0.1.0.0',
+    'version': '19.0.2.0.0',
     'category': 'Healthcare',
     'summary': 'Gestión de órdenes médicas, turnos y presentaciones para kinesiología',
     'description': """
@@ -28,12 +28,14 @@
         'security/ir.model.access.csv',
         'data/ir_sequence.xml',
         'views/kinesiology_service_views.xml',
+        'views/kinesiology_art_config_views.xml',
         'views/kinesiology_order_views.xml',
         'views/kinesiology_appointment_views.xml',
         'views/kinesiology_submission_views.xml',
         'views/kinesiology_cashbox_views.xml',
         'views/medical_agenda_views.xml',
         'wizard/kinesiology_generate_wizard_views.xml',
+        'wizard/kinesiology_submission_export_views.xml',
         'views/menu.xml',
     ],
     'assets': {

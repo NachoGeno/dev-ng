@@ -30,6 +30,31 @@ class MedicalEpisode(models.Model):
         required=True,
         tracking=True,
     )
+    original_episode_type_id = fields.Many2one(
+        'medical.episode.type',
+        string='Tipo Original',
+        readonly=True,
+        help='Tipo de episodio con el que se creó originalmente',
+    )
+    previous_type_ids = fields.Many2many(
+        'medical.episode.type',
+        'medical_episode_previous_types_rel',
+        'episode_id',
+        'episode_type_id',
+        string='Tipos Anteriores',
+        readonly=True,
+    )
+    was_escalated = fields.Boolean(
+        string='Fue Escalado',
+        compute='_compute_was_escalated',
+        store=True,
+    )
+
+    @api.depends('previous_type_ids')
+    def _compute_was_escalated(self):
+        for rec in self:
+            rec.was_escalated = bool(rec.previous_type_ids)
+
     date_start = fields.Datetime(
         string='Fecha/Hora Inicio',
         default=fields.Datetime.now,
@@ -154,15 +179,60 @@ class MedicalEpisode(models.Model):
         string='Fojas Quirúrgicas',
     )
 
-    # Secciones habilitadas (desde tipo de episodio)
-    has_evolution = fields.Boolean(related='episode_type_id.has_evolution')
-    has_vital_signs = fields.Boolean(related='episode_type_id.has_vital_signs')
-    has_diagnosis = fields.Boolean(related='episode_type_id.has_diagnosis')
-    has_indications = fields.Boolean(related='episode_type_id.has_indications')
-    has_orders = fields.Boolean(related='episode_type_id.has_orders')
-    has_nursing = fields.Boolean(related='episode_type_id.has_nursing')
-    has_surgery = fields.Boolean(related='episode_type_id.has_surgery')
-    is_hospitalization = fields.Boolean(related='episode_type_id.is_hospitalization')
+    # Secciones habilitadas (acumulativas: una vez habilitada, no se deshabilita)
+    has_evolution = fields.Boolean(
+        string='Evoluciones',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    has_vital_signs = fields.Boolean(
+        string='Signos Vitales',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    has_diagnosis = fields.Boolean(
+        string='Diagnósticos',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    has_indications = fields.Boolean(
+        string='Indicaciones',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    has_orders = fields.Boolean(
+        string='Órdenes Médicas',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    has_nursing = fields.Boolean(
+        string='Enfermería',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    has_surgery = fields.Boolean(
+        string='Cirugía',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+    is_hospitalization = fields.Boolean(
+        string='Es Internación',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
+
+    @api.depends('episode_type_id', 'previous_type_ids')
+    def _compute_enabled_sections(self):
+        """Las secciones se acumulan: si algún tipo (actual o anterior) las habilita, quedan habilitadas."""
+        section_fields = [
+            'has_evolution', 'has_vital_signs', 'has_diagnosis',
+            'has_indications', 'has_orders', 'has_nursing',
+            'has_surgery', 'is_hospitalization',
+        ]
+        for rec in self:
+            all_types = rec.episode_type_id | rec.previous_type_ids
+            for field_name in section_fields:
+                setattr(rec, field_name, any(getattr(t, field_name, False) for t in all_types))
 
     # ── Datos de Ingreso (solo internación) ──
     admission_service = fields.Char(
@@ -266,6 +336,14 @@ class MedicalEpisode(models.Model):
         related='patient_id.patient_prestadora_id',
         string='Obra Social',
     )
+    patient_prestadora_plan = fields.Char(
+        related='patient_id.patient_prestadora_plan',
+        string='Plan',
+    )
+    patient_prestadora_number = fields.Char(
+        related='patient_id.patient_prestadora_number',
+        string='Nro Afiliado',
+    )
 
     # Firma
     signed_by_id = fields.Many2one(
@@ -323,6 +401,8 @@ class MedicalEpisode(models.Model):
                         f'({open_episode.name} - {open_episode.state}). '
                         f'Debe cerrarlo o anularlo antes de crear uno nuevo.'
                     )
+            if vals.get('episode_type_id') and not vals.get('original_episode_type_id'):
+                vals['original_episode_type_id'] = vals['episode_type_id']
             if vals.get('name', 'Nuevo') == 'Nuevo':
                 vals['name'] = self.env['ir.sequence'].next_by_code(
                     'medical.episode') or 'Nuevo'
@@ -400,6 +480,23 @@ class MedicalEpisode(models.Model):
                 f'Episodio cerrado - {rec.name}',
                 desc,
             )
+
+    def action_escalate_episode(self):
+        """Abre wizard para cambiar el tipo de episodio (escalar)."""
+        self.ensure_one()
+        if self.state not in ('draft', 'in_progress'):
+            raise UserError('Solo se puede cambiar el tipo de episodios en borrador o en curso.')
+        return {
+            'name': 'Cambiar Tipo de Episodio',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.episode.escalate.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_episode_id': self.id,
+                'default_current_type_id': self.episode_type_id.id,
+            },
+        }
 
     def action_cancel(self):
         for rec in self:

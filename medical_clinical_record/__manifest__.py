@@ -47,6 +47,7 @@ Funcionalidades (Fase 1 - Fundamentos):
         'views/medical_appointment_views.xml',
         'views/menu.xml',
         'data/ir_sequence_order.xml',
+        'wizard/episode_escalate_wizard_views.xml',
         'report/report_clinical_record.xml',
     ],
     'installable': True,

@@ -8,14 +8,13 @@
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="priority">50</field>
         <field name="arch" type="xml">
-            <xpath expr="//notebook/page[1]" position="before">
+            <xpath expr="//notebook/page[@name='medical_patient_data']" position="after">
                 <page string="Historia Clínica" name="clinical_record"
                       invisible="not is_patient">
 
                     <!-- Datos clínicos del paciente -->
                     <group>
                         <group string="Datos Clínicos">
-                            <field name="patient_birth_date"/>
                             <field name="patient_age" readonly="1"/>
                             <field name="patient_sex"/>
                             <field name="patient_blood_type"/>

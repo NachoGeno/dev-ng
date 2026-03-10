@@ -34,20 +34,42 @@ class ResPartner(models.Model):
         help='Marcar si faltan datos del paciente por completar',
     )
 
-    # ── Obra social (legacy — mantener por retrocompatibilidad) ──
-    patient_prestadora_id = fields.Many2one(
-        'medical.prestadora',
-        string='Obra Social/Prepaga',
-    )
-    patient_prestadora_plan = fields.Char('Plan')
-    patient_prestadora_number = fields.Char('Número de Afiliado')
-
     # ── Coberturas múltiples ──
     insurance_ids = fields.One2many(
         'medical.patient.insurance',
         'patient_id',
         string='Coberturas',
     )
+
+    # ── Computed desde cobertura principal ──
+    patient_prestadora_id = fields.Many2one(
+        'medical.prestadora',
+        string='Obra Social/Prepaga',
+        compute='_compute_primary_insurance',
+        store=True,
+    )
+    patient_prestadora_plan = fields.Char(
+        'Plan',
+        compute='_compute_primary_insurance',
+        store=True,
+    )
+    patient_prestadora_number = fields.Char(
+        'Número de Afiliado',
+        compute='_compute_primary_insurance',
+        store=True,
+    )
+
+    @api.depends('insurance_ids', 'insurance_ids.is_primary',
+                 'insurance_ids.prestadora_id', 'insurance_ids.plan',
+                 'insurance_ids.affiliate_number')
+    def _compute_primary_insurance(self):
+        for rec in self:
+            primary = rec.insurance_ids.filtered('is_primary')[:1]
+            if not primary and rec.insurance_ids:
+                primary = rec.insurance_ids[:1]
+            rec.patient_prestadora_id = primary.prestadora_id if primary else False
+            rec.patient_prestadora_plan = primary.plan if primary else False
+            rec.patient_prestadora_number = primary.affiliate_number if primary else False
 
     # ── Contacto de emergencia (legacy) ──
     patient_emergency_contact = fields.Char('Contacto de Emergencia')

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem id="gateway_menu_root"
+              name="Gateway AI"
+              web_icon="Gateway_Softrigx_odoo,static/description/icon.png"
+              sequence="45"/>
+
+    <!-- Conversations -->
+    <menuitem id="gateway_menu_conversations"
+              name="Conversations"
+              parent="gateway_menu_root"
+              action="gateway_conversation_action"
+              sequence="10"/>
+
+    <!-- Channels -->
+    <menuitem id="gateway_menu_channels"
+              name="Channels"
+              parent="gateway_menu_root"
+              action="gateway_channel_config_action"
+              sequence="20"/>
+
+    <!-- Analytics -->
+    <menuitem id="gateway_menu_analytics"
+              name="Analytics"
+              parent="gateway_menu_root"
+              groups="group_gateway_manager"
+              sequence="30"/>
+
+    <menuitem id="gateway_menu_analytics_conversations"
+              name="Conversation Analytics"
+              parent="gateway_menu_analytics"
+              action="gateway_conversation_analytics_action"
+              sequence="10"/>
+
+    <menuitem id="gateway_menu_analytics_metrics"
+              name="Metrics"
+              parent="gateway_menu_analytics"
+              action="gateway_metric_action"
+              sequence="20"/>
+
+    <menuitem id="gateway_menu_analytics_audit"
+              name="Audit Log"
+              parent="gateway_menu_analytics"
+              action="gateway_audit_log_action"
+              sequence="30"/>
+
+    <!-- Configuration -->
+    <menuitem id="gateway_menu_config"
+              name="Configuration"
+              parent="gateway_menu_root"
+              groups="group_gateway_manager"
+              sequence="90"/>
+
+    <menuitem id="gateway_menu_config_channels"
+              name="Gateway Channels"
+              parent="gateway_menu_config"
+              action="gateway_channel_config_action"
+              sequence="10"/>
+
+    <menuitem id="gateway_menu_config_routing"
+              name="Routing Rules"
+              parent="gateway_menu_config"
+              action="gateway_routing_rule_action"
+              sequence="20"/>
+</odoo>

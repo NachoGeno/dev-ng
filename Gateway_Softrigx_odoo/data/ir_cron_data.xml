@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Cron: Auto-close inactive conversations -->
+    <record id="ir_cron_gateway_auto_close" model="ir.cron">
+        <field name="name">Gateway: Auto-close Inactive Conversations</field>
+        <field name="model_id" ref="model_gateway_conversation"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_auto_close_inactive()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

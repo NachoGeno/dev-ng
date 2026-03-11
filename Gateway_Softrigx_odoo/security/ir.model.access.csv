@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gateway_channel_config_user,gateway.channel.config.user,model_gateway_channel_config,group_gateway_user,1,0,0,0
+access_gateway_channel_config_manager,gateway.channel.config.manager,model_gateway_channel_config,group_gateway_manager,1,1,1,1
+access_gateway_routing_rule_user,gateway.routing.rule.user,model_gateway_routing_rule,group_gateway_user,1,0,0,0
+access_gateway_routing_rule_manager,gateway.routing.rule.manager,model_gateway_routing_rule,group_gateway_manager,1,1,1,1
+access_gateway_conversation_user,gateway.conversation.user,model_gateway_conversation,group_gateway_user,1,1,1,0
+access_gateway_conversation_manager,gateway.conversation.manager,model_gateway_conversation,group_gateway_manager,1,1,1,1
+access_gateway_conversation_slot_user,gateway.conversation.slot.user,model_gateway_conversation_slot,group_gateway_user,1,1,1,0
+access_gateway_conversation_slot_manager,gateway.conversation.slot.manager,model_gateway_conversation_slot,group_gateway_manager,1,1,1,1
+access_gateway_conversation_tag_user,gateway.conversation.tag.user,model_gateway_conversation_tag,group_gateway_user,1,0,0,0
+access_gateway_conversation_tag_manager,gateway.conversation.tag.manager,model_gateway_conversation_tag,group_gateway_manager,1,1,1,1
+access_gateway_conversation_metric_user,gateway.conversation.metric.user,model_gateway_conversation_metric,group_gateway_user,1,0,0,0
+access_gateway_conversation_metric_manager,gateway.conversation.metric.manager,model_gateway_conversation_metric,group_gateway_manager,1,1,1,1
+access_gateway_audit_log_user,gateway.audit.log.user,model_gateway_audit_log,group_gateway_user,1,0,0,0
+access_gateway_audit_log_manager,gateway.audit.log.manager,model_gateway_audit_log,group_gateway_manager,1,1,1,1

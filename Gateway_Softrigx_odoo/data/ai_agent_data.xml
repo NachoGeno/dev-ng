@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        The default WhatsApp Gateway AI Agent is created via post_init_hook
+        to avoid issues with NOT NULL constraints on res.partner from other modules.
+        See __init__.py for _gateway_post_init_hook().
+    -->
+</odoo>

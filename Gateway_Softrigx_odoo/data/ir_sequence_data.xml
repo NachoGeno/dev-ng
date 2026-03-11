@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_gateway_conversation" model="ir.sequence">
+        <field name="name">Gateway Conversation</field>
+        <field name="code">gateway.conversation</field>
+        <field name="prefix">GW-</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

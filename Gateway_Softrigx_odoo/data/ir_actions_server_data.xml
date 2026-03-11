@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- AI Tool: Escalate conversation to human operator -->
+    <record id="ir_actions_server_gateway_escalate" model="ir.actions.server">
+        <field name="name">Gateway: Escalate to Human</field>
+        <field name="model_id" ref="model_gateway_conversation"/>
+        <field name="state">code</field>
+        <field name="use_in_ai">True</field>
+        <field name="ai_tool_description">Escalate the current conversation to a human operator. Use this when the user explicitly asks to speak with a person, you cannot resolve the request after trying, the request requires human judgment, or the user seems frustrated.</field>
+        <field name="ai_tool_schema">{
+    "type": "object",
+    "properties": {
+        "reason": {
+            "type": "string",
+            "description": "Brief reason for escalation (e.g. 'User requested human agent', 'Cannot resolve billing issue')"
+        }
+    },
+    "required": ["reason"]
+}</field>
+        <field name="code">
+conversation = env['gateway.conversation'].sudo().search([
+    ('discuss_channel_id', '=', env.context.get('active_channel_id')),
+    ('state', '=', 'active'),
+], limit=1)
+if conversation:
+    r = reason if reason else 'Escalated by AI agent'
+    conversation.action_escalate(r)
+    ai['result'] = 'Conversation escalated to human operator. Reason: ' + r
+else:
+    ai['result'] = 'No active conversation found'
+</field>
+    </record>
+
+    <!-- AI Tool: Set conversation slot (collect data) -->
+    <record id="ir_actions_server_gateway_set_slot" model="ir.actions.server">
+        <field name="name">Gateway: Save Collected Data</field>
+        <field name="model_id" ref="model_gateway_conversation"/>
+        <field name="state">code</field>
+        <field name="use_in_ai">True</field>
+        <field name="ai_tool_description">Save a piece of data collected from the user during the conversation. Use this after the user provides or confirms information. Common slot names: name, email, phone, specialty, date, doctor, reason.</field>
+        <field name="ai_tool_schema">{
+    "type": "object",
+    "properties": {
+        "slot_name": {
+            "type": "string",
+            "description": "Name of the data slot (e.g. name, email, phone, date, specialty)"
+        },
+        "value": {
+            "type": "string",
+            "description": "The value to store"
+        },
+        "slot_type": {
+            "type": "string",
+            "description": "Type of data: text, email, phone, date, number, selection",
+            "enum": ["text", "email", "phone", "date", "number", "selection"]
+        },
+        "confirmed": {
+            "type": "boolean",
+            "description": "Whether the user has explicitly confirmed this value"
+        }
+    },
+    "required": ["slot_name", "value"]
+}</field>
+        <field name="code">
+conversation = env['gateway.conversation'].sudo().search([
+    ('discuss_channel_id', '=', env.context.get('active_channel_id')),
+    ('state', '=', 'active'),
+], limit=1)
+if conversation:
+    st = slot_type if slot_type else 'text'
+    c = confirmed if confirmed else False
+    conversation._set_slot(slot_name, value, st, c)
+    ai['result'] = 'Saved ' + slot_name + '=' + value + ' (confirmed=' + str(c) + ')'
+else:
+    ai['result'] = 'No active conversation found'
+</field>
+    </record>
+
+    <!-- AI Tool: Close conversation -->
+    <record id="ir_actions_server_gateway_close_conversation" model="ir.actions.server">
+        <field name="name">Gateway: Close Conversation</field>
+        <field name="model_id" ref="model_gateway_conversation"/>
+        <field name="state">code</field>
+        <field name="use_in_ai">True</field>
+        <field name="ai_tool_description">Close the current conversation. Use only when the user's request has been fully resolved, the user says goodbye, or explicitly asks to end the conversation. Do NOT close prematurely.</field>
+        <field name="ai_tool_schema">{
+    "type": "object",
+    "properties": {},
+    "required": []
+}</field>
+        <field name="code">
+conversation = env['gateway.conversation'].sudo().search([
+    ('discuss_channel_id', '=', env.context.get('active_channel_id')),
+    ('state', '=', 'active'),
+], limit=1)
+if conversation:
+    conversation.action_close()
+    ai['result'] = 'Conversation closed successfully'
+else:
+    ai['result'] = 'No active conversation found'
+</field>
+    </record>
+</odoo>

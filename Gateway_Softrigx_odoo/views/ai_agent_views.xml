@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend ai.agent form to add gateway fields -->
+    <record id="ai_agent_view_form_inherit_gateway" model="ir.ui.view">
+        <field name="name">ai.agent.form.inherit.gateway</field>
+        <field name="model">ai.agent</field>
+        <field name="inherit_id" ref="ai_app.ai_agent_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Gateway" name="gateway_config">
+                    <group>
+                        <group string="WhatsApp">
+                            <field name="whatsapp_enabled"/>
+                            <field name="max_concurrent_conversations"/>
+                        </group>
+                        <group string="Linked Channels">
+                            <field name="gateway_config_ids" widget="many2many_tags" readonly="1" nolabel="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

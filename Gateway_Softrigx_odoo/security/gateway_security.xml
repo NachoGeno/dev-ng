@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Gateway Privilege (Odoo 19 pattern) -->
+    <record model="res.groups.privilege" id="res_groups_privilege_gateway">
+        <field name="name">Gateway AI</field>
+        <field name="category_id" ref="base.module_category_productivity"/>
+    </record>
+
+    <!-- User Group -->
+    <record id="group_gateway_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">1</field>
+        <field name="privilege_id" ref="res_groups_privilege_gateway"/>
+    </record>
+
+    <!-- Manager Group -->
+    <record id="group_gateway_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_gateway"/>
+        <field name="user_ids" eval="[Command.link(ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- ===== Record Rules: Multi-company ===== -->
+    <record id="gateway_conversation_company_rule" model="ir.rule">
+        <field name="name">Gateway Conversation: Multi-company</field>
+        <field name="model_id" ref="model_gateway_conversation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="gateway_channel_config_company_rule" model="ir.rule">
+        <field name="name">Gateway Channel Config: Multi-company</field>
+        <field name="model_id" ref="model_gateway_channel_config"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="gateway_routing_rule_company_rule" model="ir.rule">
+        <field name="name">Gateway Routing Rule: Multi-company</field>
+        <field name="model_id" ref="model_gateway_routing_rule"/>
+        <field name="domain_force">[('config_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="gateway_conversation_slot_company_rule" model="ir.rule">
+        <field name="name">Gateway Slot: Multi-company</field>
+        <field name="model_id" ref="model_gateway_conversation_slot"/>
+        <field name="domain_force">[('conversation_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="gateway_conversation_metric_company_rule" model="ir.rule">
+        <field name="name">Gateway Metric: Multi-company</field>
+        <field name="model_id" ref="model_gateway_conversation_metric"/>
+        <field name="domain_force">[('conversation_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="gateway_audit_log_company_rule" model="ir.rule">
+        <field name="name">Gateway Audit Log: Multi-company</field>
+        <field name="model_id" ref="model_gateway_audit_log"/>
+        <field name="domain_force">[('conversation_id.company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- ===== Record Rules: User-level restrictions ===== -->
+    <!-- Users can only see conversations from their company; managers see all within company -->
+    <record id="gateway_audit_log_readonly_rule" model="ir.rule">
+        <field name="name">Gateway Audit Log: Users read-only</field>
+        <field name="model_id" ref="model_gateway_audit_log"/>
+        <field name="groups" eval="[Command.link(ref('group_gateway_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

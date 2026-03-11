@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FORM VIEW -->
+    <record id="gateway_routing_rule_view_form" model="ir.ui.view">
+        <field name="name">gateway.routing.rule.form</field>
+        <field name="model">gateway.routing.rule</field>
+        <field name="arch" type="xml">
+            <form string="Routing Rule">
+                <sheet>
+                    <group>
+                        <group string="Rule">
+                            <field name="name"/>
+                            <field name="config_id"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Condition">
+                            <field name="condition_type"/>
+                            <field name="condition_value"
+                                   invisible="condition_type == 'always'"
+                                   required="condition_type != 'always'"/>
+                        </group>
+                    </group>
+                    <group string="Target Action">
+                        <field name="target_action"/>
+                        <field name="target_agent_id"
+                               invisible="target_action != 'ai_agent'"
+                               required="target_action == 'ai_agent'"/>
+                        <field name="target_chatbot_id"
+                               invisible="target_action != 'chatbot_script'"
+                               required="target_action == 'chatbot_script'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="gateway_routing_rule_view_list" model="ir.ui.view">
+        <field name="name">gateway.routing.rule.list</field>
+        <field name="model">gateway.routing.rule</field>
+        <field name="arch" type="xml">
+            <list string="Routing Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="config_id"/>
+                <field name="condition_type"/>
+                <field name="condition_value"/>
+                <field name="target_action"/>
+                <field name="target_agent_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="gateway_routing_rule_action" model="ir.actions.act_window">
+        <field name="name">Routing Rules</field>
+        <field name="res_model">gateway.routing.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

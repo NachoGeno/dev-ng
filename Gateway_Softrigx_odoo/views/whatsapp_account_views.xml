@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend whatsapp.account form to add gateway fields -->
+    <record id="whatsapp_account_view_form_inherit_gateway" model="ir.ui.view">
+        <field name="name">whatsapp.account.form.inherit.gateway</field>
+        <field name="model">whatsapp.account</field>
+        <field name="inherit_id" ref="whatsapp.whatsapp_account_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <div class="o_horizontal_separator mt-4 mb-3 text-uppercase fw-bolder small">
+                    Gateway AI
+                </div>
+                <div class="row mt16 o_settings_container" id="gateway_setup">
+                    <setting string="Enable Gateway AI">
+                        <field name="gateway_enabled"/>
+                    </setting>
+                    <setting string="Gateway Channels" invisible="not gateway_enabled">
+                        <field name="gateway_config_ids" widget="many2many_tags"/>
+                    </setting>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

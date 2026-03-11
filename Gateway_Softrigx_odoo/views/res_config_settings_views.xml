@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_gateway" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.gateway</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Gateway AI" string="Gateway AI" groups="Gateway_Softrigx_odoo.group_gateway_manager">
+                    <block title="LLM Providers" name="gateway_llm_providers">
+                        <setting string="Anthropic Claude" help="Configure Anthropic API access for Claude models.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gateway_anthropic_key" class="col-lg-3 o_light_label"/>
+                                    <field name="gateway_anthropic_key" password="True"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Ollama (Local Models)" help="Configure connection to a local Ollama server.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gateway_ollama_base_url" class="col-lg-3 o_light_label"/>
+                                    <field name="gateway_ollama_base_url" placeholder="http://localhost:11434"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Security" name="gateway_security">
+                        <setting string="Rate Limiting" help="Limit the number of messages per minute per partner or channel to prevent abuse.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gateway_rate_limit_rpm" class="col-lg-3 o_light_label"/>
+                                    <field name="gateway_rate_limit_rpm"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Prompt Injection Detection" help="Automatically detect and block messages that attempt to override AI instructions.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <field name="gateway_prompt_injection_detection"/>
+                                    <label for="gateway_prompt_injection_detection"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="PII Masking in Audit" help="Mask sensitive data (emails, phones, card numbers, DNI/CUIT) in audit log entries.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <field name="gateway_mask_pii_audit"/>
+                                    <label for="gateway_mask_pii_audit"/>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Max Message Length" help="Truncate incoming messages longer than this limit.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gateway_max_message_length" class="col-lg-3 o_light_label"/>
+                                    <field name="gateway_max_message_length"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

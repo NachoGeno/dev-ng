@@ -1,0 +1,905 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Entrada en el portal home (/my) -->
+    <template id="portal_my_home_doctor" inherit_id="portal.portal_my_home" priority="20">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <t t-if="request.env.user.partner_id.is_doctor">
+                <div class="mb-3">
+                    <a href="/my/doctor" class="text-decoration-none">
+                        <div class="card border-primary">
+                            <div class="card-body py-2 px-3 d-flex align-items-center">
+                                <i class="fa fa-stethoscope text-primary me-3 fa-2x"/>
+                                <div>
+                                    <strong class="text-primary d-block">Panel Médico</strong>
+                                    <small class="text-muted">Interconsultas, turnos y episodios</small>
+                                </div>
+                                <i class="fa fa-chevron-right text-primary ms-auto"/>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Panel principal del médico -->
+    <template id="portal_doctor_home" name="Panel Médico - Inicio">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="False"/>
+
+            <div class="container my-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">
+                        <i class="fa fa-stethoscope text-primary me-2"/>
+                        Panel Médico
+                    </h2>
+                    <p class="text-muted mb-0">
+                        <i class="fa fa-user me-1"/>
+                        <t t-esc="partner.name"/>
+                    </p>
+                </div>
+
+                <!-- Sección 1: Interconsultas pendientes (puede aceptar por especialidad) -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+                         style="background-color: #fff3cd;">
+                        <h5 class="mb-0">
+                            <i class="fa fa-bell me-2 text-warning"/>
+                            Interconsultas Pendientes
+                            <small class="text-muted ms-1">(puede aceptar)</small>
+                        </h5>
+                        <span class="badge bg-warning text-dark">
+                            <t t-esc="len(pending_ics)"/>
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not pending_ics">
+                            <p class="text-muted p-3 mb-0">
+                                No hay interconsultas pendientes para su especialidad.
+                            </p>
+                        </t>
+                        <t t-else="">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Número</th>
+                                            <th>Paciente</th>
+                                            <th>Especialidad</th>
+                                            <th>Solicitante</th>
+                                            <th>Motivo</th>
+                                            <th>Prioridad</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="pending_ics" t-as="ic">
+                                            <tr>
+                                                <td><code><t t-esc="ic.name"/></code></td>
+                                                <td><t t-esc="ic.patient_id.name"/></td>
+                                                <td><t t-esc="ic.specialty_id.name"/></td>
+                                                <td><t t-esc="ic.requesting_doctor_id.name"/></td>
+                                                <td>
+                                                    <t t-esc="(ic.reason or '')[:80]"/>
+                                                    <t t-if="ic.reason and len(ic.reason) > 80">…</t>
+                                                </td>
+                                                <td>
+                                                    <span t-attf-class="badge bg-#{ic.priority == 'emergency' and 'danger' or ic.priority == 'urgent' and 'warning text-dark' or 'secondary'}">
+                                                        <t t-esc="dict(ic._fields['priority'].selection).get(ic.priority)"/>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a t-attf-href="/my/episode/#{ic.episode_id.id}"
+                                                       class="btn btn-sm btn-primary">
+                                                        <i class="fa fa-eye"/> Ver Episodio
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Sección 2: Interconsultas a responder (ya aceptadas) -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+                         style="background-color: #cff4fc;">
+                        <h5 class="mb-0">
+                            <i class="fa fa-reply me-2 text-info"/>
+                            Interconsultas a Responder
+                        </h5>
+                        <span class="badge bg-info text-dark">
+                            <t t-esc="len(my_ics)"/>
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not my_ics">
+                            <p class="text-muted p-3 mb-0">
+                                No hay interconsultas aceptadas pendientes de respuesta.
+                            </p>
+                        </t>
+                        <t t-else="">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Número</th>
+                                            <th>Paciente</th>
+                                            <th>Solicitante</th>
+                                            <th>Especialidad</th>
+                                            <th>Motivo</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="my_ics" t-as="ic">
+                                            <tr>
+                                                <td><code><t t-esc="ic.name"/></code></td>
+                                                <td><t t-esc="ic.patient_id.name"/></td>
+                                                <td><t t-esc="ic.requesting_doctor_id.name"/></td>
+                                                <td><t t-esc="ic.specialty_id.name"/></td>
+                                                <td>
+                                                    <t t-esc="(ic.reason or '')[:80]"/>
+                                                    <t t-if="ic.reason and len(ic.reason) > 80">…</t>
+                                                </td>
+                                                <td>
+                                                    <a t-attf-href="/my/episode/#{ic.episode_id.id}"
+                                                       class="btn btn-sm btn-info text-white">
+                                                        <i class="fa fa-edit"/> Responder
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Sección 3: Turnos de hoy -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+                         style="background-color: #d1e7dd;">
+                        <h5 class="mb-0">
+                            <i class="fa fa-calendar me-2 text-success"/>
+                            Turnos de Hoy
+                        </h5>
+                        <span class="badge bg-success">
+                            <t t-esc="len(today_appointments)"/>
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not today_appointments">
+                            <p class="text-muted p-3 mb-0">No hay turnos programados para hoy.</p>
+                        </t>
+                        <t t-else="">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Hora</th>
+                                            <th>Paciente</th>
+                                            <th>Tipo</th>
+                                            <th>Consultorio</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="today_appointments" t-as="appt">
+                                            <tr>
+                                                <td>
+                                                    <strong>
+                                                        <t t-esc="'%02d:%02d' % (int(appt.appointment_time), int((appt.appointment_time % 1) * 60))"/>
+                                                    </strong>
+                                                </td>
+                                                <td><t t-esc="appt.patient_id.name"/></td>
+                                                <td>
+                                                    <t t-esc="dict(appt._fields['agenda_type'].selection).get(appt.agenda_type)"/>
+                                                </td>
+                                                <td><t t-esc="appt.location_id.name or '-'"/></td>
+                                                <td>
+                                                    <span t-attf-class="badge bg-#{appt.state == 'confirmed' and 'success' or appt.state == 'reserved' and 'primary' or 'secondary'}">
+                                                        <t t-esc="dict(appt._fields['state'].selection).get(appt.state)"/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Sección 4: Episodios abiertos -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center"
+                         style="background-color: #e2e3e5;">
+                        <h5 class="mb-0">
+                            <i class="fa fa-folder-open me-2"/>
+                            Episodios Abiertos
+                        </h5>
+                        <span class="badge bg-secondary">
+                            <t t-esc="len(open_episodes)"/>
+                        </span>
+                    </div>
+                    <div class="card-body p-0">
+                        <t t-if="not open_episodes">
+                            <p class="text-muted p-3 mb-0">No hay episodios abiertos.</p>
+                        </t>
+                        <t t-else="">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Número</th>
+                                            <th>Paciente</th>
+                                            <th>Tipo</th>
+                                            <th>Fecha Inicio</th>
+                                            <th>Estado</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="open_episodes" t-as="ep">
+                                            <tr>
+                                                <td><code><t t-esc="ep.name"/></code></td>
+                                                <td><t t-esc="ep.patient_id.name"/></td>
+                                                <td><t t-esc="ep.episode_type_id.name"/></td>
+                                                <td>
+                                                    <t t-esc="ep.date_start.strftime('%d/%m/%Y %H:%M') if ep.date_start else '-'"/>
+                                                </td>
+                                                <td>
+                                                    <span t-attf-class="badge bg-#{ep.state == 'in_progress' and 'primary' or ep.state == 'awaiting_signature' and 'warning text-dark' or 'secondary'}">
+                                                        <t t-esc="dict(ep._fields['state'].selection).get(ep.state)"/>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a t-attf-href="/my/episode/#{ep.id}"
+                                                       class="btn btn-sm btn-outline-secondary">
+                                                        <i class="fa fa-eye"/> Ver
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+    <!-- Vista de detalle del episodio -->
+    <template id="portal_doctor_episode" name="Episodio Médico - Detalle">
+        <t t-call="portal.portal_layout">
+
+            <div class="container my-4">
+
+                <!-- Breadcrumb -->
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/my">Inicio</a></li>
+                        <li class="breadcrumb-item"><a href="/my/doctor">Panel Médico</a></li>
+                        <li class="breadcrumb-item active">
+                            <t t-esc="episode.name"/>
+                        </li>
+                    </ol>
+                </nav>
+
+                <!-- Error alerts -->
+                <t t-if="error == 'empty_response'">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        Debe completar la respuesta clínica antes de responder.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"/>
+                    </div>
+                </t>
+                <t t-if="error == 'empty_evolution'">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        Debe completar el contenido de la evolución.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"/>
+                    </div>
+                </t>
+                <t t-if="error == 'no_hc'">
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <i class="fa fa-info-circle me-2"/>
+                        No hay historia clínica disponible para este paciente.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"/>
+                    </div>
+                </t>
+                <t t-if="error == 'empty_indication'">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        Debe completar la descripción de la indicación.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"/>
+                    </div>
+                </t>
+                <t t-if="error == 'empty_order'">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        Debe completar la descripción de la orden médica.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"/>
+                    </div>
+                </t>
+
+                <!-- Cabecera del episodio -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap">
+                            <h4 class="mb-0">
+                                <i class="fa fa-file-text me-2"/>
+                                <t t-esc="episode.name"/>
+                            </h4>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span t-attf-class="badge bg-#{episode.state == 'in_progress' and 'success' or episode.state == 'awaiting_signature' and 'warning text-dark' or episode.state in ('signed', 'closed') and 'light text-dark' or 'secondary'} fs-6">
+                                    <t t-esc="dict(episode._fields['state'].selection).get(episode.state)"/>
+                                </span>
+                                <!-- Episode action buttons (only for episode doctor) -->
+                                <t t-if="is_episode_doctor">
+                                    <t t-if="episode.state == 'draft'">
+                                        <form method="post" t-attf-action="/my/episode/#{episode.id}/start" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-sm btn-success"
+                                                    onclick="return confirm('¿Confirma iniciar este episodio?')">
+                                                <i class="fa fa-play me-1"/> Iniciar
+                                            </button>
+                                        </form>
+                                    </t>
+                                    <t t-if="episode.state in ('in_progress', 'awaiting_signature')">
+                                        <form method="post" t-attf-action="/my/episode/#{episode.id}/sign" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-sm btn-warning"
+                                                    onclick="return confirm('¿Confirma firmar este episodio?')">
+                                                <i class="fa fa-pencil-square me-1"/> Firmar
+                                            </button>
+                                        </form>
+                                    </t>
+                                    <t t-if="episode.state == 'signed'">
+                                        <form method="post" t-attf-action="/my/episode/#{episode.id}/close" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="btn btn-sm btn-secondary"
+                                                    onclick="return confirm('¿Confirma cerrar este episodio?')">
+                                                <i class="fa fa-lock me-1"/> Cerrar
+                                            </button>
+                                        </form>
+                                    </t>
+                                </t>
+                                <!-- Download HC button -->
+                                <a t-attf-href="/my/episode/#{episode.id}/download_hc"
+                                   class="btn btn-sm btn-light"
+                                   target="_blank">
+                                    <i class="fa fa-download me-1"/> Descargar HC
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Paciente</small>
+                                <strong><t t-esc="episode.patient_id.name"/></strong>
+                            </div>
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Tipo de Episodio</small>
+                                <span><t t-esc="episode.episode_type_id.name"/></span>
+                            </div>
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Médico</small>
+                                <span><t t-esc="episode.doctor_id.name or '-'"/></span>
+                            </div>
+                            <div class="col-md-4" t-if="episode.specialty_id">
+                                <small class="text-muted d-block">Especialidad</small>
+                                <span><t t-esc="episode.specialty_id.name"/></span>
+                            </div>
+                            <div class="col-md-4">
+                                <small class="text-muted d-block">Fecha Inicio</small>
+                                <span>
+                                    <t t-esc="episode.date_start.strftime('%d/%m/%Y %H:%M') if episode.date_start else '-'"/>
+                                </span>
+                            </div>
+                            <div class="col-md-4" t-if="episode.reason">
+                                <small class="text-muted d-block">Motivo</small>
+                                <span><t t-esc="episode.reason"/></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interconsultas -->
+                <t t-if="interconsultations">
+                    <div class="card mb-4">
+                        <div class="card-header" style="background-color: #fff3cd;">
+                            <h5 class="mb-0">
+                                <i class="fa fa-exchange me-2 text-warning"/>
+                                Interconsultas
+                                <span class="badge bg-warning text-dark ms-1">
+                                    <t t-esc="len(interconsultations)"/>
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <t t-foreach="interconsultations" t-as="ic">
+                                <div t-attf-class="p-3 #{not ic_last and 'border-bottom' or ''}">
+
+                                    <!-- IC header -->
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <code><t t-esc="ic.name"/></code>
+                                            <span class="ms-2 fw-semibold">
+                                                <t t-esc="ic.specialty_id.name"/>
+                                            </span>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            <span t-attf-class="badge bg-#{ic.priority == 'emergency' and 'danger' or ic.priority == 'urgent' and 'warning text-dark' or 'secondary'}">
+                                                <t t-esc="dict(ic._fields['priority'].selection).get(ic.priority)"/>
+                                            </span>
+                                            <span t-attf-class="badge bg-#{ic.state == 'notified' and 'warning text-dark' or ic.state == 'accepted' and 'info text-dark' or ic.state in ('responded', 'closed') and 'success' or ic.state == 'cancelled' and 'secondary' or 'light text-dark'}">
+                                                <t t-esc="dict(ic._fields['state'].selection).get(ic.state)"/>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- IC fields -->
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-6">
+                                            <small class="text-muted d-block">Médico Solicitante</small>
+                                            <span><t t-esc="ic.requesting_doctor_id.name"/></span>
+                                        </div>
+                                        <div class="col-md-6" t-if="ic.consulting_doctor_id">
+                                            <small class="text-muted d-block">Interconsultante</small>
+                                            <span><t t-esc="ic.consulting_doctor_id.name"/></span>
+                                        </div>
+                                        <div class="col-12">
+                                            <small class="text-muted d-block">Motivo</small>
+                                            <p class="mb-0"><t t-esc="ic.reason"/></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Respuesta (solo cuando existe) -->
+                                    <t t-if="ic.response and ic.state in ('responded', 'closed')">
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block mb-1">
+                                                Respuesta Clínica
+                                                <t t-if="ic.response_date">
+                                                    — <t t-esc="ic.response_date.strftime('%d/%m/%Y %H:%M')"/>
+                                                </t>
+                                            </small>
+                                            <div class="border rounded p-3 bg-light">
+                                                <t t-out="ic.response"/>
+                                            </div>
+                                        </div>
+                                    </t>
+
+                                    <!-- Acciones según estado y rol del médico -->
+                                    <div class="d-flex gap-2 flex-wrap">
+
+                                        <!-- Aceptar: estado notified + especialidad coincide -->
+                                        <t t-if="ic.state == 'notified' and ic.specialty_id in partner.specialty_ids">
+                                            <form method="post"
+                                                  t-attf-action="/my/interconsultation/#{ic.id}/accept"
+                                                  class="d-inline">
+                                                <input type="hidden" name="csrf_token"
+                                                       t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-sm btn-primary"
+                                                        onclick="return confirm('¿Confirma que acepta esta interconsulta?')">
+                                                    <i class="fa fa-check me-1"/> Aceptar Interconsulta
+                                                </button>
+                                            </form>
+                                        </t>
+
+                                        <!-- Formulario de respuesta: estado accepted + soy el consulting -->
+                                        <t t-if="ic.state == 'accepted' and ic.consulting_doctor_id == partner">
+                                            <div class="w-100 mt-1">
+                                                <form method="post"
+                                                      t-attf-action="/my/interconsultation/#{ic.id}/respond">
+                                                    <input type="hidden" name="csrf_token"
+                                                           t-att-value="request.csrf_token()"/>
+                                                    <div class="mb-2">
+                                                        <label class="form-label fw-semibold">
+                                                            <i class="fa fa-pencil me-1"/>
+                                                            Respuesta Clínica:
+                                                        </label>
+                                                        <textarea name="response"
+                                                                  class="form-control"
+                                                                  rows="5"
+                                                                  placeholder="Ingrese su respuesta clínica aquí..."/>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-sm btn-success">
+                                                        <i class="fa fa-paper-plane me-1"/> Enviar Respuesta
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </t>
+
+                                        <!-- Cerrar: estado responded + soy solicitante o médico del episodio -->
+                                        <t t-if="ic.state == 'responded' and (ic.requesting_doctor_id == partner or episode.doctor_id == partner)">
+                                            <form method="post"
+                                                  t-attf-action="/my/interconsultation/#{ic.id}/close"
+                                                  class="d-inline">
+                                                <input type="hidden" name="csrf_token"
+                                                       t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                        onclick="return confirm('¿Confirma que cierra esta interconsulta?')">
+                                                    <i class="fa fa-lock me-1"/> Cerrar Interconsulta
+                                                </button>
+                                            </form>
+                                        </t>
+
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Formulario de evolución (solo si el episodio está activo) -->
+                <t t-if="episode_active">
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fa fa-plus-circle me-2 text-primary"/>
+                                Registrar Evolución
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" t-attf-action="/my/episode/#{episode.id}/add_evolution">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="fa fa-pencil me-1"/>
+                                        Contenido de la Evolución:
+                                    </label>
+                                    <textarea name="content"
+                                              class="form-control"
+                                              rows="6"
+                                              placeholder="Describa la evolución clínica del paciente..."
+                                              required="required"/>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-save me-1"/> Guardar Evolución
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Formulario de indicación -->
+                <t t-if="episode_active and is_episode_doctor">
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fa fa-list-ul me-2 text-success"/>
+                                Nueva Indicación
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" t-attf-action="/my/episode/#{episode.id}/add_indication">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Tipo</label>
+                                        <select name="indication_type" class="form-select" id="ind_type_sel">
+                                            <t t-foreach="indication_types" t-as="it">
+                                                <option t-att-value="it[0]"><t t-esc="it[1]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Prioridad</label>
+                                        <select name="priority" class="form-select">
+                                            <option value="normal">Normal</option>
+                                            <option value="urgent">Urgente</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Descripción <span class="text-danger">*</span></label>
+                                        <textarea name="description" class="form-control" rows="3"
+                                                  placeholder="Detalle de la indicación..." required="required"/>
+                                    </div>
+                                    <!-- Medicación -->
+                                    <div class="col-md-4">
+                                        <label class="form-label">Medicamento / Droga</label>
+                                        <input type="text" name="drug_name" class="form-control" placeholder="Ej: Amoxicilina"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Dosis</label>
+                                        <input type="text" name="dose" class="form-control" placeholder="Ej: 500mg"/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Vía de Administración</label>
+                                        <select name="route" class="form-select">
+                                            <option value="">-- Sin especificar --</option>
+                                            <t t-foreach="route_options" t-as="ro">
+                                                <option t-att-value="ro[0]"><t t-esc="ro[1]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Frecuencia</label>
+                                        <select name="frequency" class="form-select">
+                                            <option value="">-- Sin especificar --</option>
+                                            <t t-foreach="frequency_options" t-as="fo">
+                                                <option t-att-value="fo[0]"><t t-esc="fo[1]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Tipo de Dieta</label>
+                                        <select name="diet_type" class="form-select">
+                                            <option value="">-- Sin especificar --</option>
+                                            <t t-foreach="diet_types" t-as="dt">
+                                                <option t-att-value="dt[0]"><t t-esc="dt[1]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fa fa-plus me-1"/> Guardar Indicación
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Formulario de orden médica -->
+                <t t-if="episode_active and is_episode_doctor">
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="fa fa-file-text-o me-2 text-info"/>
+                                Nueva Orden Médica
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" t-attf-action="/my/episode/#{episode.id}/add_order">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Tipo de Orden</label>
+                                        <select name="order_type" class="form-select">
+                                            <t t-foreach="order_types" t-as="ot">
+                                                <option t-att-value="ot[0]"><t t-esc="ot[1]"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Prioridad</label>
+                                        <select name="priority" class="form-select">
+                                            <option value="normal">Normal</option>
+                                            <option value="urgent">Urgente</option>
+                                            <option value="emergency">Emergencia</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Especialidad Consultada</label>
+                                        <select name="specialty_id" class="form-select">
+                                            <option value="">-- Seleccionar especialidad --</option>
+                                            <t t-foreach="specialties" t-as="sp">
+                                                <option t-att-value="sp.id"><t t-esc="sp.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Diagnóstico Presuntivo</label>
+                                        <input type="text" name="presumptive_diagnosis" class="form-control"
+                                               placeholder="Diagnóstico presuntivo (opcional)"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Descripción / Motivo <span class="text-danger">*</span></label>
+                                        <textarea name="description" class="form-control" rows="3"
+                                                  placeholder="Detalle de la orden o motivo de la interconsulta..." required="required"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-info text-white">
+                                            <i class="fa fa-plus me-1"/> Guardar Orden
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Evoluciones -->
+                <t t-if="evolutions">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fa fa-history me-2"/>
+                                Evoluciones
+                                <span class="badge bg-secondary ms-1">
+                                    <t t-esc="len(evolutions)"/>
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <t t-foreach="evolutions" t-as="ev">
+                                <div t-attf-class="p-3 #{not ev_last and 'border-bottom' or ''}">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong><t t-esc="ev.author_id.name"/></strong>
+                                        <small class="text-muted">
+                                            <t t-esc="ev.date.strftime('%d/%m/%Y %H:%M') if ev.date else ''"/>
+                                        </small>
+                                    </div>
+                                    <div class="oe_form_html_content">
+                                        <t t-out="ev.content"/>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Diagnósticos -->
+                <t t-if="diagnoses">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fa fa-heartbeat me-2"/>
+                                Diagnósticos
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>CIE-10</th>
+                                            <th>Tipo</th>
+                                            <th>Fecha</th>
+                                            <th>Médico</th>
+                                            <th>Notas</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="diagnoses" t-as="dx">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="dx.cie10_id.name if dx.cie10_id else '-'"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="dict(dx._fields['diagnosis_type'].selection).get(dx.diagnosis_type, dx.diagnosis_type)"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="dx.date.strftime('%d/%m/%Y') if dx.date else '-'"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="dx.author_id.name if dx.author_id else '-'"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="dx.notes or '-'"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Indicaciones activas -->
+                <t t-if="indications">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fa fa-list-alt me-2"/>
+                                Indicaciones Activas
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Tipo</th>
+                                            <th>Descripción</th>
+                                            <th>Medicación</th>
+                                            <th>Dosis / Vía</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="indications" t-as="ind">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="dict(ind._fields['indication_type'].selection).get(ind.indication_type, ind.indication_type)"/>
+                                                </td>
+                                                <td><t t-esc="ind.description or '-'"/></td>
+                                                <td><t t-esc="ind.drug_name or '-'"/></td>
+                                                <td>
+                                                    <t t-esc="ind.dose or ''"/>
+                                                    <t t-if="ind.dose and ind.route"> / </t>
+                                                    <t t-esc="ind.route or ''"/>
+                                                </td>
+                                                <td>
+                                                    <span t-attf-class="badge bg-#{ind.state == 'active' and 'success' or ind.state == 'completed' and 'secondary' or 'warning text-dark'}">
+                                                        <t t-esc="dict(ind._fields['state'].selection).get(ind.state, ind.state)"/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Órdenes Médicas -->
+                <t t-if="orders">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fa fa-file-text-o me-2"/>
+                                Órdenes Médicas
+                                <span class="badge bg-secondary ms-1">
+                                    <t t-esc="len(orders)"/>
+                                </span>
+                            </h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>N°</th>
+                                            <th>Tipo</th>
+                                            <th>Prioridad</th>
+                                            <th>Descripción</th>
+                                            <th>Especialidad</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="orders" t-as="ord">
+                                            <tr>
+                                                <td><small><t t-esc="ord.name"/></small></td>
+                                                <td>
+                                                    <t t-esc="dict(ord._fields['order_type'].selection).get(ord.order_type, ord.order_type)"/>
+                                                </td>
+                                                <td>
+                                                    <span t-attf-class="badge bg-#{ord.priority == 'emergency' and 'danger' or ord.priority == 'urgent' and 'warning text-dark' or 'secondary'}">
+                                                        <t t-esc="dict(ord._fields['priority'].selection).get(ord.priority, ord.priority)"/>
+                                                    </span>
+                                                </td>
+                                                <td><t t-esc="ord.description or '-'"/></td>
+                                                <td><t t-esc="ord.specialty_id.name if ord.specialty_id else '-'"/></td>
+                                                <td>
+                                                    <span t-attf-class="badge bg-#{ord.state == 'draft' and 'secondary' or ord.state == 'requested' and 'warning text-dark' or ord.state == 'in_progress' and 'info text-dark' or ord.state == 'reported' and 'success' or 'light text-dark'}">
+                                                        <t t-esc="dict(ord._fields['state'].selection).get(ord.state, ord.state)"/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Botón volver -->
+                <div class="mb-4">
+                    <a href="/my/doctor" class="btn btn-secondary">
+                        <i class="fa fa-arrow-left me-1"/> Volver al Panel
+                    </a>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+</odoo>

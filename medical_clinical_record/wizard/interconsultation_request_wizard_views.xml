@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="interconsultation_request_wizard_view_form" model="ir.ui.view">
+        <field name="name">medical.interconsultation.request.wizard.form</field>
+        <field name="model">medical.interconsultation.request.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Solicitar Interconsulta">
+                <sheet>
+                    <group>
+                        <group string="Solicitud">
+                            <field name="episode_id" readonly="1"/>
+                            <field name="requesting_doctor_id"/>
+                            <field name="specialty_id"/>
+                            <field name="priority"/>
+                        </group>
+                    </group>
+                    <group string="Motivo">
+                        <field name="reason" nolabel="1"
+                               placeholder="Describa el motivo de la interconsulta..."/>
+                    </group>
+                    <group string="Notas Adicionales">
+                        <field name="notes" nolabel="1"
+                               placeholder="Información adicional para el especialista (opcional)..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm" string="Solicitar y Notificar"
+                            type="object" class="btn-primary"/>
+                    <button string="Cancelar" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

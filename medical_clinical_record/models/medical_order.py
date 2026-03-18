@@ -77,7 +77,13 @@ class MedicalOrder(models.Model):
         tracking=True,
     )
     requesting_specialty = fields.Char(
+        string='Especialidad Solicitante (obsoleto)',
+        deprecated=True,
+    )
+    requesting_specialty_id = fields.Many2one(
+        'medical.specialty',
         string='Especialidad Solicitante',
+        help='Especialidad del médico que solicita la orden',
     )
     presumptive_diagnosis = fields.Text(
         string='Diagnóstico Presuntivo',
@@ -124,6 +130,19 @@ class MedicalOrder(models.Model):
         ('internal', 'Interno'),
         ('external', 'Externo'),
     ], string='Origen', default='internal')
+    # Interconsulta
+    specialty_id = fields.Many2one(
+        'medical.specialty',
+        string='Especialidad Consultada',
+        help='Especialidad a la que se solicita la interconsulta',
+    )
+    interconsultation_id = fields.Many2one(
+        'medical.interconsultation',
+        string='Interconsulta Generada',
+        readonly=True,
+        copy=False,
+        ondelete='set null',
+    )
 
     # ── Notas ──
     notes = fields.Text(string='Observaciones')
@@ -144,7 +163,30 @@ class MedicalOrder(models.Model):
         for rec in self:
             if rec.state != 'draft':
                 raise UserError('Solo se pueden solicitar órdenes en borrador.')
-            rec.write({'state': 'requested'})
+
+            vals = {'state': 'requested'}
+
+            if rec.order_type == 'interconsultation':
+                if not rec.specialty_id:
+                    raise UserError(
+                        'Debe indicar la Especialidad Consultada para generar la interconsulta.'
+                    )
+                if not rec.description:
+                    raise UserError(
+                        'Debe indicar el Motivo en la descripción de la orden.'
+                    )
+                ic = self.env['medical.interconsultation'].create({
+                    'episode_id': rec.episode_id.id if rec.episode_id else False,
+                    'requesting_doctor_id': rec.requesting_doctor_id.id if rec.requesting_doctor_id else False,
+                    'specialty_id': rec.specialty_id.id,
+                    'priority': rec.priority,
+                    'reason': rec.description,
+                    'notes': rec.notes or False,
+                })
+                ic.action_notify()
+                vals['interconsultation_id'] = ic.id
+
+            rec.write(vals)
 
     def action_in_progress(self):
         for rec in self:

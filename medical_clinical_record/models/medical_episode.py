@@ -178,6 +178,11 @@ class MedicalEpisode(models.Model):
         'episode_id',
         string='Fojas Quirúrgicas',
     )
+    interconsultation_ids = fields.One2many(
+        'medical.interconsultation',
+        'episode_id',
+        string='Interconsultas',
+    )
 
     # Secciones habilitadas (acumulativas: una vez habilitada, no se deshabilita)
     has_evolution = fields.Boolean(
@@ -215,6 +220,11 @@ class MedicalEpisode(models.Model):
         compute='_compute_enabled_sections',
         store=True,
     )
+    has_interconsultation = fields.Boolean(
+        string='Interconsultas',
+        compute='_compute_enabled_sections',
+        store=True,
+    )
     is_hospitalization = fields.Boolean(
         string='Es Internación',
         compute='_compute_enabled_sections',
@@ -227,7 +237,7 @@ class MedicalEpisode(models.Model):
         section_fields = [
             'has_evolution', 'has_vital_signs', 'has_diagnosis',
             'has_indications', 'has_orders', 'has_nursing',
-            'has_surgery', 'is_hospitalization',
+            'has_surgery', 'has_interconsultation', 'is_hospitalization',
         ]
         for rec in self:
             all_types = rec.episode_type_id | rec.previous_type_ids
@@ -361,6 +371,7 @@ class MedicalEpisode(models.Model):
     vital_signs_count = fields.Integer(compute='_compute_counts')
     diagnosis_count = fields.Integer(compute='_compute_counts')
     indication_count = fields.Integer(compute='_compute_counts')
+    interconsultation_count = fields.Integer(compute='_compute_counts')
 
     def _compute_counts(self):
         for rec in self:
@@ -368,6 +379,7 @@ class MedicalEpisode(models.Model):
             rec.vital_signs_count = len(rec.vital_signs_ids)
             rec.diagnosis_count = len(rec.diagnosis_ids)
             rec.indication_count = len(rec.indication_ids)
+            rec.interconsultation_count = len(rec.interconsultation_ids)
 
     def _ensure_clinical_record(self):
         """Asegura que el episodio tenga una HC asociada."""
@@ -433,22 +445,55 @@ class MedicalEpisode(models.Model):
         for rec in self:
             if rec.state != 'in_progress':
                 raise UserError('Solo se pueden enviar a firma episodios en curso.')
+            if rec.has_evolution:
+                confirmed = rec.evolution_ids.filtered(
+                    lambda e: e.state in ('confirmed', 'signed')
+                )
+                if not confirmed:
+                    raise UserError(
+                        'Debe confirmar al menos una evolución antes de enviar a firma.'
+                    )
+            if rec.has_diagnosis:
+                if not rec.diagnosis_ids and not rec.main_diagnosis_id:
+                    raise UserError(
+                        'Debe registrar al menos un diagnóstico antes de enviar a firma.'
+                    )
+            if rec.is_hospitalization:
+                if not rec.consent_signed:
+                    raise UserError(
+                        'Debe confirmar que el consentimiento fue firmado antes de enviar a firma.'
+                    )
             rec.write({'state': 'awaiting_signature'})
 
     def action_sign(self):
-        for rec in self:
-            if rec.state != 'awaiting_signature':
-                raise UserError('Solo se pueden firmar episodios en estado "Esperando Firma".')
-            rec.write({
-                'state': 'signed',
-                'signed_by_id': self.env.user.id,
-                'signature_date': fields.Datetime.now(),
-            })
-            rec._log_event(
-                'episode_signed',
-                f'Episodio firmado - {rec.name}',
-                f'Firmado por: {self.env.user.name}',
-            )
+        self.ensure_one()
+        if self.state != 'awaiting_signature':
+            raise UserError('Solo se pueden firmar episodios en estado "Esperando Firma".')
+        return {
+            'name': 'Confirmar Firma del Episodio',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.episode.sign.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_episode_id': self.id,
+            },
+        }
+
+    def _do_sign(self):
+        self.ensure_one()
+        if self.state != 'awaiting_signature':
+            raise UserError('Solo se pueden firmar episodios en estado "Esperando Firma".')
+        self.write({
+            'state': 'signed',
+            'signed_by_id': self.env.user.id,
+            'signature_date': fields.Datetime.now(),
+        })
+        self._log_event(
+            'episode_signed',
+            f'Episodio firmado - {self.name}',
+            f'Firmado por: {self.env.user.name}',
+        )
 
     def action_close(self):
         for rec in self:
@@ -495,6 +540,22 @@ class MedicalEpisode(models.Model):
             'context': {
                 'default_episode_id': self.id,
                 'default_current_type_id': self.episode_type_id.id,
+            },
+        }
+
+    def action_open_interconsultation_wizard(self):
+        """Abre wizard para solicitar una interconsulta entre especialidades."""
+        self.ensure_one()
+        if self.state not in ('draft', 'in_progress'):
+            raise UserError('Solo se pueden solicitar interconsultas en episodios en borrador o en curso.')
+        return {
+            'name': 'Solicitar Interconsulta',
+            'type': 'ir.actions.act_window',
+            'res_model': 'medical.interconsultation.request.wizard',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {
+                'default_episode_id': self.id,
             },
         }
 

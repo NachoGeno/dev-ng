@@ -48,6 +48,8 @@ Funcionalidades (Fase 1 - Fundamentos):
         'views/menu.xml',
         'data/ir_sequence_order.xml',
         'wizard/episode_escalate_wizard_views.xml',
+        'wizard/episode_sign_wizard_views.xml',
+        'wizard/interconsultation_request_wizard_views.xml',
         'report/report_clinical_record.xml',
     ],
     'installable': True,

@@ -17,3 +17,4 @@ from . import medical_nursing_sheet
 from . import medical_surgical_sheet
 from . import medical_clinical_record
 from . import medical_patient_event
+from . import medical_interconsultation

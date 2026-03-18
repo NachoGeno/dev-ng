@@ -16,6 +16,7 @@
                 <field name="has_indications"/>
                 <field name="has_orders"/>
                 <field name="has_nursing"/>
+                <field name="has_interconsultation"/>
                 <field name="is_hospitalization"/>
                 <field name="requires_signature"/>
                 <field name="active" column_invisible="1"/>
@@ -50,6 +51,7 @@
                             <field name="has_indications"/>
                             <field name="has_orders"/>
                             <field name="has_nursing"/>
+                            <field name="has_interconsultation"/>
                             <field name="is_hospitalization"/>
                         </group>
                     </group>

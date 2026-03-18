@@ -13,10 +13,10 @@
                             invisible="state != 'draft'"/>
                     <button name="action_in_progress" string="En Proceso"
                             type="object"
-                            invisible="state != 'requested'"/>
+                            invisible="state != 'requested' or order_type == 'interconsultation'"/>
                     <button name="action_report" string="Informar Resultado"
                             type="object" class="btn-success"
-                            invisible="state not in ('requested', 'in_progress')"/>
+                            invisible="state not in ('requested', 'in_progress') or order_type == 'interconsultation'"/>
                     <button name="action_cancel" string="Anular"
                             type="object"
                             invisible="state in ('reported', 'cancelled')"/>
@@ -42,9 +42,17 @@
                             <field name="episode_id"
                                    domain="[('patient_id', '=', patient_id)]"/>
                             <field name="requesting_doctor_id"/>
-                            <field name="requesting_specialty"/>
+                            <field name="requesting_specialty_id"
+                                   invisible="order_type == 'interconsultation'"/>
+                            <field name="requesting_specialty" invisible="1"/>
+                            <field name="specialty_id"
+                                   invisible="order_type != 'interconsultation'"
+                                   required="order_type == 'interconsultation'"/>
+                            <field name="interconsultation_id" readonly="1"
+                                   invisible="not interconsultation_id"/>
                         </group>
-                        <group string="Ejecución">
+                        <group string="Ejecución"
+                               invisible="order_type == 'interconsultation'">
                             <field name="executing_doctor_id"/>
                             <field name="execution_date"/>
                             <field name="exam_type"

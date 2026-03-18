@@ -87,6 +87,7 @@
                     </group>
 
                     <field name="is_hospitalization" invisible="1"/>
+                    <field name="has_interconsultation" invisible="1"/>
 
                     <notebook>
                         <!-- Datos de Ingreso (solo internación) -->
@@ -678,6 +679,89 @@
                                     <field name="requesting_doctor_id"/>
                                     <field name="state"/>
                                 </list>
+                            </field>
+                        </page>
+
+                        <!-- Interconsultas -->
+                        <page string="Interconsultas" name="interconsultations"
+                              invisible="not has_interconsultation">
+                            <field name="interconsultation_ids" nolabel="1"
+                                   context="{'default_requesting_doctor_id': doctor_id}">
+                                <list decoration-muted="state == 'cancelled'"
+                                      decoration-success="state in ('responded', 'closed')">
+                                    <field name="name"/>
+                                    <field name="specialty_id"/>
+                                    <field name="requesting_doctor_id"/>
+                                    <field name="consulting_doctor_id"/>
+                                    <field name="priority"
+                                           decoration-danger="priority == 'emergency'"
+                                           decoration-warning="priority == 'urgent'"/>
+                                    <field name="state"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_notify" string="Notificar"
+                                                type="object" class="btn-primary"
+                                                invisible="state != 'draft'"/>
+                                        <button name="action_accept" string="Aceptar"
+                                                type="object" class="btn-primary"
+                                                invisible="state != 'notified'"/>
+                                        <button name="action_respond" string="Responder"
+                                                type="object" class="btn-success"
+                                                invisible="state != 'accepted'"/>
+                                        <button name="action_close" string="Cerrar"
+                                                type="object" class="btn-primary"
+                                                invisible="state != 'responded'"/>
+                                        <button name="action_cancel" string="Cancelar"
+                                                type="object"
+                                                invisible="state in ('closed', 'cancelled')"/>
+                                        <field name="state" widget="statusbar"
+                                               statusbar_visible="draft,notified,accepted,responded,closed"/>
+                                    </header>
+                                    <sheet>
+                                        <div class="oe_title">
+                                            <label for="name"/>
+                                            <h1><field name="name" readonly="1"/></h1>
+                                        </div>
+                                        <group>
+                                            <group string="Solicitud">
+                                                <field name="requesting_doctor_id"/>
+                                                <field name="specialty_id"/>
+                                                <field name="priority"/>
+                                                <field name="episode_id" invisible="1"/>
+                                                <field name="patient_id" invisible="1"/>
+                                                <field name="clinical_record_id" invisible="1"/>
+                                            </group>
+                                            <group string="Interconsultante">
+                                                <field name="consulting_doctor_id"/>
+                                                <field name="response_date" readonly="1"
+                                                       invisible="not response_date"/>
+                                                <field name="prestadora_id"/>
+                                            </group>
+                                        </group>
+                                        <group string="Motivo">
+                                            <field name="reason" nolabel="1"
+                                                   placeholder="Motivo de la interconsulta..."/>
+                                        </group>
+                                        <group string="Respuesta Clínica"
+                                               invisible="state not in ('accepted', 'responded', 'closed')">
+                                            <field name="response" nolabel="1"/>
+                                        </group>
+                                        <group string="Plus / Honorarios"
+                                               invisible="state not in ('responded', 'closed')">
+                                            <group>
+                                                <field name="has_plus"/>
+                                                <field name="plus_amount"
+                                                       invisible="not has_plus"/>
+                                            </group>
+                                        </group>
+                                        <group invisible="not notes">
+                                            <field name="notes"
+                                                   placeholder="Notas adicionales..."/>
+                                        </group>
+                                    </sheet>
+                                    <chatter/>
+                                </form>
                             </field>
                         </page>
 

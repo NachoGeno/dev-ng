@@ -9,5 +9,12 @@
             <field name="padding">6</field>
         </record>
 
+        <record id="seq_medical_interconsultation" model="ir.sequence">
+            <field name="name">Interconsulta</field>
+            <field name="code">medical.interconsultation</field>
+            <field name="prefix">IC-</field>
+            <field name="padding">5</field>
+        </record>
+
     </data>
 </odoo>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="medical_episode_sign_wizard_form" model="ir.ui.view">
+        <field name="name">medical.episode.sign.wizard.form</field>
+        <field name="model">medical.episode.sign.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirmar Firma del Episodio">
+                <group>
+                    <field name="episode_id"/>
+                    <field name="signed_by_id"/>
+                    <field name="password" widget="password" password="True"
+                           placeholder="Ingrese su contraseña para confirmar la firma"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_sign" string="Confirmar Firma"
+                            type="object" class="btn-primary"/>
+                    <button string="Cancelar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

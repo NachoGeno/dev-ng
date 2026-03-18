@@ -44,6 +44,8 @@ class MedicalPatientEvent(models.Model):
             ('antecedent_added', 'Antecedente Registrado'),
             ('allergy_added', 'Alergia Registrada'),
             ('medication_added', 'Medicación Registrada'),
+            ('interconsultation_notified', 'Interconsulta Solicitada'),
+            ('interconsultation_responded', 'Interconsulta Respondida'),
             ('note', 'Nota'),
         ],
         string='Tipo de Evento',
@@ -98,6 +100,8 @@ class MedicalPatientEvent(models.Model):
             'antecedent_added': 'fa-history',
             'allergy_added': 'fa-exclamation-triangle',
             'medication_added': 'fa-pills',
+            'interconsultation_notified': 'fa-exchange',
+            'interconsultation_responded': 'fa-reply',
             'note': 'fa-sticky-note',
         }
         for rec in self:
@@ -121,6 +125,8 @@ class MedicalPatientEvent(models.Model):
             'antecedent_added': '#f39c12',
             'allergy_added': '#e74c3c',
             'medication_added': '#1abc9c',
+            'interconsultation_notified': '#8e44ad',
+            'interconsultation_responded': '#27ae60',
             'note': '#bdc3c7',
         }
         for rec in self:

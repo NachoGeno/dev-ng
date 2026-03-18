@@ -63,6 +63,11 @@ class MedicalEpisodeType(models.Model):
         default=False,
         help='Habilitar sección de foja quirúrgica',
     )
+    has_interconsultation = fields.Boolean(
+        string='Interconsultas',
+        default=False,
+        help='Habilitar sección de interconsultas entre especialidades',
+    )
     is_hospitalization = fields.Boolean(
         string='Es Internación',
         default=False,

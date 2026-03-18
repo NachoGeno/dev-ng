@@ -50,4 +50,4 @@ ENV/
 odoo-enterprise-19/
 odoo-enterprise/
 odoo/
-enterprise/
+api_dev_impersonation/
